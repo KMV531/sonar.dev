@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sonar.dev
 
-## Getting Started
+Un outil de veille technologique personnel pour rester informé sur le **web, le mobile et l'IA**. Chaque jour, sonar prépare un **brief** de 10 à 15 histoires déjà résumées, met en avant ce qui touche **tes sujets** (une techno, une stack ou un thème comme MCP), et ne t'envoie une notification que pour une faille ou une version majeure qui te concerne.
 
-First, run the development server:
+Next.js 16 (PWA) sur Vercel, tâches de fond sur Trigger.dev, Postgres sur Neon, IA avec Groq. Le tout sur des offres gratuites.
+
+## Où en est le projet
+
+La conception est faite, le code n'a pas commencé. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
+
+- le vocabulaire et les décisions ;
+- les 7 diagrammes de conception ;
+- le lien vers la maquette ;
+- ce qui reste à valider ;
+- les étapes de développement.
+
+## Lancer le projet en local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Puis ouvre [http://localhost:3000](http://localhost:3000).

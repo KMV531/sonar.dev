@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajouter un sujet, et ⌘K sans IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the interaction spec for finding things with ⌘K and adding a subject to follow
+   IDEA the same sonar console sheet as the other diagrams: a manual ping, then a new contact tracked from then on
+   PICTURE the sequence from keystroke to results, then the add, then the background preparation, cut into bands; then the palette you see
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for what keeps running after you close the app
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for routes, actions and task names
+   LAYOUT laptop: title over the full-width sequence, then palette preview beside the rules, then the preparation table; phone: sequence scrolls sideways, the rest stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--box:light-dark(#ffffff,#0c2427);--acc:light-dark(#00795a,#47e5b0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--box:#0f3b41;--acc:#4ff0b8}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small,figcaption{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+figure{margin:20px 0 0}
+.dia{overflow-x:auto;padding-bottom:6px}
+.dia svg{display:block;width:100%;height:auto;min-width:920px;font-family:Inter,system-ui,sans-serif;font-size:13px}
+figcaption{margin-top:10px;max-width:84ch}
+svg text{fill:currentColor}
+svg .s{fill:var(--mute);font-size:12px}
+svg .b{font-weight:600}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+svg .ac{fill:var(--acc)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.box{fill:var(--box);stroke:var(--line)}
+.hi{stroke:var(--acc);stroke-width:1.5}
+.phase{fill:var(--field);stroke:none}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.a{stroke:var(--acc)}
+.ln.d{stroke-dasharray:5 4}
+.ln.f{opacity:.45}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+.rules{margin:14px 0 0;padding-left:20px}
+.rules li{margin-bottom:12px}
+.pal{margin-top:14px;border-radius:14px;background:linear-gradient(160deg,#0f3a40,#071f23);color:#e4f3ef;border:1px solid #2f5b61;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.pal .pin{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #1f4a50;font:500 18px Inter,sans-serif;color:#ffffff}
+.pal .pin span:first-of-type{flex:1 1 auto}
+.pal .grp{font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#a3c2bc;padding:12px 16px 4px}
+.pal .row{display:flex;align-items:center;gap:12px;margin:0 8px;padding:9px 10px;border-radius:10px;font-size:14px;line-height:1.4}
+.pal .row.sel{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.pal .row small{display:block;font-size:12px;color:#a3c2bc}
+.pal .row > span:nth-child(2){flex:1 1 auto}
+.pal .ico{flex:none;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#4ff0b8;font-weight:600}
+.pal .dot{width:8px;height:8px;border-radius:50%;background:#7cc4ff}
+.pal mark{background:rgba(79,240,184,.26);color:#ffffff;border-radius:3px}
+.pal .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 16px;border-top:1px solid #1f4a50;background:rgba(0,0,0,.18);font-size:12px;color:#a3c2bc}
+.kbd{flex:none;font:500 11px "JetBrains Mono",monospace;padding:3px 6px;border-radius:6px;border:1px solid #2f5b61;color:#cfe3de}
+.after{margin:14px 0 0;padding-left:20px}
+.after li{margin-bottom:8px}
+.chipx{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);white-space:nowrap}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:40%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Ajouter un sujet, et ⌘K sans IA</h1>
+<p>Tes sujets, c'est ce que tu veux suivre de près : une techno (Next.js), une stack, ou un thème (MCP, agents IA). Tu en ajoutes un depuis les réglages ou avec ⌘K. sonar le prépare une seule fois, puis rattrape ses 7 derniers jours. ⌘K sert aussi à retrouver une histoire ou une note, sans appeler l'IA.</p>
+<p class="small">Diagramme 6, version 0.3 du 22 décembre 2026 : ⌘K ne pose plus de question à l'IA, puisque Google fait ça mieux et que ça coûtait des tokens. Il retrouve, et il ajoute un sujet. En vert : ce qui continue après que tu as fermé l'appli.</p>
+<figure>
+<div class="dia" id="seq"></div>
+<figcaption>Chaque bande de fond est un point d'entrée du code : une route Vercel, une server action, puis une tâche Trigger.dev. La plupart des recherches s'arrêtent à la première bande. Groq n'apparaît que pour un sujet absent du catalogue.</figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Ce que tu vois</h2>
+<p>Tu tapes un nom. La palette montre ce que sonar a déjà vu, ce que tu as gardé, et propose de suivre le sujet s'il n'est pas encore dans ta liste.</p>
+<div class="pal" role="img" aria-label="Palette ⌘K avec la recherche «&nbsp;hono&nbsp;» : d'abord Suivre «&nbsp;Hono&nbsp;», puis une histoire du brief où le mot est surligné.">
+<div class="pin"><span>hono</span><span class="kbd">Échap</span></div>
+<div class="grp">Suivre</div>
+<div class="row sel"><span class="ico">+</span><span>Suivre «&nbsp;Hono&nbsp;»<small>L'ajoute à tes sujets et rattrape les 7 derniers jours.</small></span><span class="kbd">Entrée</span></div>
+<div class="grp">Histoires</div>
+<div class="row"><span class="ico"><span class="dot"></span></span><span>Les petits frameworks web comme <mark>Hono</mark> visent les serveurs edge<small>Web, il y a 6 jours</small></span></div>
+<div class="foot"><span>↑ ↓ choisir, Entrée ouvrir, Échap fermer</span><span>Recherche dans ta base, sans IA : zéro token.</span></div>
+</div>
+<p class="small" style="margin-top:10px">Exemple : cette histoire n'est pas une vraie actualité.</p>
+<h2 style="margin-top:28px">Juste après l'ajout</h2>
+<ol class="after">
+<li>Tout de suite, dans Réglages : <span class="chipx">Hono, en préparation</span></li>
+<li>Quelques secondes plus tard : <span class="chipx">Hono, versions et failles suivies</span> si un dépôt officiel a été trouvé, sinon <span class="chipx">actus seulement</span>.</li>
+<li>Dans le brief : les histoires des 7 derniers jours qui le touchent, avec l'étiquette «&nbsp;Tes sujets : Hono&nbsp;».</li>
+</ol>
+</div>
+<div>
+<h2>Les règles</h2>
+<ul class="rules">
+<li><b>⌘K n'appelle jamais l'IA.</b> Il cherche dans tes histoires (titre, carte) et dans ton carnet (titre, tes notes) avec la recherche plein texte de Postgres. Zéro token, et une réponse en quelques millisecondes.</li>
+<li><b>Il ne cherche que dans ce que sonar a déjà vu</b> : 90 jours d'histoires, et ton carnet pour toujours. Pour comprendre une notion générale, Google ou un chat IA font mieux, et c'est assumé.</li>
+<li><b>«&nbsp;Suivre&nbsp;» apparaît quand ce que tu tapes n'est pas encore un sujet.</b> Si c'en est déjà un, la palette le dit et renvoie aux réglages.</li>
+<li><b>Un sujet connu ne coûte rien.</b> Next.js, PHP, Laravel, MCP… viennent d'un catalogue écrit à la main : alias, mots de contexte, dépôt officiel, paquet à surveiller pour les failles.</li>
+<li><b>Un sujet inconnu coûte un appel à Groq, une seule fois.</b> Groq propose les alias, les mots de contexte («&nbsp;hono&nbsp;» avec «&nbsp;framework&nbsp;», «&nbsp;middleware&nbsp;», «&nbsp;routes&nbsp;»…) et un dépôt candidat. L'IA propose, le code vérifie : le dépôt et le paquet ne sont gardés que si les API GitHub et OSV les trouvent.</li>
+<li><b>Avec un dépôt officiel, sonar suit ses versions et ses failles.</b> Sans dépôt, le sujet suit les actus : il sert à reconnaître les histoires et à les faire remonter.</li>
+<li><b>Le rattrapage n'envoie aucun push.</b> Les histoires des 7 derniers jours apparaissent simplement dans ton brief.</li>
+<li><b>Tu peux retirer un sujet à tout moment.</b> Ses sources dédiées s'arrêtent ; ce que tu as gardé reste dans ton carnet.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Préparer un sujet : catalogue ou Groq</h2>
+<p>Ce que <code>backfill</code> remplit avant de rattraper les 7 jours. Les alias et les mots de contexte restent modifiables dans Réglages.</p>
+<table class="stack">
+<thead><tr><th>Ce qu'il faut</th><th>Sujet du catalogue</th><th>Autre sujet</th><th>À quoi ça sert</th></tr></thead>
+<tbody>
+<tr><td>Alias</td><td>Écrits à la main</td><td>Proposés par Groq</td><td>Reconnaître le sujet : «&nbsp;MCP&nbsp;», «&nbsp;Model Context Protocol&nbsp;»</td></tr>
+<tr><td>Mots de contexte</td><td>Écrits à la main</td><td>Proposés par Groq</td><td>Éviter les faux positifs : MCP le protocole n'est pas une certification Microsoft</td></tr>
+<tr><td>Dépôt officiel</td><td>Écrit à la main</td><td>Proposé par Groq, vérifié avec l'API GitHub</td><td>Suivre les versions, et repérer une version majeure</td></tr>
+<tr><td>Paquet</td><td>Écrit à la main</td><td>Proposé par Groq, vérifié avec l'API OSV</td><td>Suivre les failles connues</td></tr>
+<tr><td>Sources ajoutées</td><td>Le dépôt, le paquet et une recherche Hacker News sur son nom</td><td>Pareil, s'ils ont été trouvés</td><td>Ne pas dépendre des seules sources des radars</td></tr>
+<tr><td>Coût</td><td>0 token</td><td>Environ 1 000 tokens sur <code>gpt-oss-120b</code>, une fois (estimation)</td><td>Rester loin du quota gratuit</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:24px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
+const P=[['Toi','PWA, ⌘K'],['Vercel','Next 16'],['Neon','Postgres'],['Trigger.dev','backfill',1],['Groq','gpt-oss-120b'],['Sources','GitHub, OSV, HN']];
+const M=[
+[0,1,'⌘K « hono », à chaque frappe'],
+[1,2,'recherche plein texte'],
+[2,1,'histoires et notes classées',1],
+[1,0,'résultats + « Suivre Hono »',1],
+[0,1,'Entrée sur « Suivre Hono »'],
+[1,2,'Topic « Hono », à préparer'],
+[1,3,'trigger backfill (Hono)',0,1],
+[1,0,'ajouté, préparation en cours',1],
+[3,3,'dans le catalogue ? non',0,1],
+[3,4,'alias, contexte, dépôt candidat ?',0,1],
+[4,3,'réponse en JSON',1,1],
+[3,5,'le dépôt et le paquet existent ?',0,1],
+[5,3,'oui : honojs/hono, paquet npm hono',1,1],
+[3,2,'Topic prêt + sources dédiées',0,1],
+[3,5,'7 jours : HN, versions du dépôt',0,1],
+[3,3,'même chaîne que la collecte, sans push',0,1],
+[3,2,'histoires liées à Hono',0,1]
+];
+const PH=[['/api/search',0,3,4.5],['addTopic',4,7,4.5],['backfill',8,16,.5]];
+const W=1040,m=90,n=P.length,dx=(W-2*m)/(n-1),X=i=>m+i*dx,top=20,st=34,y0=110,H=y0+(M.length-1)*st+40;
+let b=`<defs><marker id="rk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker></defs>`;
+PH.forEach(([name,i,j,at])=>{const ya=y0+i*st-20,yb=y0+j*st+11;b+=`<rect x="4" y="${ya}" width="${W-8}" height="${yb-ya}" rx="8" class="phase"/>`+tx(X(at),ya+16,name,'m ac','middle');});
+P.forEach(([t,s,a],i)=>{const x=X(i);b+=`<path class="ln d f${a?' a':''}" d="M${x},${top+52}V${H-6}"/><rect x="${x-74}" y="${top}" width="148" height="52" rx="8" class="box${a?' hi':''}"/>`+tx(x,top+23,t,'b'+(a?' ac':''),'middle')+tx(x,top+41,s,'s','middle');});
+M.forEach(([f,t,s,d,a],i)=>{const y=y0+i*st,x1=X(f),x2=X(t),c='ln'+(d?' d':'')+(a?' a':''),me=`url(#r${a?'a':'k'})`,tc='lbl'+(a?' ac':'');
+if(f===t){const k=f===n-1?-1:1,xe=x1+k*34;b+=`<path class="${c}" d="M${x1},${y-8}H${xe}V${y+6}H${x1+k*3}" marker-end="${me}"/>`+tx(xe+k*10,y+3,s,tc,k>0?'start':'end');}
+else{const g=x2>x1?-3:3;b+=`<path class="${c}" d="M${x1},${y}H${x2+g}" marker-end="${me}"/>`+tx((x1+x2)/2,y-7,s,tc,'middle');}
+});
+const el=document.getElementById('seq');
+if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence : tu tapes « hono » dans ⌘K, Vercel fait une recherche plein texte dans Neon et affiche les histoires, les notes et « Suivre Hono ». Si tu suis le sujet, Vercel crée un Topic à préparer et lance backfill sur Trigger.dev. backfill regarde le catalogue ; Hono n'y est pas, alors Groq propose alias, mots de contexte et dépôt candidat, que le code vérifie avec GitHub et OSV. Le Topic devient prêt avec ses sources, puis backfill rattrape 7 jours sans push et relie les histoires à Hono.")}">${b}</svg>`;
+}
+</script>
+</body>
+</html>

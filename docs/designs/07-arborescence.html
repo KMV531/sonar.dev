@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arborescence sonar.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the folder plan a solo builder will scaffold from, step 0
+   IDEA the same sonar console sheet as diagrams 1 to 6: a wiring map of the repo, each folder tagged with where it runs
+   PICTURE the annotated tree itself, coloured by runtime: Vercel, Trigger.dev, shared server code, config
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for Trigger.dev, sky blue for shared server code
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for the tree and every path
+   LAYOUT laptop: title over the full-width tree, then rules beside the routes, then diagrams-to-folders and env vars; phone: tree scrolls sideways, the rest stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--acc:light-dark(#00795a,#47e5b0);--sky:light-dark(#1f63a8,#7cc4ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--acc:#4ff0b8;--sky:#7cc4ff}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tree{margin-top:20px;overflow-x:auto;padding:18px 0 18px;border-radius:14px;background:var(--field);border:1px solid var(--line)}
+.tree ol{list-style:none;margin:0;padding:0;min-width:820px;font:13.5px/1.75 "JetBrains Mono",ui-monospace,monospace}
+.tree li{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr);gap:16px;padding:0 20px;white-space:pre}
+.tree li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tree .pre{color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.tree .n{font-weight:500}
+.tree .note{font-family:Inter,sans-serif;font-size:13px;color:var(--mute);white-space:normal;align-self:center;line-height:1.4;padding:3px 0}
+.k-v .n{color:var(--ink)}
+.k-t .n{color:var(--acc)}
+.k-s .n{color:var(--sky)}
+.k-c .n,.k-g .n,.k-d .n{color:var(--mute)}
+.k-g .n{font-style:italic}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+.rules{margin:14px 0 0;padding-left:20px}
+.rules li{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+td.c{text-align:center;white-space:nowrap}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:40%}td.c{text-align:right}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Trois dossiers qui comptent&nbsp;: app, trigger, server</h1>
+<p><code>src/app</code> tourne sur Vercel, <code>src/trigger</code> sur Trigger.dev, et <code>src/server</code> est partagé entre les deux. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
+<p class="small">Diagramme 7, version 0.3 du 22 décembre 2026 : tes sujets, et ⌘K sans IA (<code>/api/search</code> remplace <code>/api/ask</code>). Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 8 et shadcn.</p>
+<div class="legend" aria-label="Légende">
+<span><i style="background:#e4f3ef"></i>tourne sur Vercel</span>
+<span><i style="background:#4ff0b8"></i>tourne sur Trigger.dev</span>
+<span><i style="background:#7cc4ff"></i>code serveur partagé par les deux</span>
+<span><i style="background:#a3c2bc"></i>config, docs, fichiers générés</span>
+</div>
+<div class="tree"><ol id="tree" aria-label="Arborescence du projet"></ol></div>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Les règles de rangement</h2>
+<ul class="rules">
+<li><b><code>app/</code> ne contient que des routes.</b> Une page lit des données via <code>features/*/queries.ts</code> et affiche des composants. Aucune logique métier dedans.</li>
+<li><b>Un dossier par fonctionnalité dans <code>features/</code>.</b> Chacun a ses <code>actions.ts</code> (server actions), ses <code>queries.ts</code> (lectures) et ses <code>components/</code>. Tout ce qui touche au carnet est au même endroit.</li>
+<li><b><code>server/</code> ne va jamais dans le navigateur.</b> Chaque fichier commence par <code>import "server-only"</code>. Les clés Groq, la base et VAPID n'en sortent pas.</li>
+<li><b><code>server/ranking/</code> est fait de fonctions pures.</b> Pas de base, pas de réseau : des entrées, une sortie. C'est le cœur de l'entonnoir, et c'est ce qu'on teste en premier.</li>
+<li><b>Une source, un fichier, la même interface.</b> Chaque fichier de <code>server/sources/</code> reçoit une source et son ETag, et rend des articles normalisés. Ajouter Mastodon plus tard, c'est ajouter un fichier.</li>
+<li><b>Les tâches Trigger.dev orchestrent, elles ne calculent pas.</b> <code>rank-items.ts</code> enchaîne les fonctions de <code>server/ranking/</code>, rien de plus.</li>
+<li><b>Le code est en anglais, les URL et l'écran en français.</b> <code>features/notebook</code>, mais <code>/carnet</code>.</li>
+</ul>
+</div>
+<div>
+<h2>Les pages et leurs URL</h2>
+<p>Tout ce qui a la barre du haut est dans le groupe de routes <code>(app)</code>, qui vérifie la session une seule fois dans son layout, et t'envoie vers <code>/bienvenue</code> tant que le premier lancement n'est pas fait.</p>
+<table class="stack">
+<thead><tr><th>URL</th><th>Écran</th></tr></thead>
+<tbody>
+<tr><td><code>/</code></td><td>Le brief : aujourd'hui, cette semaine, depuis ta dernière visite</td></tr>
+<tr><td><code>/histoires/[id]</code></td><td>Une histoire. Depuis le brief, elle s'ouvre en panneau latéral, grâce à une route interceptée. Depuis un push ou un lien, elle s'ouvre en pleine page.</td></tr>
+<tr><td><code>/carnet</code></td><td>Ce que tu as gardé, mois par mois</td></tr>
+<tr><td><code>/reglages</code></td><td>Tes sujets, les alertes, les radars, la taille du brief, l'état du service</td></tr>
+<tr><td><code>/bienvenue</code></td><td>Le premier lancement, en trois étapes</td></tr>
+<tr><td><code>/login</code></td><td>Connexion GitHub</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:12px">⌘K n'a pas de page : c'est une palette ouverte par-dessus n'importe quel écran, depuis le layout. Elle interroge <code>/api/search</code> à chaque frappe.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Des diagrammes aux dossiers</h2>
+<p>Chaque diagramme a une adresse dans le code.</p>
+<table class="stack">
+<thead><tr><th>Diagramme</th><th>Où il vit</th></tr></thead>
+<tbody>
+<tr><td>1. Architecture</td><td><code>app/</code> pour Vercel, <code>trigger/</code> pour Trigger.dev, <code>server/</code> pour les deux</td></tr>
+<tr><td>2. Entonnoir</td><td><code>server/ranking/</code>, <code>server/ai/prompts/score.ts</code> et <code>card.ts</code></td></tr>
+<tr><td>3. Acteurs</td><td>Tes actions dans <code>features/*/actions.ts</code>, les tâches de fond dans <code>trigger/</code></td></tr>
+<tr><td>4. Entités</td><td><code>prisma/schema.prisma</code></td></tr>
+<tr><td>5. Collecte</td><td><code>trigger/collect-sources.ts</code>, puis <code>rank-items.ts</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
+<tr><td>6. Ajouter un sujet</td><td><code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code>, <code>server/topics/</code> et <code>trigger/backfill.ts</code></td></tr>
+<tr><td>Maquette</td><td><code>components/</code> et <code>features/*/components/</code></td></tr>
+</tbody>
+</table>
+<h2 style="margin-top:36px">Ce que Next 16 impose</h2>
+<ul class="rules">
+<li><b>L'abonnement push est une server action</b> (<code>features/push/actions.ts</code>), pas une route <code>/api</code>, comme dans le guide PWA de Next 16.</li>
+<li><b><code>proxy.ts</code> remplace <code>middleware.ts</code></b>, renommé dans Next 16. Il ne fait qu'une vérification rapide du cookie. La vraie vérification de session reste dans le layout de <code>(app)</code>, comme le recommande la doc.</li>
+<li><b>Le service worker est dans <code>lib/</code></b> et s'enregistre avec <code>new URL(…, import.meta.url)</code>, comme dans le guide PWA de Next 16. Ce n'est plus un fichier écrit à la main dans <code>public/</code>.</li>
+</ul>
+</div>
+<div>
+<h2>Les variables d'environnement</h2>
+<p>Listées sans valeur dans <code>.env.example</code>, vérifiées au démarrage par <code>src/env.ts</code>. Celles marquées pour Trigger.dev sont à recopier dans son tableau de bord.</p>
+<table class="stack">
+<thead><tr><th>Variable</th><th>Vercel</th><th>Trigger</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td><code>DATABASE_URL</code></td><td class="c">oui</td><td class="c">oui</td><td>Neon, URL poolée</td></tr>
+<tr><td><code>DIRECT_URL</code></td><td class="c">non</td><td class="c">non</td><td>Neon, URL directe pour les migrations, en local</td></tr>
+<tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Notes, cartes et sujets inconnus sur Trigger.dev, détails sur Vercel</td></tr>
+<tr><td><code>GITHUB_TOKEN</code></td><td class="c">non</td><td class="c">oui</td><td>API GitHub, 5 000 requêtes par heure : collecte, et vérification du dépôt d'un nouveau sujet</td></tr>
+<tr><td><code>BETTER_AUTH_SECRET</code></td><td class="c">oui</td><td class="c">non</td><td>Signature des sessions</td></tr>
+<tr><td><code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code></td><td class="c">oui</td><td class="c">non</td><td>Connexion avec GitHub</td></tr>
+<tr><td><code>ALLOWED_EMAIL</code></td><td class="c">oui</td><td class="c">non</td><td>Le seul compte autorisé : le tien</td></tr>
+<tr><td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Clé publique des push</td></tr>
+<tr><td><code>VAPID_PRIVATE_KEY</code></td><td class="c">non</td><td class="c">oui</td><td>Signature des push, seul Trigger.dev en envoie</td></tr>
+<tr><td><code>TRIGGER_SECRET_KEY</code></td><td class="c">oui</td><td class="c">non</td><td>Déclencher <code>backfill</code> depuis Vercel : premier lancement, sujet ajouté</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:14px">À vérifier au moment de l'étape 0 : le nom exact du fichier de config créé par <code>prisma init</code> en version 8, et le dossier par défaut des tâches de Trigger.dev v4.</p>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=[
+[0,'sonar.dev/','c',''],
+[1,'docs/designs/','d','les 7 diagrammes'],
+[1,'prisma/','s',''],
+[2,'schema.prisma','s','les 10 tables du diagramme 4'],
+[2,'migrations/','g','générées par prisma migrate'],
+[2,'seed.ts','s','les 34 sources des trois radars'],
+[1,'public/','v',''],
+[2,'icons/','v','icônes PWA, 192 et 512 px'],
+[1,'src/','c',''],
+[2,'app/','v','des routes, rien d’autre'],
+[3,'(auth)/login/page.tsx','v','connexion GitHub'],
+[3,'(onboarding)/bienvenue/page.tsx','v','premier lancement : radars, sujets, alertes'],
+[3,'(app)/','v','tout ce qui a la barre du haut'],
+[4,'layout.tsx','v','barre du haut, palette ⌘K, vérifie la session'],
+[4,'page.tsx','v','le brief'],
+[4,'histoires/[id]/page.tsx','v','une histoire en pleine page : lien, push'],
+[4,'@panel/','v','emplacement du panneau latéral'],
+[5,'(.)histoires/[id]/page.tsx','v','une histoire en panneau, ouverte depuis le brief'],
+[5,'default.tsx','v','vide quand aucune histoire n’est ouverte'],
+[4,'carnet/page.tsx','v','ce que tu as gardé, mois par mois'],
+[4,'reglages/page.tsx','v','tes sujets, alertes, radars, brief, état du service'],
+[3,'api/','v',''],
+[4,'search/route.ts','v','palette ⌘K : plein texte dans Postgres, sans IA'],
+[4,'summary/[storyId]/route.ts','v','détail d’une histoire, à la demande, en flux'],
+[4,'auth/[...all]/route.ts','v','Better Auth'],
+[3,'manifest.ts','v','manifeste PWA'],
+[3,'layout.tsx','v','html, polices, thème sombre'],
+[3,'globals.css','v','Tailwind 4, jetons du thème verre'],
+[2,'features/','v','un dossier par fonctionnalité'],
+[3,'brief/','v','les trois vues, filtres, Garder et Pas pour moi'],
+[3,'stories/','v','une histoire : Pour toi, Pour comprendre, sources'],
+[3,'notebook/','v','le carnet, tes notes, l’export Markdown'],
+[3,'palette/','v','palette ⌘K : résultats, « Suivre »'],
+[3,'topics/','v','tes sujets : ajouter, retirer, modifier les alias'],
+[3,'onboarding/','v','les trois étapes du premier lancement'],
+[3,'push/','v','abonnement en server action, bouton d’activation'],
+[2,'components/','v',''],
+[3,'ui/','v','composants shadcn, ajoutés par sa CLI'],
+[3,'glass-panel.tsx, story-card.tsx…','v','briques visuelles communes'],
+[2,'server/','s','import "server-only" : jamais dans le navigateur'],
+[3,'db.ts','s','client Prisma avec l’adaptateur Neon'],
+[3,'auth.ts','s','Better Auth, réservé à ton compte GitHub'],
+[3,'ai/','s',''],
+[4,'groq.ts','s','le seul fichier qui parle à Groq'],
+[4,'prompts/','s','score, card, details, topic'],
+[4,'schemas.ts','s','schémas zod des réponses JSON'],
+[3,'topics/','s',''],
+[4,'catalog.ts','s','les sujets connus : alias, contexte, dépôt, paquet'],
+[4,'prepare.ts','s','catalogue, sinon Groq, puis vérification GitHub et OSV'],
+[3,'sources/','s','un fichier par source, même interface'],
+[4,'radars.ts','s','les sources de Web, Mobile et IA'],
+[4,'rss.ts, github.ts, hackernews.ts…','s','rss, github, hackernews, reddit, lobsters, devto, arxiv, osv'],
+[4,'canonical-url.ts','s','URL canonique, pour dédoublonner'],
+[3,'ranking/','s','l’entonnoir, en fonctions pures et testées'],
+[4,'noise.ts','s','le filtre de base : langue, emplois, demandes d’aide'],
+[4,'topics.ts','s','repère ce qui touche tes sujets : alias, contexte'],
+[4,'maturation.ts','s','l’attente des votes'],
+[4,'cluster.ts','s','le regroupement en histoires'],
+[4,'score.ts','s','la formule du diagramme 2'],
+[4,'brief.ts','s','taille du brief, 2 par radar, tes sujets d’abord'],
+[4,'catch-up.ts','s','« depuis ta dernière visite »'],
+[3,'push/send.ts','s','web-push signé VAPID'],
+[2,'trigger/','t','tâches Trigger.dev : elles orchestrent'],
+[3,'collect-sources.ts','t','cron, toutes les 30 min'],
+[3,'rank-items.ts','t','après chaque collecte'],
+[3,'write-cards.ts','t','cartes des histoires retenues'],
+[3,'send-alerts.ts','t','si ça touche tes sujets'],
+[3,'backfill.ts','t','prépare un sujet ajouté, puis rattrape 7 jours'],
+[3,'nightly.ts','t','cron, 3 h : compteurs, purge'],
+[2,'lib/','v','utilitaires sans secret'],
+[3,'utils.ts','v','cn() de shadcn'],
+[3,'format.ts','v','nombres et dates en français'],
+[3,'auth-client.ts','v','Better Auth côté navigateur'],
+[3,'service-worker.js','v','reçoit les push, ouvre l’histoire'],
+[2,'generated/prisma/','g','client Prisma généré, ignoré par git'],
+[2,'env.ts','s','variables vérifiées au démarrage'],
+[2,'proxy.ts','v','vers /login s’il n’y a pas de cookie de session'],
+[1,'components.json','c','config shadcn'],
+[1,'next.config.ts','c','en-têtes de sécurité du service worker'],
+[1,'prisma.config.ts','c','URL directe pour les migrations'],
+[1,'trigger.config.ts','c','projet Trigger.dev, dossier src/trigger'],
+[1,'.env.example','c','les variables, sans leurs valeurs']
+];
+const last=T.map((t,i)=>{for(let j=i+1;j<T.length;j++){if(T[j][0]<t[0])return true;if(T[j][0]===t[0])return false;}return true;});
+const open=[];
+const rows=T.map(([d,name,k,note],i)=>{
+let pre='';
+for(let lv=1;lv<d;lv++)pre+=open[lv]?'│  ':'   ';
+if(d>0)pre+=last[i]?'└─ ':'├─ ';
+open[d]=!last[i];
+return `<li class="k-${k}"><span><span class="pre">${esc(pre)}</span><span class="n">${esc(name)}</span></span><span class="note">${esc(note)}</span></li>`;
+});
+const el=document.getElementById('tree');
+if(el)el.innerHTML=rows.join('');
+}
+</script>
+</body>
+</html>

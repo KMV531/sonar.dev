@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycle de collecte sonar.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the run-by-run spec of the background loop a solo builder will code as Trigger.dev tasks
+   IDEA the same sonar console sheet as diagrams 1 to 4: one sweep of the sonar, ping out, echoes back, sorted, and only the loud ones reach you
+   PICTURE the sequence of one pass, cut into three task bands, then a 24-hour strip showing every pass and the nightly and morning jobs
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for what reaches you and for the scheduled jobs
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for task and field names
+   LAYOUT laptop: title over the full-width sequence, then the day strip, then rules beside failures; phone: diagrams scroll sideways or redraw narrow, text stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--box:light-dark(#ffffff,#0c2427);--acc:light-dark(#00795a,#47e5b0);--quiet:light-dark(#e3ecef,#0d2a30)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--box:#0f3b41;--acc:#4ff0b8}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small,figcaption{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+figure{margin:20px 0 0}
+.dia{overflow-x:auto;padding-bottom:6px}
+.dia svg{display:block;width:100%;height:auto;min-width:920px;font-family:Inter,system-ui,sans-serif;font-size:13px}
+figcaption{margin-top:10px;max-width:84ch}
+svg text{fill:currentColor}
+svg .s{fill:var(--mute);font-size:12px}
+svg .b{font-weight:600}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+svg .ac{fill:var(--acc)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.box{fill:var(--box);stroke:var(--line)}
+.hi{stroke:var(--acc);stroke-width:1.5}
+.phase{fill:var(--field);stroke:none}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.a{stroke:var(--acc)}
+.ln.d{stroke-dasharray:5 4}
+.ln.f{opacity:.45}
+.fig{position:relative;min-height:170px;margin-top:16px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;font-family:Inter,system-ui,sans-serif;font-size:13px}
+.fig text{fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .s{fill:var(--mute);font-size:12px}
+.fig .ac{fill:var(--acc);font-weight:600}
+.fig .tick{stroke:var(--ink);opacity:.55}
+.fig .axis{stroke:var(--line)}
+.fig .quiet{fill:var(--quiet)}
+.fig .job{fill:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+.rules{margin:14px 0 0;padding-left:20px}
+.rules li{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:40%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Toutes les 30 minutes, quatre tâches à la suite</h1>
+<p><code>collect-sources</code> ramène les nouveautés des trois radars, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure quelques dizaines de secondes, presque tout en attente réseau.</p>
+<p class="small">Diagramme 5, version 0.3 du 22 décembre 2026 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
+<figure>
+<div class="dia" id="seq"></div>
+<figcaption>Un passage complet. Les traits pleins sont des appels, les pointillés des réponses, les boucles des calculs faits sur place. Chaque bande de fond correspond à une tâche Trigger.dev, lancée par la précédente.</figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+<h2>Une journée type : 48 passages et une nuit</h2>
+<p>Chaque trait est un passage de collecte. La nuit, <code>nightly</code> calcule les compteurs du jour et purge ce qui a expiré. Il n'y a plus de tâche du matin : le brief se met à jour à chaque passage, et la vue «&nbsp;Depuis ta dernière visite&nbsp;» se calcule quand tu ouvres l'appli. La zone grise, ce sont les heures calmes : pas de push entre 22 h et 8 h, sauf une faille critique sur un de tes sujets si tu as activé «&nbsp;même la nuit&nbsp;».</p>
+<div class="fig"><svg id="day" role="img" aria-label="Journée type : un passage de collecte toutes les 30 minutes, nightly à 3 h, heures calmes de 22 h à 8 h sans push, sauf une faille critique si tu l'as autorisé."></svg></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Les règles d'un passage</h2>
+<ul class="rules">
+<li><b>Un seul passage à la fois.</b> La file de <code>collect-sources</code> n'accepte qu'un run : si un passage traîne, le suivant attend au lieu de doubler le travail.</li>
+<li><b>Le regroupement se fait dès l'arrivée.</b> Un article rejoint son histoire tout de suite ; l'entonnoir du diagramme 2 le compte simplement après la maturation.</li>
+<li><b>Une histoire déjà vue ne revient pas.</b> Si une nouvelle source en parle, elle la renforce : <code>sourcesCount</code> +1 et le score est recalculé.</li>
+<li><b>Le brief du jour, ce sont 10 à 15 histoires</b> (selon ton réglage), recalculées à chaque passage : celles qui touchent tes sujets d'abord, puis au moins 2 par radar actif, puis les meilleurs scores. Une histoire gardée reste dans ton carnet, même si elle sort du brief.</li>
+<li><b>Les cartes ne sont écrites que pour les histoires retenues.</b> Les centaines d'autres n'ont jamais de texte généré : c'est ce qui tient le quota de Groq.</li>
+<li><b>Une alerte par histoire, jamais deux.</b> Et seulement si elle touche tes sujets : faille ou version majeure. Les grosses annonces du domaine ne déclenchent un push que si tu l'as activé.</li>
+<li><b>Le premier lancement lance <code>backfill</code></b> : la même chaîne sur les 7 derniers jours, sans aucun push. Ajouter un sujet relance <code>backfill</code> pour lui seul : il prépare d'abord le sujet (catalogue, sinon un appel à Groq vérifié par GitHub et OSV), puis rattrape ses 7 derniers jours. Le détail est dans le diagramme 6.</li>
+</ul>
+</div>
+<div>
+<h2>Quand quelque chose casse</h2>
+<p>Rien n'est perdu : ce qui n'a pas pu être fait est repris au passage suivant.</p>
+<table class="stack">
+<thead><tr><th>Problème</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Une source ne répond pas</td><td><code>errorCount</code> +1, nouvel essai au passage suivant. Après 5 échecs d'affilée, la source est marquée en panne dans Réglages.</td></tr>
+<tr><td>Une source renvoie n'importe quoi</td><td>Même traitement, et l'erreur est gardée pour que tu voies laquelle.</td></tr>
+<tr><td>Groq répond 429, quota atteint</td><td>Trigger.dev réessaie avec un délai croissant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
+<tr><td>Le JSON de Groq est mal formé</td><td>Le lot est relancé une fois, puis mis de côté.</td></tr>
+<tr><td>Groq ne sait rien d'un nouveau sujet</td><td>Le sujet est gardé avec son seul nom comme alias, sans dépôt : il suit les actus. Tu peux compléter ses alias dans Réglages.</td></tr>
+<tr><td>Une carte n'a pas pu être écrite</td><td>L'histoire s'affiche quand même, avec son titre et l'extrait de la source. La carte est retentée au passage suivant.</td></tr>
+<tr><td>Neon est en veille</td><td>Il se réveille à la première requête, en général en moins d'une seconde.</td></tr>
+<tr><td>Le crédit Trigger.dev est épuisé</td><td>Les tâches s'arrêtent jusqu'au mois suivant. Le brief affiche l'heure de la dernière collecte pour que tu le voies.</td></tr>
+<tr><td>Un push est refusé (410)</td><td>L'abonnement est supprimé : le navigateur l'a révoqué.</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:20px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
+
+const P=[['Trigger.dev','4 tâches',1],['Neon','Postgres'],['Sources','3 radars'],['Groq','gpt-oss-20b et 120b'],['Service push','du navigateur'],['Toi','PWA installée']];
+const M=[
+[0,1,'sources à rafraîchir ?'],
+[1,0,'liste + ETag de chacune',1],
+[0,2,'GET en parallèle, If-None-Match'],
+[2,0,'304 ou nouveaux éléments',1],
+[0,2,'votes des discussions en maturation'],
+[2,0,'points et commentaires',1],
+[0,0,'URL canonique, langue, extrait court'],
+[0,1,'upsert Item (URL unique)'],
+[0,1,'rattacher à une Story'],
+[0,0,'déclenche rank-items',0,1],
+[0,1,'nouvelles histoires, tes sujets'],
+[0,0,'filtre de base, alias de tes sujets'],
+[0,1,'radar, liens StoryTopic'],
+[0,3,'lot de 20 histoires prêtes à noter'],
+[3,0,'importance, type, technos (JSON)',1],
+[0,0,'score, puis sélection du brief'],
+[0,1,'scores, stage IN_BRIEF'],
+[0,3,'cartes des histoires retenues (120b)'],
+[3,0,'ce qui s\u2019est passé, pourquoi, contexte',1],
+[0,1,'Story.card'],
+[0,0,'touche tes sujets : faille ou version majeure ?',0,1],
+[0,4,'web-push signé VAPID',0,1],
+[4,5,'notification',0,1]
+];
+const PH=[['collect-sources',0,9],['rank-items',10,16],['write-cards',17,19],['send-alerts',20,22]];
+const W=1040,m=90,n=P.length,dx=(W-2*m)/(n-1),X=i=>m+i*dx,top=20,st=36,y0=110,H=y0+(M.length-1)*st+40;
+let b=`<defs><marker id="sk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker></defs>`;
+PH.forEach(([name,i,j])=>{const ya=y0+i*st-20,yb=y0+j*st+11;b+=`<rect x="4" y="${ya}" width="${W-8}" height="${yb-ya}" rx="8" class="phase"/>`+tx((X(4)+X(5))/2,ya+18,name,'m ac','middle');});
+P.forEach(([t,s,a],i)=>{const x=X(i);b+=`<path class="ln d f${a?' a':''}" d="M${x},${top+52}V${H-6}"/><rect x="${x-74}" y="${top}" width="148" height="52" rx="8" class="box${a?' hi':''}"/>`+tx(x,top+23,t,'b'+(a?' ac':''),'middle')+tx(x,top+41,s,'s','middle');});
+M.forEach(([f,t,s,d,a],i)=>{const y=y0+i*st,x1=X(f),x2=X(t),c='ln'+(d?' d':'')+(a?' a':''),me=`url(#s${a?'a':'k'})`,tc='lbl'+(a?' ac':'');
+if(f===t){b+=`<path class="${c}" d="M${x1},${y-8}H${x1+34}V${y+6}H${x1+3}" marker-end="${me}"/>`+tx(x1+44,y+3,s,tc);}
+else{const g=x2>x1?-3:3;b+=`<path class="${c}" d="M${x1},${y}H${x2+g}" marker-end="${me}"/>`+tx((x1+x2)/2,y-7,s,tc,'middle');}
+});
+const el=document.getElementById('seq');
+if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence d'un passage : collect-sources demande à Neon les sources à rafraîchir, interroge les sources en parallèle avec leur ETag, rafraîchit les votes des discussions en maturation, enregistre les articles et les rattache à une histoire ; rank-items filtre le bruit, repère ce qui touche tes sujets, fait noter les histoires prêtes par Groq par lots de 20, calcule les scores et choisit le brief ; write-cards fait écrire les cartes des histoires retenues ; send-alerts envoie le push jusqu'à toi si une histoire touche tes sujets.")}">${b}</svg>`;
+
+const s=document.getElementById('day');
+const draw=()=>{
+const Wd=s.clientWidth,Hd=s.clientHeight;if(!Wd||!Hd)return;
+const narrow=Wd<560,l=14,r=14,iw=Wd-l-r,X2=h=>l+h/24*iw,base=Hd-40,tTop=base-34;
+let g='';
+g+=`<rect x="${X2(0)}" y="${tTop-8}" width="${X2(8)-X2(0)}" height="${base-tTop+8}" class="quiet"/><rect x="${X2(22)}" y="${tTop-8}" width="${X2(24)-X2(22)}" height="${base-tTop+8}" class="quiet"/>`;
+for(let k=0;k<48;k++){const x=X2(k/2);g+=`<line x1="${x}" x2="${x}" y1="${tTop}" y2="${base}" class="tick"/>`;}
+g+=`<line x1="${l}" x2="${Wd-r}" y1="${base}" y2="${base}" class="axis"/>`;
+(narrow?[0,6,12,18,24]:[0,3,6,9,12,15,18,21,24]).forEach(h=>{g+=`<text x="${X2(h)}" y="${base+20}" class="s" text-anchor="${h===0?'start':h===24?'end':'middle'}">${h} h</text>`;});
+const job=(h,label,anchor)=>{const x=X2(h);g+=`<circle cx="${x}" cy="${tTop-24}" r="6" class="job"/><line x1="${x}" x2="${x}" y1="${tTop-18}" y2="${base}" stroke="var(--acc)" stroke-width="2"/>`+`<text x="${x+(anchor==='end'?-10:10)}" y="${tTop-20}" class="ac" text-anchor="${anchor}">${label}</text>`;};
+job(3,narrow?'nightly':'3 h, nightly : compteurs et purge','start');
+g+=`<text x="${X2(23)}" y="${tTop-20}" class="s" text-anchor="end">${narrow?'heures calmes':'heures calmes, 22 h à 8 h'}</text>`;
+s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+</body>
+</html>

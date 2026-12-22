@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acteurs et actions sonar.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a use-case sheet a solo builder will code the screens and tasks from
+   IDEA the same sonar console sheet as the other diagrams: you on one side, the machine that keeps listening on the other
+   PICTURE the use-case map: two actors, their actions grouped by purpose, phosphor dashed links where one side sets the other in motion
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for the background side and the links between sides
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono only for task names
+   LAYOUT laptop: title over the full-width map, then two tables side by side; phone: map scrolls sideways, tables stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--box:light-dark(#ffffff,#0c2427);--acc:light-dark(#00795a,#47e5b0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--box:#0f3b41;--acc:#4ff0b8}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small,figcaption{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+figure{margin:20px 0 0}
+.dia{overflow-x:auto;padding-bottom:6px}
+.dia svg{display:block;width:100%;height:auto;min-width:920px;font-family:Inter,system-ui,sans-serif;font-size:13px}
+figcaption{margin-top:10px;max-width:84ch}
+svg text{fill:currentColor}
+svg .s{fill:var(--mute);font-size:12px}
+svg .b{font-weight:600}
+svg .ac{fill:var(--acc)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.bound{fill:none;stroke:var(--line)}
+.zone{fill:var(--field);stroke:var(--line)}
+.box{fill:var(--box);stroke:var(--line)}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.a{stroke:var(--acc)}
+.ln.d{stroke-dasharray:6 4}
+.ln.f{opacity:.5}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+td.nw{white-space:nowrap}
+.note{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:45%}td.nw{white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Deux acteurs : toi, et les tâches de fond</h1>
+<p>Tu lis ton brief, tu gardes ce qui t'apprend quelque chose, tu choisis tes sujets. Les tâches de fond collectent, trient et écrivent pendant que l'appli est fermée, et ne te dérangent que si ça touche tes sujets.</p>
+<p class="small">Diagramme 3, version 0.3 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et ⌘K retrouve au lieu de répondre. En vert pointillé : quand une action d'un côté en lance une de l'autre.</p>
+<figure>
+<div class="dia" id="uc"></div>
+<figcaption>À gauche tes 12 actions, à droite les 12 des tâches de fond. Un acteur est relié à un groupe : il fait toutes les actions de ce groupe. L'étiquette à droite d'une action dit quel outil extérieur elle appelle. Une alerte push ouvre directement l'histoire concernée.</figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Ce que tu fais</h2>
+<p>Toutes ces actions passent par Vercel, après ta connexion GitHub.</p>
+<table class="stack">
+<thead><tr><th>Action</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Lire le brief</td><td>Les histoires du jour, de la semaine, ou «&nbsp;depuis ta dernière visite&nbsp;» si tu as été absent.</td></tr>
+<tr><td>Filtrer</td><td>Web, Mobile, IA, ou seulement ce qui touche tes sujets.</td></tr>
+<tr><td>Ouvrir une histoire</td><td>Le détail est écrit par Groq à la première ouverture : ce qui s'est passé, pour toi, pour comprendre, les sources.</td></tr>
+<tr><td>Garder dans le carnet</td><td>L'histoire est rangée dans le mois en cours. Confiance de la source +0,05.</td></tr>
+<tr><td>Pas pour moi</td><td>L'histoire quitte le brief. La raison choisie règle le tri (diagramme 2).</td></tr>
+<tr><td>Ajouter une note</td><td>Une ligne à toi sous une histoire gardée : ce que tu dois vérifier, ce que tu en retiens.</td></tr>
+<tr><td>Exporter le carnet</td><td>Un fichier Markdown, mois par mois. Pratique pour présenter ta veille.</td></tr>
+<tr><td>Retrouver avec ⌘K</td><td>Une histoire ou une note du carnet, par recherche plein texte dans Postgres. Sans IA, donc sans token.</td></tr>
+<tr><td>Ajouter ou retirer un sujet</td><td>Une techno, une stack ou un thème (MCP), depuis les réglages ou ⌘K. Ce qui le touche remonte en haut du brief, et un rattrapage de 7 jours démarre.</td></tr>
+<tr><td>Premier lancement</td><td>Radars, sujets, alertes. Puis un rattrapage de 7 jours, pour ne jamais partir d'un écran vide.</td></tr>
+<tr><td>Choisir alertes et taille du brief</td><td>Quand te déranger, y compris pour une faille critique la nuit, et combien d'histoires par jour.</td></tr>
+<tr><td>Activer les notifications</td><td>Le navigateur te demande ton accord, puis l'abonnement est gardé.</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h2>Ce qui tourne sans toi</h2>
+<p>Toutes ces actions sont des tâches Trigger.dev, lancées par l'horloge ou par une de tes actions.</p>
+<table class="stack">
+<thead><tr><th>Action</th><th>Quand</th><th>Tâche</th></tr></thead>
+<tbody>
+<tr><td>Collecter les sources des radars</td><td>Toutes les 30 min</td><td class="nw"><code>collect-sources</code></td></tr>
+<tr><td>Filtrer le bruit</td><td>Juste après la collecte</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Laisser mûrir les discussions</td><td>6 h avant d'être classées</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Regrouper en histoires</td><td>Juste après</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Noter l'importance</td><td>Par lots de 20</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Repérer ce qui touche tes sujets</td><td>Juste après</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Choisir les histoires du brief</td><td>À chaque passage</td><td class="nw"><code>rank-items</code></td></tr>
+<tr><td>Écrire les cartes</td><td>Pour les histoires retenues</td><td class="nw"><code>write-cards</code></td></tr>
+<tr><td>Envoyer une alerte push</td><td>Si ça touche tes sujets</td><td class="nw"><code>send-alerts</code></td></tr>
+<tr><td>Préparer un nouveau sujet</td><td>Quand tu l'ajoutes : catalogue, sinon un appel à Groq</td><td class="nw"><code>backfill</code></td></tr>
+<tr><td>Rattraper les 7 derniers jours</td><td>Premier lancement, sujet ajouté</td><td class="nw"><code>backfill</code></td></tr>
+<tr><td>Compter et purger</td><td>Chaque nuit, à 3 h</td><td class="nw"><code>nightly</code></td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Pourquoi Groq n'est pas un acteur</h2>
+<p>Un acteur a une intention : il décide d'agir. Groq, les sources et les services push n'en ont pas. Ils sont appelés par une action, c'est pour ça qu'ils apparaissent comme étiquettes et pas comme personnages. Si demain on remplace Groq par un autre modèle, aucune action ne change : seule l'étiquette bouge.</p>
+<p class="small note">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
+const LG=[
+['Découvrir',[['brief','Lire le brief : jour, semaine, ton absence',''],['filter','Filtrer par radar ou par tes sujets',''],['open','Ouvrir une histoire','Groq']]],
+['Réagir',[['keep','Garder dans le carnet',''],['dismiss','Pas pour moi, avec une raison',''],['note','Ajouter une note dans le carnet',''],['export','Exporter le carnet en Markdown','']]],
+['Chercher',[['find','Retrouver une histoire ou une note, ⌘K','']]],
+['Régler',[['topics','Ajouter ou retirer un sujet',''],['onboard','Premier lancement : radars, sujets',''],['alerts','Choisir les alertes et la taille du brief',''],['push','Activer les notifications push','Push']]]
+];
+const RG=[
+['Collecter et trier, toutes les 30 min',[['collect','Collecter les sources des radars','Sources'],['noise','Filtrer le bruit : emplois, aide',''],['mature','Laisser mûrir les discussions',''],['group','Regrouper les doublons en histoires',''],['score','Noter l\u2019importance par lots','Groq'],['match','Repérer ce qui touche tes sujets',''],['pick','Choisir les histoires du brief','']]],
+['Écrire, prévenir, rattraper',[['cards','Écrire les cartes retenues','Groq'],['alert','Envoyer une alerte push','Push'],['prepare','Préparer un nouveau sujet','Groq'],['backfill','Rattraper les 7 derniers jours','Sources'],['night','Compter et purger, la nuit','']]]
+];
+const P={},Z=[];
+let body=`<defs><marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker></defs>`;
+body+=`<rect x="130" y="20" width="840" height="860" rx="16" class="bound"/>`+tx(150,54,'sonar.dev','b');
+const col=(G,x,y0,side)=>{let y=y0;G.forEach(([g,items])=>{const h=30+items.length*44+8;body+=`<rect x="${x-10}" y="${y}" width="340" height="${h}" rx="12" class="zone"/>`+tx(x,y+21,g,'s');items.forEach(([id,t,tag],i)=>{const py=y+30+i*44;P[id]=py+17;body+=`<rect x="${x}" y="${py}" width="320" height="34" rx="17" class="box"/>`+tx(x+16,py+22,t)+(tag?tx(x+304,py+22,tag,'s','end'):'');});Z.push([side,y+h/2]);y+=h+20;});};
+col(LG,160,80,'L');col(RG,620,80,'R');
+Z.forEach(([side,m])=>{body+=side==='L'?`<path class="ln f" d="M96,480L150,${m}"/>`:`<path class="ln a f" d="M1016,380L950,${m}"/>`;});
+const links=[
+[480,P.dismiss,618,P.score,'ajuste les notes'],
+[480,P.topics,618,P.prepare,'nouveau sujet'],
+[480,P.onboard,618,P.backfill,'déclenche']
+];
+links.forEach(([x1,y1,x2,y2,l])=>{body+=`<path class="ln a d" d="M${x1},${y1}L${x2},${y2}" marker-end="url(#ua)"/>`+tx((x1+x2)/2,(y1+y2)/2-7,l,'lbl ac','middle');});
+body+=`<g class="ln"><circle cx="60" cy="446" r="14"/><path d="M60,460V504M38,478H82M60,504L44,538M60,504L76,538"/></g>`+tx(60,564,'Toi','b lbl','middle')+tx(60,582,'seul utilisateur','s lbl','middle');
+body+=`<g class="ln a"><circle cx="1040" cy="380" r="24"/><path d="M1040,364V380L1052,388"/></g>`+tx(1040,430,'Tâches de fond','b lbl','middle')+tx(1040,448,'Trigger.dev','s lbl','middle');
+const el=document.getElementById('uc');
+if(el)el.innerHTML=`<svg viewBox="0 0 1100 900" role="img" aria-label="${esc("Cas d'utilisation : toi, à gauche, tu découvres (brief, filtres, histoires), tu réagis (garder, pas pour moi, notes, export), tu cherches (⌘K) et tu règles (sujets, premier lancement, alertes, push). Les tâches de fond, à droite, collectent et trient toutes les 30 minutes, puis écrivent les cartes, envoient les alertes, préparent les nouveaux sujets, rattrapent 7 jours et purgent la nuit. Tes « pas pour moi » ajustent les notes, un sujet ajouté est préparé, le premier lancement déclenche le rattrapage.")}">${body}</svg>`;
+}
+</script>
+</body>
+</html>

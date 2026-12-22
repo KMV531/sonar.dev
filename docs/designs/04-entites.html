@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entités sonar.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the data model a solo builder will turn into a Prisma schema
+   IDEA the same sonar console sheet as the other diagrams: a wiring plan of tables, the two hubs lit in phosphor
+   PICTURE the entity map: eleven tables on a five-column grid, every link with its cardinality, Story and Topic highlighted
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for the two hub tables
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for table and field names
+   LAYOUT laptop: title over the full-width map, then changes beside enums, then the lifetime table; phone: map scrolls sideways, the rest stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--box:light-dark(#ffffff,#0c2427);--acc:light-dark(#00795a,#47e5b0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--box:#0f3b41;--acc:#4ff0b8}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small,figcaption{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+figure{margin:20px 0 0}
+.dia{overflow-x:auto;padding-bottom:6px}
+.dia svg{display:block;width:100%;height:auto;min-width:1000px;font-family:Inter,system-ui,sans-serif;font-size:13px}
+figcaption{margin-top:10px;max-width:84ch}
+svg text{fill:currentColor}
+svg .s{fill:var(--mute);font-size:12px}
+svg .b{font-weight:600}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+svg .ac{fill:var(--acc)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.box{fill:var(--box);stroke:var(--line)}
+.hi{stroke:var(--acc);stroke-width:1.6}
+.ln{fill:none;stroke:currentColor;stroke-width:1.3;opacity:.7}
+.sep{stroke:var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+.changes{margin:14px 0 0;padding-left:20px}
+.changes li{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:40%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Dix tables, l'histoire au centre</h1>
+<p>Une <code>Story</code> regroupe les articles qui parlent de la même chose, et porte la note de l'IA, son score et sa carte. <code>Topic</code>, ce sont tes sujets : une techno, une stack ou un thème comme MCP. <code>StoryTopic</code> dit quelle histoire touche quels sujets.</p>
+<p class="small">Diagramme 4, version 0.4 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
+<figure>
+<div class="dia" id="erd"></div>
+<figcaption>Les chiffres aux bouts des traits sont les cardinalités : une histoire regroupe n articles, touche n de tes sujets, et a au plus une ligne de retours par utilisateur. Un point d'interrogation marque un champ facultatif. <code>DailyStat</code> n'a pas de lien : il compte, c'est tout.</figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Ce qui a changé depuis les sondes</h2>
+<p>Depuis les sondes, huit tables ont disparu et quatre sont apparues : on passe de 14 à 10.</p>
+<ul class="changes">
+<li><b>Plus de sondes.</b> <code>Probe</code>, <code>ProbeSource</code>, <code>ProbeStory</code>, <code>Proposal</code>, <code>Digest</code>, <code>SearchQuery</code>, <code>MetricDaily</code> et <code>Summary</code> disparaissent. Les trois radars ne sont qu'une valeur (<code>radar</code>) sur <code>Source</code> et <code>Story</code>.</li>
+<li><b><code>Topic</code>, ce sont tes sujets.</b> Une techno, une stack ou un thème, ajouté au premier lancement, dans les réglages ou avec ⌘K. Il n'y a plus de «&nbsp;site&nbsp;» à part : si ton site tourne sur WordPress, tu suis WordPress et PHP. Ses alias et mots de contexte servent à le reconnaître sans se tromper : «&nbsp;MCP&nbsp;» le protocole n'est pas une certification Microsoft. Ils viennent du catalogue, ou de Groq pour un sujet inconnu ; <code>preparedAt</code> reste vide tant que ce n'est pas fait.</li>
+<li><b>La note de l'IA est sur <code>Story</code>.</b> Il n'y a qu'un lecteur, toi : pas besoin d'une note par sonde.</li>
+<li><b><code>StoryTopic</code> relie une histoire à tes sujets.</b> C'est ce qui affiche «&nbsp;Tes sujets : PHP, WordPress&nbsp;» et ce qui déclenche les alertes.</li>
+<li><b><code>UserStory</code> garde tes retours et ton carnet</b> : l'histoire gardée, la raison d'un «&nbsp;Pas pour moi&nbsp;», ta note.</li>
+<li><b>La carte et le détail sont deux champs Json de <code>Story</code></b> : la carte est écrite pour le brief, le détail à la première ouverture.</li>
+<li><b>Plus de table <code>Question</code>.</b> ⌘K ne pose plus de question à l'IA : il cherche dans <code>Story</code> (titre, carte) et <code>UserStory</code> (tes notes) avec la recherche plein texte de Postgres. Un index plein texte sur ces champs suffit.</li>
+<li><b><code>User.lastSeenAt</code></b> sert à la vue «&nbsp;Depuis ta dernière visite&nbsp;», et <code>DailyStat</code> à «&nbsp;Pendant ton absence&nbsp;».</li>
+</ul>
+</div>
+<div>
+<h2>Les valeurs possibles</h2>
+<p>Les champs <code>enum</code> du schéma, en anglais dans le code et traduits à l'écran.</p>
+<table class="stack">
+<thead><tr><th>Champ</th><th>Valeurs</th></tr></thead>
+<tbody>
+<tr><td><code>radar</code></td><td>WEB, MOBILE, AI</td></tr>
+<tr><td><code>User.briefSize</code></td><td>SHORT, NORMAL, LARGE</td></tr>
+<tr><td><code>User.readingLevel</code></td><td>SIMPLE, NORMAL</td></tr>
+<tr><td><code>Source.type</code></td><td>RSS, GITHUB_RELEASES, HACKERNEWS, REDDIT, LOBSTERS, DEVTO, ARXIV, OSV</td></tr>
+<tr><td><code>Source.kind</code></td><td>OFFICIAL, COMMUNITY, BLOG : confiance de départ 1, 0,7 et 0,5</td></tr>
+<tr><td><code>Story.type</code></td><td>VULNERABILITY, MAJOR_RELEASE, RELEASE, ANNOUNCEMENT, NEW_MODEL, REWRITE, POLICY, TOOL, ANALYSIS, TUTORIAL, DISCUSSION</td></tr>
+<tr><td><code>Story.novelty</code></td><td>NEW, REPEAT</td></tr>
+<tr><td><code>Story.depth</code></td><td>SOLID, LIGHT, MARKETING</td></tr>
+<tr><td><code>Story.stage</code></td><td>MATURING (attend ses votes), SCORED, IN_BRIEF</td></tr>
+<tr><td><code>StoryTopic.matchedBy</code></td><td>RULES (alias trouvé), AI (techno citée par l'IA)</td></tr>
+<tr><td><code>UserStory.status</code></td><td>SEEN, KEPT, DISMISSED</td></tr>
+<tr><td><code>UserStory.reason</code></td><td>ALREADY_KNEW, NOT_INTERESTING, TOO_TECHNICAL, MARKETING</td></tr>
+<tr><td><code>Alert.type</code></td><td>VULNERABILITY, MAJOR_RELEASE, BIG_NEWS</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Ce que chaque table garde, et combien de temps</h2>
+<p>Neon gratuit donne 1 Go. On garde des titres et des extraits, jamais d'article entier, et on purge chaque nuit ce qui a expiré. Ce que tu gardes dans ton carnet ne s'efface jamais.</p>
+<table class="stack">
+<thead><tr><th>Table</th><th>Une ligne, c'est</th><th>Créée par</th><th>Durée de vie</th></tr></thead>
+<tbody>
+<tr><td><code>User</code></td><td>Toi, tes réglages, ta dernière visite</td><td>Ta première connexion GitHub</td><td>Toujours</td></tr>
+<tr><td><code>Topic</code></td><td>Un de tes sujets : techno, stack ou thème</td><td>Premier lancement, Réglages, ⌘K</td><td>Tant que tu le suis</td></tr>
+<tr><td><code>PushSubscription</code></td><td>Un navigateur abonné aux push</td><td>Activer les notifications</td><td>Jusqu'au désabonnement ou une erreur 410</td></tr>
+<tr><td><code>Source</code></td><td>Un flux : RSS, dépôt GitHub, requête HN…</td><td>Les radars, ou la préparation d'un sujet</td><td>Tant qu'un radar ou un sujet la suit</td></tr>
+<tr><td><code>Item</code></td><td>Un article collecté : titre, extrait, votes</td><td><code>collect-sources</code></td><td>30 jours, sauf s'il appartient à une histoire gardée</td></tr>
+<tr><td><code>Story</code></td><td>Plusieurs articles sur le même sujet, noté et résumé</td><td><code>rank-items</code></td><td>90 jours, pour toujours si tu l'as gardée</td></tr>
+<tr><td><code>StoryTopic</code></td><td>Le lien entre une histoire et un de tes sujets</td><td><code>rank-items</code></td><td>Comme son histoire</td></tr>
+<tr><td><code>UserStory</code></td><td>Ton retour sur une histoire, et ta note</td><td>Garder, Pas pour moi</td><td>Pour toujours si gardée, sinon 90 jours</td></tr>
+<tr><td><code>Alert</code></td><td>Un push envoyé</td><td><code>send-alerts</code></td><td>90 jours</td></tr>
+<tr><td><code>DailyStat</code></td><td>Les compteurs d'un jour</td><td><code>nightly</code></td><td>Toujours, c'est minuscule</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:14px">Estimation : environ 5 000 articles collectés par jour, à environ 1,5 Ko chacun avec les index, soit 7,5 Mo par jour. Avec ces durées de vie, la base reste autour de 250 à 350 Mo, sous le 1 Go. Si elle s'en approche, on raccourcit d'abord les 30 jours des articles.</p>
+<p class="small" style="margin-top:20px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
+const C=[20,240,460,680],R=[30,274,518],BW=180;
+const E=[
+['PushSubscription',1,0,[['id',''],['userId',''],['endpoint','unique'],['p256dh',''],['auth','']]],
+['Topic',2,0,[['id',''],['userId',''],['name',''],['aliases','String[]'],['contextTerms','String[]'],['preparedAt','?'],['createdAt','']],1],
+['Source',3,0,[['id',''],['radar','enum'],['type+identifier','unique'],['kind','enum'],['trust','0,3 à 1'],['topicId','?'],['etag','?'],['errorCount','Int']]],
+['DailyStat',0,0,[['date','unique'],['collected','Int'],['stories','Int'],['inBrief','Int'],['alerts','Int']]],
+['Alert',0,1,[['id',''],['userId',''],['storyId',''],['type','enum'],['sentAt',''],['openedAt','?']]],
+['User',1,1,[['id',''],['email','unique'],['lastSeenAt',''],['briefSize','enum'],['readingLevel','enum'],['radars','String[]'],['alerts','Json']]],
+['StoryTopic',2,1,[['storyId+topicId','PK'],['matchedBy','enum']]],
+['Item',3,1,[['id',''],['sourceId',''],['storyId',''],['url','unique'],['title',''],['excerpt','court'],['publishedAt',''],['points','Int ?']]],
+['UserStory',1,2,[['userId+storyId','PK'],['status','enum'],['reason','enum ?'],['note','texte ?'],['keptAt','?']]],
+['Story',2,2,[['id',''],['radar','enum'],['type','enum'],['title',''],['firstSeenAt',''],['sourcesCount','Int'],['importance','0 à 3'],['novelty','enum'],['depth','enum'],['score','0 à 1'],['stage','enum'],['card','Json ?'],['details','Json ?']],1]
+];
+const L=[
+['M330,274V160',[[336,266,'1'],[336,178,'n']]],
+['M398,274L478,196',[[406,266,'1'],[486,212,'n']]],
+['M240,330H200',[[232,324,'1','end'],[208,324,'n']]],
+['M330,440V518',[[336,456,'1'],[336,512,'n']]],
+['M550,196V274',[[556,212,'1'],[556,268,'n']]],
+['M640,80H680',[[644,74,'0..1'],[676,96,'n','end']]],
+['M770,214V274',[[776,230,'1'],[776,268,'n']]],
+['M550,350V518',[[556,366,'n'],[556,512,'1']]],
+['M620,518L700,458',[[612,512,'1','end'],[708,474,'n']]],
+['M460,580H420',[[452,574,'1','end'],[428,574,'n']]],
+['M110,422V820H550V792',[[116,440,'n'],[556,810,'1']]]
+];
+let b='';
+L.forEach(([d])=>{b+=`<path class="ln" d="${d}"/>`;});
+E.forEach(([n,c,r,f,hi])=>{const x=C[c],y=R[r],h=30+f.length*18+10;b+=`<rect x="${x}" y="${y}" width="${BW}" height="${h}" rx="8" class="box${hi?' hi':''}"/><path class="sep" d="M${x},${y+30}H${x+BW}"/>`+tx(x+10,y+20,n,'b m'+(hi?' ac':''));f.forEach(([k,v],i)=>{const ty=y+48+i*18;b+=tx(x+10,ty,k,'m')+(v?tx(x+BW-10,ty,v,'s','end'):'');});});
+L.forEach(([,ls])=>{ls.forEach(([x,y,s,a])=>{b+=tx(x,y,s,'lbl b',a);});});
+const el=document.getElementById('erd');
+if(el)el.innerHTML=`<svg viewBox="0 0 880 850" role="img" aria-label="${esc("Modèle de données : User a des sujets (Topic), des abonnements push, des alertes et des retours (UserStory). Un sujet peut avoir ses propres sources. Une source fournit des articles (Item), regroupés en histoires (Story). Une histoire touche des sujets via StoryTopic, reçoit tes retours via UserStory et peut déclencher des alertes. DailyStat compte chaque jour.")}">${b}</svg>`;
+}
+</script>
+</body>
+</html>

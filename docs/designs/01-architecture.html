@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture sonar.dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an architecture note a solo builder will code from
+   IDEA the schematic sheet of a sonar console: deep water field, phosphor traces for what runs on its own
+   PICTURE the system map, every arrow labelled, the background loop drawn in phosphor
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for background work, coral for risks
+   TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono only for identifiers
+   LAYOUT laptop: title and conclusion over the full-width map, then two columns, then the free-tier budget; phone: same order, map scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--box:light-dark(#ffffff,#0c2427);--acc:light-dark(#00795a,#47e5b0);--warn:light-dark(#c63b24,#ff7d66)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--box:#0f3b41;--acc:#4ff0b8;--warn:#ff8a73}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:18ch}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small,figcaption{font-size:13px;color:var(--mute)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere}
+a{color:var(--acc)}
+figure{margin:20px 0 0}
+.dia{overflow-x:auto;padding-bottom:6px}
+.dia svg{display:block;width:100%;height:auto;min-width:900px;font-family:Inter,system-ui,sans-serif;font-size:13px}
+figcaption{margin-top:10px;max-width:80ch}
+svg text{fill:currentColor}
+svg .s{fill:var(--mute);font-size:12px}
+svg .b{font-weight:600}
+svg .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+svg .ac{fill:var(--acc)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.zone{fill:var(--field);stroke:var(--line)}
+.box{fill:var(--box);stroke:var(--line)}
+.hi{stroke:var(--acc);stroke-width:1.5}
+.ln{fill:none;stroke:currentColor;stroke-width:1.4}
+.ln.a{stroke:var(--acc)}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px 56px;align-items:start}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.changes{margin:14px 0 28px;padding-left:20px}
+.changes li{margin-bottom:10px}
+.risk{margin:14px 0 0;padding:0;list-style:none}
+.risk li{padding:0 0 18px 22px;position:relative}
+.risk li::before{content:"";position:absolute;left:0;top:7px;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.risk b{display:block;margin-bottom:4px}
+.src{columns:2;gap:56px;padding-left:18px;margin:12px 0 0;font-size:13px}
+.src li{margin-bottom:6px;break-inside:avoid}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.src{columns:1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:45%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Architecture de sonar.dev</h1>
+<p>Vercel affiche, Trigger.dev travaille en arrière-plan, Neon garde tout et Groq lit à ta place. Tout tourne sur des offres gratuites, sans carte bancaire : un quota atteint met le service en pause, il ne génère jamais de facture.</p>
+<p class="small">Diagramme 1, version 0.4 du 22 décembre 2026 : ⌘K cherche dans ta base au lieu de poser une question à l'IA, et tes sujets remplacent ta stack et tes sites. En vert : ce qui tourne sans toi.</p>
+<figure>
+<div class="dia">
+<svg id="arch" viewBox="0 0 1040 575" role="img" aria-label="Carte du système : ton appareil parle à Vercel ; Vercel lit et écrit dans Neon, demande à Groq le détail d'une histoire, et déclenche Trigger.dev ; Trigger.dev collecte les sources, fait noter et écrire les cartes par Groq, prépare les nouveaux sujets, écrit dans Neon et envoie les alertes push jusqu'à ton appareil.">
+<defs>
+<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker>
+</defs>
+<rect x="30" y="30" width="400" height="120" rx="12" class="zone"/>
+<text x="46" y="52" class="s">Ton appareil</text>
+<rect x="46" y="66" width="176" height="64" rx="8" class="box"/>
+<text x="134" y="93" class="b" text-anchor="middle">PWA sonar</text>
+<text x="134" y="113" class="s" text-anchor="middle">brief, carnet, ⌘K</text>
+<rect x="238" y="66" width="176" height="64" rx="8" class="box"/>
+<text x="326" y="93" class="b" text-anchor="middle">Service worker</text>
+<text x="326" y="113" class="s" text-anchor="middle">reçoit les push</text>
+<rect x="700" y="58" width="310" height="80" rx="12" class="box"/>
+<text x="855" y="92" class="b" text-anchor="middle">Services push</text>
+<text x="855" y="112" class="s" text-anchor="middle">FCM, APNs, Mozilla : gratuits</text>
+<path class="ln a" d="M700,98H418" marker-end="url(#aa)"/>
+<text x="560" y="90" class="lbl ac" text-anchor="middle">notification</text>
+<path class="ln" d="M134,130V198" marker-end="url(#ak)"/>
+<text x="142" y="178" class="lbl">HTTPS</text>
+<rect x="30" y="200" width="290" height="220" rx="12" class="zone"/>
+<text x="46" y="223" class="s">Vercel Hobby, Next 16</text>
+<rect x="46" y="236" width="258" height="46" rx="8" class="box"/>
+<text x="60" y="256" class="b m">/api/search, /api/summary</text>
+<text x="60" y="273" class="s">⌘K sans IA, détail en flux</text>
+<rect x="46" y="292" width="258" height="46" rx="8" class="box"/>
+<text x="60" y="312" class="b">Server actions</text>
+<text x="60" y="329" class="s">retours, carnet, sujets, push</text>
+<rect x="46" y="348" width="258" height="46" rx="8" class="box"/>
+<text x="60" y="368" class="b">Pages RSC + shadcn</text>
+<text x="60" y="385" class="s">brief, lecteur, carnet, Better Auth</text>
+<rect x="410" y="236" width="220" height="124" rx="12" class="box"/>
+<text x="520" y="268" class="b" text-anchor="middle">Groq, offre gratuite</text>
+<text x="520" y="292" class="s" text-anchor="middle">gpt-oss-120b : cartes, détails</text>
+<text x="520" y="312" class="s" text-anchor="middle">gpt-oss-20b : notation par lots</text>
+<text x="520" y="332" class="s" text-anchor="middle">sans carte bancaire</text>
+<path class="ln" d="M304,259H408" marker-end="url(#ak)"/>
+<text x="356" y="251" class="lbl" text-anchor="middle">détail</text>
+<rect x="720" y="200" width="290" height="220" rx="12" class="zone hi"/>
+<text x="736" y="223" class="b ac">Trigger.dev, 5 $ de crédit offert</text>
+<circle cx="742" cy="248" r="3.5" class="ac"/><text x="754" y="252" class="m">collect-sources</text><text x="996" y="252" class="s" text-anchor="end">toutes les 30 min</text>
+<circle cx="742" cy="276" r="3.5" class="ac"/><text x="754" y="280" class="m">rank-items</text><text x="996" y="280" class="s" text-anchor="end">après la collecte</text>
+<circle cx="742" cy="304" r="3.5" class="ac"/><text x="754" y="308" class="m">write-cards</text><text x="996" y="308" class="s" text-anchor="end">histoires retenues</text>
+<circle cx="742" cy="332" r="3.5" class="ac"/><text x="754" y="336" class="m">send-alerts</text><text x="996" y="336" class="s" text-anchor="end">sur alerte</text>
+<circle cx="742" cy="360" r="3.5" class="ac"/><text x="754" y="364" class="m">backfill</text><text x="996" y="364" class="s" text-anchor="end">lancement, sujet ajouté</text>
+<circle cx="742" cy="388" r="3.5" class="ac"/><text x="754" y="392" class="m">nightly</text><text x="996" y="392" class="s" text-anchor="end">chaque nuit</text>
+<path class="ln a" d="M720,320H632" marker-end="url(#aa)"/>
+<text x="676" y="312" class="lbl ac" text-anchor="middle">notes, cartes</text>
+<path class="ln" d="M320,402H718" marker-end="url(#ak)"/>
+<text x="520" y="394" class="lbl" text-anchor="middle">déclenche backfill</text>
+<path class="ln a" d="M855,200V140" marker-end="url(#aa)"/>
+<text x="863" y="174" class="lbl ac">web-push, VAPID</text>
+<rect x="400" y="470" width="250" height="84" rx="12" class="box"/>
+<text x="525" y="498" class="b" text-anchor="middle">Neon Postgres, Free</text>
+<text x="525" y="518" class="s" text-anchor="middle">Prisma 8, 1 Go max</text>
+<text x="525" y="538" class="s" text-anchor="middle">extraits seulement, purge à 90 j</text>
+<path class="ln" d="M175,420V512H398" marker-end="url(#ak)"/>
+<text x="290" y="504" class="lbl" text-anchor="middle">lit et écrit</text>
+<path class="ln a" d="M800,420V512H652" marker-end="url(#aa)"/>
+<text x="726" y="504" class="lbl ac" text-anchor="middle">écrit histoires, brief</text>
+<rect x="860" y="470" width="150" height="84" rx="12" class="box"/>
+<text x="935" y="498" class="b" text-anchor="middle">Sources gratuites</text>
+<text x="935" y="518" class="s" text-anchor="middle">RSS, GitHub, HN</text>
+<text x="935" y="536" class="s" text-anchor="middle">Reddit, arXiv, OSV</text>
+<path class="ln a" d="M935,420V468" marker-end="url(#aa)"/>
+<text x="943" y="449" class="lbl ac">collecte</text>
+</svg>
+</div>
+<figcaption>Le chemin vert est la boucle de veille : Trigger.dev collecte les sources des trois radars, fait noter les histoires et écrire leurs cartes par Groq, prépare ton brief dans Neon et t'envoie une alerte si ça touche tes sujets. Il prépare aussi chaque sujet que tu ajoutes. Vercel ne fait que ce que tu attends : les pages, la palette ⌘K (une recherche dans Neon, sans IA) et le détail d'une histoire quand tu l'ouvres.</figcaption>
+</figure>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Où tourne chaque morceau</h2>
+<p>La règle : si tu attends la réponse, c'est sur Vercel. Sinon, c'est sur Trigger.dev.</p>
+<table class="stack">
+<thead><tr><th>Morceau</th><th>Où</th><th>Lancé par</th></tr></thead>
+<tbody>
+<tr><td>Brief, lecteur, carnet</td><td>Vercel, pages RSC</td><td>Ta visite</td></tr>
+<tr><td>Garder, Pas pour moi, réglages, tes sujets</td><td>Vercel, server actions</td><td>Ton clic</td></tr>
+<tr><td>Palette ⌘K</td><td>Vercel, <code>/api/search</code> : recherche plein texte dans Neon, sans IA</td><td>Ta frappe</td></tr>
+<tr><td>Détail d'une histoire</td><td>Vercel, <code>/api/summary</code>, puis gardé en base</td><td>L'ouverture de l'histoire</td></tr>
+<tr><td>Abonnement push</td><td>Vercel, server action</td><td>Ton accord dans le navigateur</td></tr>
+<tr><td><code>collect-sources</code></td><td>Trigger.dev, un seul run pour toutes les sources à rafraîchir</td><td>Cron, toutes les 30 min</td></tr>
+<tr><td><code>rank-items</code></td><td>Trigger.dev, file à débit limité</td><td>La fin de <code>collect-sources</code></td></tr>
+<tr><td><code>write-cards</code></td><td>Trigger.dev, file à débit limité</td><td><code>rank-items</code>, pour les histoires retenues dans le brief</td></tr>
+<tr><td><code>send-alerts</code></td><td>Trigger.dev</td><td><code>rank-items</code>, si ça touche tes sujets</td></tr>
+<tr><td><code>backfill</code></td><td>Trigger.dev : prépare le sujet, puis rattrape 7 jours</td><td>Le premier lancement, ou un sujet que tu ajoutes</td></tr>
+<tr><td><code>nightly</code></td><td>Trigger.dev</td><td>Cron, chaque nuit : compteurs et purge</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h2>Ce qui a changé pour rester à 0 €</h2>
+<ul class="changes">
+<li><b>Pas de recherche web par l'IA</b> : celle de Groq (browser_search) est payante, et une question générale se pose mieux à Google. ⌘K cherche dans ta base, sans token.</li>
+<li><b>Une collecte, un seul run</b> : toutes les sources à rafraîchir sont traitées en parallèle dans la même tâche, au lieu d'une tâche par source.</li>
+<li><b>Des textes en deux temps</b> : la carte de 3 lignes n'est écrite que pour les 10 à 15 histoires retenues chaque jour, et le détail seulement quand tu ouvres une histoire.</li>
+<li><b>Un sujet préparé une seule fois</b> : les sujets connus viennent d'un catalogue écrit à la main, et seul un sujet inconnu coûte un appel à Groq.</li>
+<li><b>Compteurs la nuit</b> : un calcul par jour, pas de tableau de bord en temps réel.</li>
+<li><b>Aucune carte bancaire</b>, nulle part. Chez Groq, en ajouter une fait passer sur l'offre payante.</li>
+</ul>
+<h2>À vérifier avant de coder</h2>
+<ul class="risk">
+<li><b>Prisma 8 dans Trigger.dev</b>L'<a href="https://trigger.dev/docs/config/extensions/prismaExtension">extension Prisma de Trigger.dev</a> est documentée pour Prisma 6.16+ et 7, pas encore pour la 8. Si ça casse, on reste sur Prisma 7 (<code>prisma@prev</code>).</li>
+<li><b>Tes vrais quotas Groq</b>Les chiffres publiés sont des exemples ; ceux de ton compte sont dans la console Groq.</li>
+<li><b>Les push sur iPhone</b>Ils ne marchent que si la PWA est installée sur l'écran d'accueil.</li>
+<li><b>Vercel Hobby, usage perso</b>L'offre gratuite est réservée à un usage personnel et non commercial. Si l'outil devient celui d'une entreprise, il faudra en reparler.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Le budget gratuit, service par service</h2>
+<p>Quotas relevés le 2 décembre 2026. Notre usage est une estimation, à mesurer dès les premières semaines.</p>
+<table class="stack">
+<thead><tr><th>Service</th><th>Offre gratuite</th><th>Notre usage prévu</th><th>Garde-fou</th></tr></thead>
+<tbody>
+<tr><td>Vercel Hobby</td><td>Fonctions de 300 s max, cron une fois par jour</td><td>Pages, une route de recherche et une route en flux</td><td>Rien de long ni de planifié sur Vercel</td></tr>
+<tr><td>Trigger.dev Free</td><td>5 $ de crédit par mois, 20 runs en parallèle, environ 10 planifications</td><td>2 planifications (collecte et nuit), collecte groupée en un run</td><td>Les tâches s'arrêtent quand le crédit est épuisé, sans facture</td></tr>
+<tr><td>Neon Free</td><td>100 CU-heures par mois, 1 Go, mise en veille après 5 min</td><td>Environ 30 CU-heures avec une collecte toutes les 30 min</td><td>Extraits seulement, purge des articles ignorés à 90 jours</td></tr>
+<tr><td>Groq Free</td><td>Pour gpt-oss-120b, environ 30 requêtes/min, 1 000/jour, 8 000 tokens/min, 200 000 tokens/jour</td><td>Notes par lots de 20 sur 20b. Sur 120b : environ 15 cartes par jour, les détails ouverts et les sujets inconnus que tu ajoutes</td><td>File à débit limité, reprise automatique après une erreur 429</td></tr>
+<tr><td>Le reste</td><td>Web Push, Better Auth, API GitHub, HN Algolia, arXiv, OSV</td><td>Gratuits, sans quota gênant à notre échelle</td><td>Jeton GitHub pour passer à 5 000 requêtes/heure</td></tr>
+</tbody>
+</table>
+<ul class="src">
+<li><a href="https://console.groq.com/docs/rate-limits">Groq, limites de débit</a></li>
+<li><a href="https://console.groq.com/docs/tool-use/built-in-tools">Groq, outils intégrés (browser_search)</a></li>
+<li><a href="https://trigger.dev/pricing">Trigger.dev, tarifs</a></li>
+<li><a href="https://neon.com/faqs/free-plan-limits-and-quotas">Neon, limites de l'offre gratuite</a></li>
+<li><a href="https://vercel.com/docs/plans/hobby">Vercel, offre Hobby</a></li>
+<li><a href="https://vercel.com/docs/cron-jobs/usage-and-pricing">Vercel, cron jobs</a></li>
+</ul>
+<p class="small" style="margin-top:24px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div></section>
+</main>
+
+<script>
+{
+const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const a=document.getElementById('arch');
+if(a&&!still)a.insertAdjacentHTML('beforeend','<circle r="5" class="ac"><animateMotion dur="3.2s" repeatCount="indefinite" path="M855,200V98H418"/></circle>');
+}
+</script>
+</body>
+</html>

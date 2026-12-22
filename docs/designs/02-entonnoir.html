@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entonnoir du brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the ranking spec a solo builder will code and tune from
+   IDEA the same sonar console sheet as the other diagrams: a signal filtered stage by stage until only what is worth knowing remains
+   PICTURE the funnel itself: one row per stage, bars at true scale from 4 900 articles to 12 stories, the AI stages and the brief marked in phosphor
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for AI and for what reaches you, sky and lilac for the Web and Mobile radars
+   TYPE Inter Tight 700 for titles and counts, Inter for text, JetBrains Mono for code and identifiers
+   LAYOUT laptop: title over the full-width funnel, then paired columns (score and decay, brief rules and slots, AI in and out, card and feedback), then settings; phone: everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--acc:light-dark(#00795a,#47e5b0);--tint:light-dark(#9fd9c6,#2c6b5e);--web:light-dark(#1f63a8,#7cc4ff);--mob:light-dark(#6b4bb0,#c8a8ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band+.band{border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:#062327;color:#e4f3ef;--bg:#062327;--ink:#e4f3ef;--mute:#a3c2bc;--line:#2f5b61;--field:#0a3035;--acc:#4ff0b8;--tint:#3f8f7d}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.small{font-size:13px;color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 56px;align-items:start}
+.fun{margin-top:28px}
+.fh,.fr{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) 8.5em;gap:6px 24px;align-items:center}
+.fh{font-size:13px;color:var(--mute);padding-bottom:8px}
+.fh span:last-child{text-align:right}
+.fr{padding:14px 0;border-top:1px solid var(--line)}
+.st b{display:block;font-size:17px}
+.st span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag{font-size:13px;line-height:1;padding:5px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.ai{border-color:var(--acc);color:var(--acc)}
+.tr{height:30px;background:var(--field);border-radius:6px;display:flex;justify-content:center}
+.bar{height:100%;min-width:4px;border-radius:6px;background:var(--tint)}
+.bar.on{background:var(--acc)}
+.n{text-align:right;white-space:nowrap}
+.n b{display:block;font:700 26px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.n span{font-size:13px;color:var(--mute)}
+.fr.out .n b{color:var(--acc)}
+.loop{display:flex;gap:14px;align-items:flex-start;margin-top:4px;padding:16px 0 0;border-top:1px solid var(--acc)}
+.loop svg{flex:none;width:28px;height:28px;color:var(--acc)}
+.loop b{color:var(--acc)}
+pre{margin:12px 0 0;padding:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre.f{font-size:15px;white-space:pre-wrap}
+.k{color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+td.nw{white-space:nowrap}
+.rules{margin:14px 0 0;padding-left:20px}
+.rules li{margin-bottom:10px}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}
+.slot{height:64px;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:8px;font-size:12px;line-height:1.2;background:var(--field)}
+.slot i{display:block;width:100%;height:5px;border-radius:3px;margin-bottom:6px}
+.slot.p{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.fig{position:relative;min-height:280px;margin-top:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;font-family:Inter,system-ui,sans-serif;font-size:13px}
+.fig text{fill:currentColor;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.fig .s{fill:var(--mute);font-size:12px}
+.fig .ac{fill:var(--acc);font-weight:600}
+.fig .grid{stroke:var(--line)}
+.fig .cv{fill:none;stroke-width:2.5}
+.fig .cv.v{stroke:var(--mute)}
+.fig .cv.a{stroke:var(--acc)}
+.fig .dot{fill:var(--acc)}
+.card{margin-top:14px;padding:20px;border-radius:14px;background:linear-gradient(160deg,#0f3a40,#071f23);color:#e4f3ef;border:1px solid #2f5b61;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card .chip{font-size:12px;line-height:1;padding:6px 9px;border-radius:99px;border:1px solid #2f5b61;color:#cfe5df;white-space:nowrap}
+.card .chip.w{border-color:rgba(255,138,115,.6);color:#ffab99}
+.card .chip.a{border-color:#4ff0b8;color:#4ff0b8}
+.card h3{font:600 19px/1.3 "Inter Tight",Inter,sans-serif;margin:12px 0 8px}
+.card p{margin:0 0 8px;color:#dbeae6;font-size:15px}
+.card .ctx{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;color:#c4d8d3}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid #2f5b61;color:#e4f3ef;background:rgba(255,255,255,.04);white-space:nowrap}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.fh{display:none}.fr{grid-template-columns:minmax(0,1fr) auto}.st{grid-column:1/-1}.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left;flex:none;max-width:45%}td.nw{white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>L'entonnoir : de 4 900 articles à 12 histoires</h1>
+<p>Chaque étape élimine des articles, de la moins chère à la plus chère. L'IA ne voit que ce qui a passé les filtres, et n'écrit des cartes que pour ce qui entre dans ton brief.</p>
+<p class="small">Diagramme 2, version 0.3 du 22 décembre 2026 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
+
+<div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
+<div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
+
+<div class="fr"><div class="st"><b>Sources des radars</b><span>34 sources pour Web, Mobile et IA, plus les sources dédiées à tes sujets : versions GitHub de Next.js, alertes de sécurité de PHP…</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="tr"><div class="bar" style="width:100%"></div></div><div class="n"><b>4 900</b><span>collectés</span></div></div>
+
+<div class="fr"><div class="st"><b>Filtre de base</b><span>Langue, offres d'emploi, demandes d'aide («&nbsp;comment faire…&nbsp;»), contenus trop courts, liens déjà vus.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="tr"><div class="bar" style="width:24.5%"></div></div><div class="n"><b>1 200</b><span>−3 700</span></div></div>
+
+<div class="fr"><div class="st"><b>Maturation</b><span>Les discussions attendent 6 h leurs votes : 30 points sur HN, 50 sur Reddit. Les sources officielles passent tout de suite.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="tr"><div class="bar" style="width:15.5%"></div></div><div class="n"><b>760</b><span>−440</span></div></div>
+
+<div class="fr"><div class="st"><b>Regroupement</b><span>Même URL ou titres proches sur 72 h : une seule histoire, plusieurs sources.</span><div class="tags"><span class="tag">Postgres, pg_trgm</span></div></div>
+<div class="tr"><div class="bar" style="width:8.2%"></div></div><div class="n"><b>400</b><span>histoires</span></div></div>
+
+<div class="fr"><div class="st"><b>Note de l'IA</b><span>gpt-oss-20b lit le titre et l'extrait, 20 par appel : est-ce qu'un développeur web, mobile ou IA doit le savoir ? Il repère aussi les technos citées.</span><div class="tags"><span class="tag ai">Groq, 20 appels</span><span class="tag ai">réglé par tes retours</span></div></div>
+<div class="tr"><div class="bar" style="width:1.1%"></div></div><div class="n"><b>55</b><span>notées 2 ou 3</span></div></div>
+
+<div class="fr out"><div class="st"><b>Ton brief</b><span>Score, bonus si ça touche tes sujets, au moins 2 par radar, puis les meilleurs. Leurs cartes sont écrites ensuite.</span><div class="tags"><span class="tag ai">Groq, 12 cartes</span></div></div>
+<div class="tr"><div class="bar on" style="width:0.25%"></div></div><div class="n"><b>12</b><span>dans ton brief</span></div></div>
+
+<div class="loop"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M22 9A9 9 0 1 0 23 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M23 3V10H16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p><b>Tes retours remontent l'entonnoir.</b> Garder, ou Pas pour moi avec une raison : sonar ajuste la confiance des sources, choisit les exemples donnés à l'IA et règle la façon d'écrire les cartes.</p></div>
+</div>
+<p class="small" style="margin-top:16px">Les barres sont à l'échelle réelle : le filtre de base et la maturation font l'essentiel du travail, avant le moindre appel à l'IA.</p>
+</div>
+</header>
+
+<main>
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Le score, en une formule</h2>
+<p>Il va de 0 à 1. Sans votes ni autres sources, une histoire plafonne à 0,6 : il faut être repris ailleurs pour monter. Ce qui touche tes sujets reçoit un coup de pouce.</p>
+<pre class="f"><span class="k">score</span> = importance × confiance × fraîcheur × (0,6 + 0,2 × votes + 0,2 × sources)
+puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
+<table class="stack">
+<thead><tr><th>Terme</th><th>Plage</th><th>D'où ça vient</th></tr></thead>
+<tbody>
+<tr><td>importance</td><td class="nw">0 à 1</td><td>Note de l'IA sur 3, × 0,5 si redite, × 0,3 si marketing</td></tr>
+<tr><td>confiance</td><td class="nw">0,3 à 1</td><td>Officielle 1, communauté 0,7, blog 0,5 au départ, puis tes retours</td></tr>
+<tr><td>fraîcheur</td><td class="nw">0 à 1</td><td>0,5 puissance (âge ÷ demi-vie), voir la courbe</td></tr>
+<tr><td>votes</td><td class="nw">0 à 1</td><td>log10 des points HN ou Reddit ÷ 3 : 1 000 points donnent 1</td></tr>
+<tr><td>sources</td><td class="nw">0 à 1</td><td>(sources de l'histoire − 1) ÷ 3 : 4 sources donnent 1</td></tr>
+<tr><td>sujets</td><td class="nw">0 ou 0,15</td><td>Un de tes sujets est concerné : une techno, une stack ou un thème</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:12px">Une histoire touche un sujet quand un de ses alias est dans le titre ou l'extrait, avec un mot de contexte si l'alias est ambigu («&nbsp;MCP&nbsp;» avec «&nbsp;serveur&nbsp;», «&nbsp;protocole&nbsp;» ou «&nbsp;IA&nbsp;»), ou quand l'IA le cite parmi les technos. Les alias viennent du catalogue ou de la préparation du sujet (diagramme 6).</p>
+</div>
+<div>
+<h2>Une actu vieillit 7 fois plus vite qu'une version</h2>
+<p>Une actu perd la moitié de sa valeur en 48 h, une nouvelle version en 14 jours. Dans la vue «&nbsp;Depuis ta dernière visite&nbsp;», la fraîcheur ne compte pas : une grosse nouvelle d'il y a 15 jours ne doit pas être écrasée parce que tu étais absent.</p>
+<div class="fig"><svg id="decay" role="img" aria-label="Courbes de fraîcheur sur 14 jours : l'actu tombe à 0,5 au bout de 2 jours et presque à 0 au bout de 14 ; la version tombe à 0,5 au bout de 14 jours."></svg></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Comment le brief est choisi</h2>
+<p>Les 55 histoires bien notées passent par quatre règles, dans cet ordre.</p>
+<ul class="rules">
+<li><b>La taille</b> dépend de ton réglage : court, 5 à 8 histoires par jour ; normal, 10 à 15 ; large, 20 à 25.</li>
+<li><b>Tes sujets d'abord.</b> Une histoire notée 2 ou 3 qui touche un de tes sujets entre d'office, dans la limite de la moitié du brief.</li>
+<li><b>Au moins 2 par radar actif</b>, si le radar en a de bien notées. L'IA, très bavarde, ne doit pas prendre toute la place.</li>
+<li><b>Le reste par score.</b> Une histoire vue par plusieurs radars n'apparaît qu'une fois.</li>
+</ul>
+<p class="small">«&nbsp;Depuis ta dernière visite&nbsp;» suit les mêmes règles sur toute la période, sans la fraîcheur, et garde les 15 meilleures.</p>
+</div>
+<div>
+<h2>Un brief de 12, par exemple</h2>
+<p>Trois histoires touchent tes sujets, chaque radar en a au moins deux, le score fait le reste.</p>
+<div class="slots" role="img" aria-label="Exemple de brief de 12 histoires : 3 touchent tes sujets (PHP, Next.js, MCP) ; en tout 6 Web, 3 IA et 3 Mobile.">
+<div class="slot p"><i style="background:var(--web)"></i>Web, PHP</div>
+<div class="slot p"><i style="background:var(--web)"></i>Web, Next.js</div>
+<div class="slot p"><i style="background:var(--acc)"></i>IA, MCP</div>
+<div class="slot"><i style="background:var(--acc)"></i>IA</div>
+<div class="slot"><i style="background:var(--mob)"></i>Mobile</div>
+<div class="slot"><i style="background:var(--mob)"></i>Mobile</div>
+<div class="slot"><i style="background:var(--web)"></i>Web</div>
+<div class="slot"><i style="background:var(--acc)"></i>IA</div>
+<div class="slot"><i style="background:var(--web)"></i>Web</div>
+<div class="slot"><i style="background:var(--web)"></i>Web</div>
+<div class="slot"><i style="background:var(--mob)"></i>Mobile</div>
+<div class="slot"><i style="background:var(--web)"></i>Web</div>
+</div>
+<p class="small" style="margin-top:12px">Le contour vert marque ce qui touche tes sujets.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Ce que l'IA reçoit pour noter</h2>
+<p><code>gpt-oss-20b</code>, par lots de 20. Seulement le titre, l'extrait et la source. Les exemples viennent de tes 8 derniers retours.</p>
+<pre>Tu tries l'actualité pour un développeur qui veut rester
+informé sur le web, le mobile et l'IA, y compris hors de sa stack.
+Ses sujets : Next.js, TypeScript, React, PostgreSQL, Vercel,
+WordPress, PHP, MCP.
+Pour chaque histoire, rends en JSON :
+  importance 0 à 3 (un développeur doit-il le savoir ?),
+  nouveaute (neuf | redite), fond (solide | leger | marketing),
+  type (faille | version_majeure | nouveau_modele | reecriture
+        | regle | outil | analyse | tuto | discussion…),
+  radar (web | mobile | ia), technos citées, raison.
+
+Exemples tirés de tes retours
+  gardé : «&nbsp;Un framework PHP populaire réécrit son moteur en Rust&nbsp;»
+  je le savais déjà : «&nbsp;Qu'est-ce que TypeScript ?&nbsp;»
+  pas intéressant : «&nbsp;Les 10 meilleurs thèmes pour ton éditeur&nbsp;»
+
+Histoires (lot de 20)
+  [{"id":"h1","titre":"…","extrait":"…","source":"php.net"}, …]</pre>
+</div>
+<div>
+<h2>Ce qu'elle rend, puis la carte</h2>
+<p>Une ligne par histoire, validée par un schéma. Puis, pour les seules histoires retenues, <code>gpt-oss-120b</code> écrit la carte.</p>
+<pre>[
+  {"id": "h1", "importance": 3, "nouveaute": "neuf",
+   "fond": "solide", "type": "faille", "radar": "web",
+   "technos": ["PHP", "WordPress"],
+   "raison": "Faille critique dans un langage très répandu"},
+  {"id": "h2", "importance": 1, "nouveaute": "redite",
+   "fond": "leger", "type": "tuto", "radar": "web",
+   "technos": ["React"],
+   "raison": "Tutoriel de base, rien de nouveau"}
+]
+
+carte de h1 :
+{"passe": "Une faille permet d'exécuter du code à distance…",
+ "pourquoi": "PHP fait tourner une grande partie du web…",
+ "contexte": "PHP est le langage côté serveur de WordPress…"}</pre>
+<p class="small" style="margin-top:12px">Coût estimé par jour : environ 400 histoires notées en 20 appels, soit environ 100 000 tokens sur <code>gpt-oss-20b</code>. Et 12 à 15 cartes d'environ 1 500 tokens, soit environ 20 000 tokens sur <code>gpt-oss-120b</code>, plus environ 1 000 tokens, une seule fois, pour chaque sujet inconnu que tu ajoutes.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+<div>
+<h2>Une carte se lit sans cliquer</h2>
+<p>Ce qui s'est passé, pourquoi ça compte, et une ligne de contexte si un mot est obscur. Tu apprends dans le brief ; la source reste à un clic.</p>
+<div class="card">
+<div class="meta"><span class="chip">Web</span><span class="chip w">Faille</span><span class="chip a">Tes sujets : PHP, WordPress</span></div>
+<h3>Faille critique dans PHP : les serveurs doivent être mis à jour</h3>
+<p>Une faille permet d'exécuter du code à distance sur certaines configurations de PHP. Des correctifs sont sortis pour les versions encore maintenues.</p>
+<p><b style="color:#ffffff">Pourquoi ça compte.</b> PHP fait tourner une grande partie du web, WordPress compris.</p>
+<div class="ctx">Contexte : PHP est le langage côté serveur de WordPress, né en 1995.</div>
+<div class="acts"><span class="btn">Garder</span><span class="btn">Pas pour moi</span><span class="btn">Tout lire</span></div>
+</div>
+<p class="small" style="margin-top:10px">Exemple, pas une vraie actualité.</p>
+</div>
+<div>
+<h2>Tes retours règlent le tri</h2>
+<p>Deux boutons comptent : «&nbsp;Garder&nbsp;» et «&nbsp;Pas pour moi&nbsp;». La raison choisie dit à sonar quoi corriger.</p>
+<table class="stack">
+<thead><tr><th>Ton retour</th><th>Ce que sonar fait</th></tr></thead>
+<tbody>
+<tr><td>Garder</td><td>L'histoire rejoint ton carnet. Exemple «&nbsp;gardé&nbsp;» pour l'IA, confiance de la source +0,05.</td></tr>
+<tr><td>Je le savais déjà</td><td>Exemple «&nbsp;déjà su&nbsp;» : l'IA apprend ce qui fait déjà partie de ta culture.</td></tr>
+<tr><td>Pas intéressant</td><td>Exemple «&nbsp;pas intéressant&nbsp;» : ce genre de sujet pèse moins.</td></tr>
+<tr><td>Trop technique pour moi</td><td>Les cartes et les détails suivants sur ce sujet sont écrits plus simplement.</td></tr>
+<tr><td>Pub ou marketing</td><td>Confiance de la source −0,1, exemple «&nbsp;marketing&nbsp;» pour l'IA.</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:12px">Pas de modèle à entraîner : des chiffres en base et 8 exemples dans la demande à Groq, donc gratuit. Ouvrir une histoire ne compte pas, pour que le tri reste prévisible. La confiance d'une source reste entre 0,3 et 1.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Réglages de départ</h2>
+<p>Des points de départ, à ajuster après deux semaines de vraies données. Seuls quelques-uns sont dans l'écran Réglages ; les autres sont dans le code.</p>
+<table class="stack">
+<thead><tr><th>Réglage</th><th>Départ</th><th>Où le changer</th></tr></thead>
+<tbody>
+<tr><td>Taille du brief</td><td>Normal : 10 à 15 histoires par jour</td><td>Réglages</td></tr>
+<tr><td>Tes sujets</td><td>Next.js, TypeScript, React, PostgreSQL, Vercel, WordPress, PHP, MCP</td><td>Réglages, ⌘K</td></tr>
+<tr><td>Alertes push</td><td>Faille ou version majeure qui touche tes sujets</td><td>Réglages</td></tr>
+<tr><td>Heures calmes</td><td>22 h à 8 h</td><td>Réglages</td></tr>
+<tr><td>Faille critique la nuit</td><td>Prévenir quand même, malgré les heures calmes</td><td>Réglages</td></tr>
+<tr><td>Maturation des discussions</td><td>6 h</td><td>Code</td></tr>
+<tr><td>Seuils de votes</td><td>30 points sur HN, 50 sur Reddit</td><td>Code</td></tr>
+<tr><td>Fenêtre de regroupement</td><td>72 h, titres similaires à 0,6 (pg_trgm)</td><td>Code</td></tr>
+<tr><td>Note IA minimale</td><td>2 sur 3</td><td>Code</td></tr>
+<tr><td>Minimum par radar</td><td>2 histoires</td><td>Code</td></tr>
+<tr><td>Bonus sujets</td><td>+0,15, et au plus la moitié du brief</td><td>Code</td></tr>
+<tr><td>Demi-vies</td><td>48 h pour une actu, 14 jours pour une version</td><td>Code</td></tr>
+<tr><td>Rattrapage</td><td>7 jours au premier lancement et pour chaque sujet ajouté, 15 histoires pour «&nbsp;Depuis ta dernière visite&nbsp;»</td><td>Code</td></tr>
+</tbody>
+</table>
+<p class="small" style="margin-top:24px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>
+</div></section>
+</main>
+
+<script>
+{
+const s=document.getElementById('decay');
+const draw=()=>{
+const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+const narrow=W<520,m={l:40,r:narrow?84:110,t:16,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b;
+const X=d=>m.l+d/14*iw,Y=v=>m.t+(1-v)*ih;
+const curve=h=>{let p='';for(let i=0;i<=56;i++){const d=i/4;p+=(i?'L':'M')+X(d).toFixed(1)+','+Y(Math.pow(.5,d/h)).toFixed(1);}return p;};
+let g='';
+[0,.5,1].forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${m.l-8}" y="${Y(v)+4}" class="s" text-anchor="end">${String(v).replace('.',',')}</text>`;});
+(narrow?[0,7,14]:[0,2,4,7,10,14]).forEach(d=>{g+=`<text x="${X(d)}" y="${H-10}" class="s" text-anchor="middle">${d} j</text>`;});
+g+=`<path d="${curve(14)}" class="cv v"/><path d="${curve(2)}" class="cv a"/>`;
+g+=`<circle cx="${X(2)}" cy="${Y(.5)}" r="5" class="dot"/><text x="${X(2)+10}" y="${Y(.5)-10}" class="ac">la moitié en 48 h</text>`;
+g+=`<text x="${X(14)+8}" y="${Y(.5)+4}" class="s">version</text><text x="${X(14)+8}" y="${Y(Math.pow(.5,7))-6}" class="ac">actu</text>`;
+s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+}
+</script>
+</body>
+</html>
