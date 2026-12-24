@@ -8,7 +8,7 @@ Si tu t'absentes plusieurs semaines, la vue **« Depuis ta dernière visite »**
 
 Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota est atteint, le service se met en pause, il ne facture jamais.
 
-> Ce dossier contient la conception. Le code n'est pas encore écrit : la prochaine étape est l'étape 0 (voir plus bas).
+> Ce dossier contient la conception. Le code a commencé avec l'étape 0 (voir plus bas).
 
 ---
 

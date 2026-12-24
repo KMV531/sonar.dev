@@ -6,7 +6,7 @@ Next.js 16 (PWA) sur Vercel, tâches de fond sur Trigger.dev, Postgres sur Neon,
 
 ## Où en est le projet
 
-La conception est faite, le code n'a pas commencé. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
+La conception est faite et l'étape 0, le socle, est en cours : le thème sombre est en place. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
 
 - le vocabulaire et les décisions ;
 - les 7 diagrammes de conception ;
@@ -22,3 +22,11 @@ npm run dev
 ```
 
 Puis ouvre [http://localhost:3000](http://localhost:3000).
+
+Les autres commandes :
+
+| Commande | Rôle |
+|---|---|
+| `npm test` | lance les tests Vitest une fois (`npm run test:watch` pour les relancer à chaque modification) |
+| `npm run lint` | vérifie le code avec ESLint |
+| `npm run build` | construit la version de production, comme le fera Vercel |
