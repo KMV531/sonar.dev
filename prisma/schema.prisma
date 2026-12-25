@@ -309,7 +309,7 @@ model DailyStat {
 // ─── Better Auth ─────────────────────────────────────────────────────
 // Les champs sont ceux qu'attend Better Auth 1.7 : ne pas les renommer.
 
-/// Une session ouverte : 90 jours, prolongée à chaque visite.
+/// Une session ouverte : 90 jours, prolongée quand tu reviens (au plus une fois par jour).
 model Session {
   id        String   @id
   userId    String

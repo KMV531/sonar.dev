@@ -34,4 +34,4 @@ Les autres commandes :
 | `npm run lint` | vérifie le code avec ESLint |
 | `npm run build` | construit la version de production, comme le fera Vercel |
 | `npm run db:studio` | ouvre Prisma Studio pour regarder les tables dans le navigateur |
-| `npm run trigger:dev` | fait tourner les tâches de fond sur ta machine (il faut `npx trigger.dev@latest login` une fois) |
+| `npm run trigger:dev` | fait tourner les tâches de fond sur ta machine. Il faut être connecté une fois (`npx trigger.dev@latest login`) au compte Trigger.dev qui a le projet sonar, dont l'identifiant est dans `trigger.config.ts` |

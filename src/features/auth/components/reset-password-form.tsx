@@ -14,6 +14,9 @@ import { CodeField, Field, FormMessage } from "./fields";
 export function ResetPasswordForm() {
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
+  // Vrai quand le mot de passe est changé mais que la connexion automatique a échoué :
+  // le code est consommé, il ne faut plus proposer de le renvoyer.
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   const [requestError, requestCode, requesting] = useActionState(
     async (_: string | null, form: FormData) => {
@@ -34,11 +37,27 @@ export function ResetPasswordForm() {
     if (error) return authErrorMessage(error);
     // Le mot de passe est changé et les autres sessions fermées : on se connecte avec le nouveau.
     const signIn = await authClient.signIn.email({ email, password, rememberMe: true });
-    if (signIn.error) return authErrorMessage(signIn.error);
+    if (signIn.error) {
+      setPasswordChanged(true);
+      return null;
+    }
     router.replace("/");
     router.refresh();
     return null;
   }, null);
+
+  if (passwordChanged) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p role="status" className="text-sm text-subtle">
+          Ton mot de passe est changé. Connecte-toi avec le nouveau.
+        </p>
+        <Link href="/connexion" className="text-sm">
+          Aller à la connexion
+        </Link>
+      </div>
+    );
+  }
 
   if (!email) {
     return (

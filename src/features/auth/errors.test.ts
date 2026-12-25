@@ -11,6 +11,10 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage({ code: "INVALID_EMAIL_OR_PASSWORD", status: 429 })).toMatch(/Trop de tentatives/);
   });
 
+  test("une coupure réseau a son propre message", () => {
+    expect(authErrorMessage({ code: "NETWORK_ERROR", status: 503 })).toMatch(/Impossible de joindre sonar/);
+  });
+
   test("un code inconnu donne un message générique, jamais le message anglais", () => {
     expect(authErrorMessage({ code: "SOMETHING_NEW", message: "Something went wrong" })).toBe(
       "Ça n'a pas marché. Réessaie dans un instant.",

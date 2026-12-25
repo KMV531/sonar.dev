@@ -16,6 +16,8 @@ const messages: Record<string, string> = {
   OTP_EXPIRED: "Ce code a expiré. Demande-en un nouveau.",
   TOO_MANY_ATTEMPTS: "Trop d'essais avec ce code. Demande-en un nouveau.",
   USER_NOT_FOUND: "Aucun compte avec cette adresse.",
+  // Coupure réseau : voir fetchOrNetworkError dans src/lib/auth-client.ts.
+  NETWORK_ERROR: "Impossible de joindre sonar. Vérifie ta connexion, puis réessaie.",
 };
 
 export function authErrorMessage(error: AuthError): string {

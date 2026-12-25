@@ -103,7 +103,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 | Équilibre | Au moins 2 histoires par radar, tes sujets au plus la moitié du brief |
 | Heures calmes | Pas de push entre 22 h et 8 h, sauf une faille critique si « même la nuit » est activé (il l'est au départ) |
 | Tâche de nuit | À 3 h : compteurs et purge |
-| Connexion | E-mail et mot de passe, sessions de 90 jours prolongées à chaque visite. Seule l'adresse de `ALLOWED_EMAIL` peut créer le compte |
+| Connexion | E-mail et mot de passe. Une session dure 90 jours et se prolonge quand tu reviens, au plus une fois par jour : elle expire donc 89 à 90 jours après ta dernière visite. Seule l'adresse de `ALLOWED_EMAIL` peut créer le compte |
 | Langue | Cartes et détails en français, quelle que soit la langue de la source |
 
 Et à vérifier au début de l'étape 0 :
