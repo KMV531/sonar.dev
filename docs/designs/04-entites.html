@@ -82,6 +82,7 @@ td:first-child{font-weight:600}
 <li><b>La carte et le détail sont deux champs Json de <code>Story</code></b> : la carte est écrite pour le brief, le détail à la première ouverture.</li>
 <li><b>Plus de table <code>Question</code>.</b> ⌘K ne pose plus de question à l'IA : il cherche dans <code>Story</code> (titre, carte) et <code>UserStory</code> (tes notes) avec la recherche plein texte de Postgres. Un index plein texte sur ces champs suffit.</li>
 <li><b><code>User.lastSeenAt</code></b> sert à la vue «&nbsp;Depuis ta dernière visite&nbsp;», et <code>DailyStat</code> à «&nbsp;Pendant ton absence&nbsp;».</li>
+<li><b>Les réglages des alertes sont cinq booléens sur <code>User</code>.</b> <code>alertVulnerability</code>, <code>alertMajorRelease</code>, <code>alertBigNews</code>, <code>quietHours</code> et <code>criticalAtNight</code>, comme dans la maquette. Better Auth crée la ligne avec ses seuls champs : tous ceux de sonar ont une valeur par défaut.</li>
 </ul>
 </div>
 <div>
@@ -142,7 +143,7 @@ const E=[
 ['Source',3,0,[['id',''],['radar','enum'],['type+identifier','unique'],['kind','enum'],['trust','0,3 à 1'],['topicId','?'],['etag','?'],['errorCount','Int']]],
 ['DailyStat',0,0,[['date','unique'],['collected','Int'],['stories','Int'],['inBrief','Int'],['alerts','Int']]],
 ['Alert',0,1,[['id',''],['userId',''],['storyId',''],['type','enum'],['sentAt',''],['openedAt','?']]],
-['User',1,1,[['id',''],['email','unique'],['lastSeenAt',''],['briefSize','enum'],['readingLevel','enum'],['radars','String[]'],['alerts','Json']]],
+['User',1,1,[['id',''],['email','unique'],['lastSeenAt',''],['briefSize','enum'],['readingLevel','enum'],['radars','enum[]'],['alert…, quiet…','Boolean']]],
 ['StoryTopic',2,1,[['storyId+topicId','PK'],['matchedBy','enum']]],
 ['Item',3,1,[['id',''],['sourceId',''],['storyId',''],['url','unique'],['title',''],['excerpt','court'],['publishedAt',''],['points','Int ?']]],
 ['UserStory',1,2,[['userId+storyId','PK'],['status','enum'],['reason','enum ?'],['note','texte ?'],['keptAt','?']]],

@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+// Vérifie les variables d'environnement : sans elles, ni dev, ni build, ni start.
+import "./src/env";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, trigger, server</h1>
 <p><code>src/app</code> tourne sur Vercel, <code>src/trigger</code> sur Trigger.dev, et <code>src/server</code> est partagé entre les deux. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.3 du 22 décembre 2026 : tes sujets, et ⌘K sans IA (<code>/api/search</code> remplace <code>/api/ask</code>). Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 8 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.3 du 22 décembre 2026 : tes sujets, et ⌘K sans IA (<code>/api/search</code> remplace <code>/api/ask</code>). Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>tourne sur Vercel</span>
 <span><i style="background:#4ff0b8"></i>tourne sur Trigger.dev</span>
@@ -234,7 +234,7 @@ const T=[
 [2,'proxy.ts','v','vers /login s’il n’y a pas de cookie de session'],
 [1,'components.json','c','config shadcn'],
 [1,'next.config.ts','c','en-têtes de sécurité du service worker'],
-[1,'prisma.config.ts','c','URL directe pour les migrations'],
+[1,'prisma7.config.ts','c','URL directe pour les migrations'],
 [1,'trigger.config.ts','c','projet Trigger.dev, dossier src/trigger'],
 [1,'.env.example','c','les variables, sans leurs valeurs']
 ];

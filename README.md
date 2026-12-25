@@ -16,8 +16,11 @@ La conception est faite et l'étape 0, le socle, est en cours : le thème sombre
 
 ## Lancer le projet en local
 
+Il faut un projet [Neon](https://neon.tech) (gratuit). Copie `.env.example` en `.env` et remplis-le : chaque variable y est expliquée. Sans elles, l'app refuse de démarrer et dit laquelle manque.
+
 ```bash
-npm install
+npm install          # génère aussi le client Prisma
+npm run db:migrate   # crée ou met à jour les tables dans Neon
 npm run dev
 ```
 
@@ -30,3 +33,4 @@ Les autres commandes :
 | `npm test` | lance les tests Vitest une fois (`npm run test:watch` pour les relancer à chaque modification) |
 | `npm run lint` | vérifie le code avec ESLint |
 | `npm run build` | construit la version de production, comme le fera Vercel |
+| `npm run db:studio` | ouvre Prisma Studio pour regarder les tables dans le navigateur |

@@ -40,7 +40,7 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 |---|---|---|
 | **Next.js 16**, shadcn, Tailwind 4 | L'interface, la palette ⌘K, le détail des histoires | Vercel Hobby |
 | **Trigger.dev** | Tout ce qui tourne sans toi : collecte, tri, cartes, alertes, préparation des sujets | 5 $ de crédit par mois |
-| **Neon** + Prisma 8 | La base Postgres | 1 Go, 100 heures de calcul par mois |
+| **Neon** + Prisma 7 | La base Postgres | 1 Go, 100 heures de calcul par mois |
 | **Groq** | `gpt-oss-20b` note l'importance, `gpt-oss-120b` écrit les cartes et les détails, et prépare les sujets inconnus | Quotas journaliers par modèle |
 | **Better Auth** | La connexion, avec ton compte GitHub uniquement | Open source |
 | **Web Push** | Les notifications, signées avec des clés VAPID | Gratuit |
@@ -107,8 +107,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 
 Et à vérifier au début de l'étape 0 :
 
-- que **Prisma 8 fonctionne avec Trigger.dev** : son extension Prisma n'est documentée que jusqu'à la version 7. Sinon, on reste sur Prisma 7 ;
-- le **nom exact du fichier de config** créé par Prisma 8, et le **dossier par défaut des tâches** dans Trigger.dev v4 ;
+- le **dossier par défaut des tâches** dans Trigger.dev v4, et que son extension Prisma marche avec Prisma 7 (morceau 0.4) ;
 - les **vrais quotas Groq** du compte, visibles dans la console Groq : la notation de 400 histoires par jour en utilise une bonne part ;
 - les **push sur iPhone**, qui ne marchent que si la PWA est installée sur l'écran d'accueil ;
 - l'offre **Vercel Hobby**, réservée à un usage personnel et non commercial.
