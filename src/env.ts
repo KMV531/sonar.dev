@@ -3,12 +3,13 @@ import { z } from "zod";
 // Les variables d'environnement, vérifiées au démarrage. Chaque étape ajoute les siennes
 // ici et dans .env.example.
 //
-// Deux groupes, parce que les tâches de fond (Trigger.dev) n'ont pas les mêmes :
+// Trois groupes, parce que Vercel et Trigger.dev n'ont pas les mêmes variables :
 // - `getEnv()` : ce dont l'app ET les tâches ont besoin.
 // - `getAppEnv()` : ce dont seule l'app sur Vercel a besoin (connexion, e-mails).
 //   next.config.ts l'appelle, donc `next dev`, `next build` et `next start` s'arrêtent
 //   si une variable manque.
-// Les deux lisent process.env au premier appel, jamais à l'import : Trigger.dev importe
+// - `getTaskEnv()` : ce dont seules les tâches de fond ont besoin (collecte).
+// Tous lisent process.env au premier appel, jamais à l'import : Trigger.dev importe
 // les fichiers de tâches pour les indexer, sans forcément avoir les variables.
 
 const postgresUrl = z.url({
@@ -37,8 +38,16 @@ const appSchema = sharedSchema.extend({
   EMAIL_FROM: z.string().min(3, { error: "doit être un expéditeur, ex. sonar <onboarding@resend.dev>" }),
 });
 
+const taskSchema = sharedSchema.extend({
+  // API GitHub en lecture seule, dépôts publics : versions et avis de sécurité.
+  GITHUB_TOKEN: z
+    .string()
+    .regex(/^(github_pat_|ghp_)\w{20,}$/, { error: "doit être un jeton GitHub (github_pat_… ou ghp_…)" }),
+});
+
 export type Env = z.infer<typeof sharedSchema>;
 export type AppEnv = z.infer<typeof appSchema>;
+export type TaskEnv = z.infer<typeof taskSchema>;
 
 function parse<T extends z.ZodType>(
   schema: T,
@@ -67,6 +76,10 @@ export function parseAppEnv(source: Record<string, string | undefined>): AppEnv 
   return parse(appSchema, source);
 }
 
+export function parseTaskEnv(source: Record<string, string | undefined>): TaskEnv {
+  return parse(taskSchema, source);
+}
+
 let env: Env | undefined;
 
 export function getEnv(): Env {
@@ -79,4 +92,11 @@ let appEnv: AppEnv | undefined;
 export function getAppEnv(): AppEnv {
   appEnv ??= parseAppEnv(process.env);
   return appEnv;
+}
+
+let taskEnv: TaskEnv | undefined;
+
+export function getTaskEnv(): TaskEnv {
+  taskEnv ??= parseTaskEnv(process.env);
+  return taskEnv;
 }

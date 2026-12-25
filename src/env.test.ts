@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { parseAppEnv, parseEnv } from "./env";
+import { parseAppEnv, parseEnv, parseTaskEnv } from "./env";
 
 const shared = {
   DATABASE_URL: "postgresql://user:secret@ep-test-pooler.us-east-1.aws.neon.tech/neondb?sslmode=require",
@@ -68,5 +68,21 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
     for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM"]) {
       expect(message).toContain(`${name} : manquante`);
     }
+  });
+});
+
+describe("parseTaskEnv (les tâches de fond sur Trigger.dev)", () => {
+  test("accepte un jeton GitHub fine-grained ou classique", () => {
+    expect(parseTaskEnv({ ...shared, GITHUB_TOKEN: `github_pat_${"a".repeat(40)}` }).GITHUB_TOKEN).toMatch(/^github_pat_/);
+    expect(parseTaskEnv({ ...shared, GITHUB_TOKEN: `ghp_${"a".repeat(36)}` }).GITHUB_TOKEN).toMatch(/^ghp_/);
+  });
+
+  test("refuse un jeton absent ou qui n'en est pas un", () => {
+    expect(() => parseTaskEnv(shared)).toThrow(/GITHUB_TOKEN : manquante/);
+    expect(() => parseTaskEnv({ ...shared, GITHUB_TOKEN: "pas-un-jeton" })).toThrow(/GITHUB_TOKEN : doit être/);
+  });
+
+  test("ne demande pas les variables de l'app", () => {
+    expect(() => parseTaskEnv({ ...shared, GITHUB_TOKEN: `github_pat_${"a".repeat(40)}` })).not.toThrow();
   });
 });

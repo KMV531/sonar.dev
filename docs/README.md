@@ -88,6 +88,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 - **Les notifications sont rares.** Seulement une faille ou une version majeure qui touche tes sujets, sauf si tu actives les grosses annonces.
 - **Pas de doublon avec Google.** ⌘K ne pose pas de question à l'IA : pour comprendre une notion générale, Google ou un chat IA font mieux. L'IA de sonar sert à ce qu'il est seul à faire : résumer l'actualité et l'expliquer dans son contexte (« Pour comprendre »).
 - **100 % gratuit, sans carte bancaire nulle part.** C'est pour ça que les cartes ne sont écrites que pour les histoires retenues, et qu'un sujet n'est préparé par l'IA qu'une fois, et seulement s'il n'est pas dans le catalogue.
+- **Pas de Reddit pour l'instant.** Depuis 2026, il refuse les requêtes anonymes, même en RSS. Les discussions viennent de Hacker News (avec des recherches par thème pour le mobile et l'IA), de Lobsters et de dev.to.
 - **Le tri passe avant l'IA.** Le filtre de base et la maturation éliminent l'essentiel des articles avant le moindre appel à Groq.
 - **L'IA propose, le code vérifie, toi tu décides.**
 - **Le code est en anglais, l'interface et les URL en français.**

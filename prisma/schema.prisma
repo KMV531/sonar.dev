@@ -33,6 +33,8 @@ enum ReadingLevel {
 enum SourceType {
   RSS
   GITHUB_RELEASES
+  /// La base d'avis de sécurité de GitHub : failles critiques et graves.
+  GITHUB_ADVISORIES
   HACKERNEWS
   REDDIT
   LOBSTERS
