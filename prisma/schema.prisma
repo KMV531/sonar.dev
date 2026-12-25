@@ -1,0 +1,368 @@
+// Le schéma de sonar : les dix tables du diagramme 4 (docs/designs/04-entites.html),
+// plus les quatre de Better Auth en bas du fichier.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// L'URL est dans prisma7.config.ts (migrations) et dans src/server/db.ts (l'app).
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Valeurs possibles ───────────────────────────────────────────────
+
+enum Radar {
+  WEB
+  MOBILE
+  AI
+}
+
+enum BriefSize {
+  SHORT
+  NORMAL
+  LARGE
+}
+
+enum ReadingLevel {
+  SIMPLE
+  NORMAL
+}
+
+enum SourceType {
+  RSS
+  GITHUB_RELEASES
+  HACKERNEWS
+  REDDIT
+  LOBSTERS
+  DEVTO
+  ARXIV
+  OSV
+}
+
+/// Confiance de départ : OFFICIAL 1, COMMUNITY 0,7, BLOG 0,5.
+enum SourceKind {
+  OFFICIAL
+  COMMUNITY
+  BLOG
+}
+
+enum StoryType {
+  VULNERABILITY
+  MAJOR_RELEASE
+  RELEASE
+  ANNOUNCEMENT
+  NEW_MODEL
+  REWRITE
+  POLICY
+  TOOL
+  ANALYSIS
+  TUTORIAL
+  DISCUSSION
+}
+
+enum Novelty {
+  NEW
+  REPEAT
+}
+
+enum Depth {
+  SOLID
+  LIGHT
+  MARKETING
+}
+
+enum StoryStage {
+  MATURING /// attend ses votes
+  SCORED
+  IN_BRIEF
+}
+
+enum MatchedBy {
+  RULES /// un alias trouvé dans le texte
+  AI /// une techno citée par l'IA
+}
+
+enum UserStoryStatus {
+  SEEN
+  KEPT
+  DISMISSED
+}
+
+enum DismissReason {
+  ALREADY_KNEW
+  NOT_INTERESTING
+  TOO_TECHNICAL
+  MARKETING
+}
+
+enum AlertType {
+  VULNERABILITY
+  MAJOR_RELEASE
+  BIG_NEWS
+}
+
+// ─── Toi ─────────────────────────────────────────────────────────────
+
+/// Toi, tes réglages, ta dernière visite. Better Auth crée la ligne à l'inscription
+/// avec ses seuls champs : tous ceux de sonar ont donc une valeur par défaut.
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  /// Pour la vue « Depuis ta dernière visite ».
+  lastSeenAt   DateTime?
+  briefSize    BriefSize    @default(NORMAL)
+  readingLevel ReadingLevel @default(NORMAL)
+  radars       Radar[]      @default([WEB, MOBILE, AI])
+
+  // Les réglages des alertes, comme dans la maquette.
+  alertVulnerability Boolean @default(true)
+  alertMajorRelease  Boolean @default(true)
+  alertBigNews       Boolean @default(false)
+  /// Rien entre 22 h et 8 h…
+  quietHours         Boolean @default(true)
+  /// …sauf une faille critique, si ce réglage est activé.
+  criticalAtNight    Boolean @default(true)
+
+  topics            Topic[]
+  userStories       UserStory[]
+  alerts            Alert[]
+  pushSubscriptions PushSubscription[]
+  sessions          Session[]
+  accounts          Account[]
+}
+
+/// Un de tes sujets : une techno, une stack ou un thème comme MCP.
+model Topic {
+  id           String    @id @default(cuid())
+  userId       String
+  name         String
+  /// Les autres façons de l'écrire : « Next », « nextjs »…
+  aliases      String[]
+  /// Les mots qui confirment que c'est bien lui : « MCP » le protocole, pas la certification.
+  contextTerms String[]
+  /// Vide tant que le sujet n'est pas préparé (catalogue ou Groq, puis vérification).
+  preparedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sources Source[]
+  stories StoryTopic[]
+
+  @@unique([userId, name])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Ce qui est collecté ─────────────────────────────────────────────
+
+/// Un flux : RSS, dépôt GitHub, requête Hacker News…
+model Source {
+  id         String     @id @default(cuid())
+  radar      Radar
+  type       SourceType
+  /// L'URL du flux, « owner/repo », la requête ou le subreddit, selon le type.
+  identifier String
+  kind       SourceKind
+  /// De 0,3 à 1.
+  trust      Float
+  /// Rempli si la source a été ajoutée pour un de tes sujets (son dépôt officiel).
+  topicId    String?
+  etag       String?
+  errorCount Int        @default(0)
+  createdAt  DateTime   @default(now())
+
+  topic Topic? @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  items Item[]
+
+  @@unique([type, identifier])
+  @@index([topicId])
+}
+
+/// Un article collecté : titre, extrait court, votes. Jamais l'article entier.
+model Item {
+  id          String   @id @default(cuid())
+  sourceId    String
+  /// Vide tant que rank-items ne l'a pas rangé dans une histoire.
+  storyId     String?
+  url         String   @unique
+  title       String
+  excerpt     String?
+  publishedAt DateTime
+  points      Int?
+  createdAt   DateTime @default(now())
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  story  Story? @relation(fields: [storyId], references: [id], onDelete: SetNull)
+
+  @@index([sourceId])
+  @@index([storyId])
+}
+
+/// Plusieurs articles sur la même chose, notés et résumés. Le pivot du schéma.
+model Story {
+  id           String     @id @default(cuid())
+  radar        Radar
+  title        String
+  firstSeenAt  DateTime
+  sourcesCount Int        @default(1)
+  stage        StoryStage @default(MATURING)
+
+  // Remplis par la notation (étape 2) : vides tant que l'histoire mûrit.
+  type       StoryType?
+  /// De 0 à 3.
+  importance Int?
+  novelty    Novelty?
+  depth      Depth?
+  /// De 0 à 1, la formule du diagramme 2.
+  score      Float?
+
+  /// Écrite pour le brief.
+  card    Json?
+  /// Écrit à la première ouverture.
+  details Json?
+
+  updatedAt DateTime @updatedAt
+
+  items       Item[]
+  topics      StoryTopic[]
+  userStories UserStory[]
+  alerts      Alert[]
+
+  @@index([stage, firstSeenAt])
+}
+
+/// Le lien entre une histoire et un de tes sujets : « Tes sujets : PHP, WordPress ».
+model StoryTopic {
+  storyId   String
+  topicId   String
+  matchedBy MatchedBy
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, topicId])
+  @@index([topicId])
+}
+
+// ─── Tes retours ─────────────────────────────────────────────────────
+
+/// Ton retour sur une histoire : vue, gardée (le carnet) ou « Pas pour moi ».
+model UserStory {
+  userId    String
+  storyId   String
+  status    UserStoryStatus
+  reason    DismissReason?
+  note      String?
+  keptAt    DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, storyId])
+  @@index([storyId])
+}
+
+/// Un push envoyé. Une seule alerte par histoire, même si send-alerts est relancé.
+model Alert {
+  id       String    @id @default(cuid())
+  userId   String
+  storyId  String
+  type     AlertType
+  sentAt   DateTime  @default(now())
+  openedAt DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([storyId])
+}
+
+/// Les compteurs d'un jour, pour « Pendant ton absence ». Aucun lien.
+model DailyStat {
+  date      DateTime @id @db.Date
+  collected Int      @default(0)
+  stories   Int      @default(0)
+  inBrief   Int      @default(0)
+  alerts    Int      @default(0)
+}
+
+// ─── Better Auth ─────────────────────────────────────────────────────
+// Les champs sont ceux qu'attend Better Auth 1.7 : ne pas les renommer.
+
+/// Une session ouverte : 90 jours, prolongée quand tu reviens (au plus une fois par jour).
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// La façon de se connecter. Ici une seule : e-mail et mot de passe (haché).
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Les codes envoyés par e-mail (vérification, mot de passe oublié), hachés.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// Les compteurs de tentatives (connexion, envoi de codes). En base plutôt qu'en mémoire :
+/// sur Vercel, chaque instance aurait son propre compteur.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+}

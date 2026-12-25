@@ -60,7 +60,7 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Dix tables, l'histoire au centre</h1>
 <p>Une <code>Story</code> regroupe les articles qui parlent de la même chose, et porte la note de l'IA, son score et sa carte. <code>Topic</code>, ce sont tes sujets : une techno, une stack ou un thème comme MCP. <code>StoryTopic</code> dit quelle histoire touche quels sujets.</p>
-<p class="small">Diagramme 4, version 0.4 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
+<p class="small">Diagramme 4, version 0.4 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>, et <code>RateLimit</code> qui compte les tentatives de connexion) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
 <figure>
 <div class="dia" id="erd"></div>
 <figcaption>Les chiffres aux bouts des traits sont les cardinalités : une histoire regroupe n articles, touche n de tes sujets, et a au plus une ligne de retours par utilisateur. Un point d'interrogation marque un champ facultatif. <code>DailyStat</code> n'a pas de lien : il compte, c'est tout.</figcaption>
@@ -82,6 +82,7 @@ td:first-child{font-weight:600}
 <li><b>La carte et le détail sont deux champs Json de <code>Story</code></b> : la carte est écrite pour le brief, le détail à la première ouverture.</li>
 <li><b>Plus de table <code>Question</code>.</b> ⌘K ne pose plus de question à l'IA : il cherche dans <code>Story</code> (titre, carte) et <code>UserStory</code> (tes notes) avec la recherche plein texte de Postgres. Un index plein texte sur ces champs suffit.</li>
 <li><b><code>User.lastSeenAt</code></b> sert à la vue «&nbsp;Depuis ta dernière visite&nbsp;», et <code>DailyStat</code> à «&nbsp;Pendant ton absence&nbsp;».</li>
+<li><b>Les réglages des alertes sont cinq booléens sur <code>User</code>.</b> <code>alertVulnerability</code>, <code>alertMajorRelease</code>, <code>alertBigNews</code>, <code>quietHours</code> et <code>criticalAtNight</code>, comme dans la maquette. Better Auth crée la ligne avec ses seuls champs : tous ceux de sonar ont une valeur par défaut.</li>
 </ul>
 </div>
 <div>
@@ -114,7 +115,7 @@ td:first-child{font-weight:600}
 <table class="stack">
 <thead><tr><th>Table</th><th>Une ligne, c'est</th><th>Créée par</th><th>Durée de vie</th></tr></thead>
 <tbody>
-<tr><td><code>User</code></td><td>Toi, tes réglages, ta dernière visite</td><td>Ta première connexion GitHub</td><td>Toujours</td></tr>
+<tr><td><code>User</code></td><td>Toi, tes réglages, ta dernière visite</td><td>Ton inscription, une seule fois</td><td>Toujours</td></tr>
 <tr><td><code>Topic</code></td><td>Un de tes sujets : techno, stack ou thème</td><td>Premier lancement, Réglages, ⌘K</td><td>Tant que tu le suis</td></tr>
 <tr><td><code>PushSubscription</code></td><td>Un navigateur abonné aux push</td><td>Activer les notifications</td><td>Jusqu'au désabonnement ou une erreur 410</td></tr>
 <tr><td><code>Source</code></td><td>Un flux : RSS, dépôt GitHub, requête HN…</td><td>Les radars, ou la préparation d'un sujet</td><td>Tant qu'un radar ou un sujet la suit</td></tr>
@@ -142,7 +143,7 @@ const E=[
 ['Source',3,0,[['id',''],['radar','enum'],['type+identifier','unique'],['kind','enum'],['trust','0,3 à 1'],['topicId','?'],['etag','?'],['errorCount','Int']]],
 ['DailyStat',0,0,[['date','unique'],['collected','Int'],['stories','Int'],['inBrief','Int'],['alerts','Int']]],
 ['Alert',0,1,[['id',''],['userId',''],['storyId',''],['type','enum'],['sentAt',''],['openedAt','?']]],
-['User',1,1,[['id',''],['email','unique'],['lastSeenAt',''],['briefSize','enum'],['readingLevel','enum'],['radars','String[]'],['alerts','Json']]],
+['User',1,1,[['id',''],['email','unique'],['lastSeenAt',''],['briefSize','enum'],['readingLevel','enum'],['radars','enum[]'],['alert…, quiet…','Boolean']]],
 ['StoryTopic',2,1,[['storyId+topicId','PK'],['matchedBy','enum']]],
 ['Item',3,1,[['id',''],['sourceId',''],['storyId',''],['url','unique'],['title',''],['excerpt','court'],['publishedAt',''],['points','Int ?']]],
 ['UserStory',1,2,[['userId+storyId','PK'],['status','enum'],['reason','enum ?'],['note','texte ?'],['keptAt','?']]],

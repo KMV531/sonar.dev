@@ -6,7 +6,7 @@ Next.js 16 (PWA) sur Vercel, tâches de fond sur Trigger.dev, Postgres sur Neon,
 
 ## Où en est le projet
 
-La conception est faite, le code n'a pas commencé. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
+La conception est faite et l'étape 0, le socle, est en cours : le thème sombre est en place. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
 
 - le vocabulaire et les décisions ;
 - les 7 diagrammes de conception ;
@@ -16,9 +16,22 @@ La conception est faite, le code n'a pas commencé. Tout est expliqué dans [`do
 
 ## Lancer le projet en local
 
+Il faut un projet [Neon](https://neon.tech) et un compte [Resend](https://resend.com), gratuits tous les deux. Copie `.env.example` en `.env` et remplis-le : chaque variable y est expliquée. Sans elles, l'app refuse de démarrer et dit laquelle manque.
+
 ```bash
-npm install
+npm install          # génère aussi le client Prisma
+npm run db:migrate   # crée ou met à jour les tables dans Neon
 npm run dev
 ```
 
 Puis ouvre [http://localhost:3000](http://localhost:3000).
+
+Les autres commandes :
+
+| Commande | Rôle |
+|---|---|
+| `npm test` | lance les tests Vitest une fois (`npm run test:watch` pour les relancer à chaque modification) |
+| `npm run lint` | vérifie le code avec ESLint |
+| `npm run build` | construit la version de production, comme le fera Vercel |
+| `npm run db:studio` | ouvre Prisma Studio pour regarder les tables dans le navigateur |
+| `npm run trigger:dev` | fait tourner les tâches de fond sur ta machine. Il faut être connecté une fois (`npx trigger.dev@latest login`) au compte Trigger.dev qui a le projet sonar, dont l'identifiant est dans `trigger.config.ts` |
