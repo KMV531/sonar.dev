@@ -1,22 +1,47 @@
 import { z } from "zod";
 
-// Les variables de l'app, vérifiées au démarrage : next.config.ts importe ce fichier,
-// donc `next dev`, `next build` et `next start` s'arrêtent si l'une manque.
-// Chaque étape ajoute les siennes ici et dans .env.example.
+// Les variables d'environnement, vérifiées au démarrage. Chaque étape ajoute les siennes
+// ici et dans .env.example.
+//
+// Deux groupes, parce que les tâches de fond (Trigger.dev) n'ont pas les mêmes :
+// - `env` : ce dont l'app ET les tâches ont besoin. Vérifié dès l'import de ce fichier.
+// - `getAppEnv()` : ce dont seule l'app sur Vercel a besoin (connexion, e-mails).
+//   next.config.ts l'appelle, donc `next dev`, `next build` et `next start` s'arrêtent
+//   si une variable manque.
 
 const postgresUrl = z.url({
   protocol: /^postgres(ql)?$/,
   error: "doit être une URL postgresql://",
 });
 
-const schema = z.object({
-  // Neon, URL poolée : l'app et les tâches de fond.
+const sharedSchema = z.object({
+  // Neon, URL poolée.
   DATABASE_URL: postgresUrl,
 });
 
-export type Env = z.infer<typeof schema>;
+const appSchema = sharedSchema.extend({
+  // Better Auth : signe les cookies de session. Au moins 32 caractères aléatoires.
+  BETTER_AUTH_SECRET: z.string().min(32, { error: "doit faire au moins 32 caractères" }),
+  // L'adresse de l'app : http://localhost:3000 en local, l'URL Vercel en production.
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/, error: "doit être une URL http(s)://" }),
+  // La seule adresse qui peut créer un compte : la tienne. Obligatoire, jamais « vide = ouvert ».
+  ALLOWED_EMAIL: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email({ error: "doit être une adresse e-mail" })),
+  // Resend, pour envoyer les codes.
+  RESEND_API_KEY: z.string().startsWith("re_", { error: "doit commencer par re_" }),
+  EMAIL_FROM: z.string().min(3, { error: "doit être un expéditeur, ex. sonar <onboarding@resend.dev>" }),
+});
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
+export type Env = z.infer<typeof sharedSchema>;
+export type AppEnv = z.infer<typeof appSchema>;
+
+function parse<T extends z.ZodType>(
+  schema: T,
+  source: Record<string, string | undefined>,
+): z.infer<T> {
   const result = schema.safeParse(source);
   if (!result.success) {
     const lines = result.error.issues.map((issue) => {
@@ -32,4 +57,19 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  return parse(sharedSchema, source);
+}
+
+export function parseAppEnv(source: Record<string, string | undefined>): AppEnv {
+  return parse(appSchema, source);
+}
+
 export const env = parseEnv(process.env);
+
+let appEnv: AppEnv | undefined;
+
+export function getAppEnv(): AppEnv {
+  appEnv ??= parseAppEnv(process.env);
+  return appEnv;
+}

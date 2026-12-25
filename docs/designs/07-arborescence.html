@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, trigger, server</h1>
 <p><code>src/app</code> tourne sur Vercel, <code>src/trigger</code> sur Trigger.dev, et <code>src/server</code> est partagé entre les deux. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.3 du 22 décembre 2026 : tes sujets, et ⌘K sans IA (<code>/api/search</code> remplace <code>/api/ask</code>). Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 7 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.4 du 25 décembre 2026 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>tourne sur Vercel</span>
 <span><i style="background:#4ff0b8"></i>tourne sur Trigger.dev</span>
@@ -89,7 +89,7 @@ td.c{text-align:center;white-space:nowrap}
 </div>
 <div>
 <h2>Les pages et leurs URL</h2>
-<p>Tout ce qui a la barre du haut est dans le groupe de routes <code>(app)</code>, qui vérifie la session une seule fois dans son layout, et t'envoie vers <code>/bienvenue</code> tant que le premier lancement n'est pas fait.</p>
+<p>Tout ce qui a la barre du haut est dans le groupe de routes <code>(app)</code>. Chaque page y vérifie la session avec <code>server/session.ts</code> : un layout ne se relance pas à chaque navigation, et la doc de Next 16 déconseille d'y mettre ce contrôle. Tant que le premier lancement n'est pas fait, le brief t'envoie vers <code>/bienvenue</code>.</p>
 <table class="stack">
 <thead><tr><th>URL</th><th>Écran</th></tr></thead>
 <tbody>
@@ -98,7 +98,9 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td><code>/carnet</code></td><td>Ce que tu as gardé, mois par mois</td></tr>
 <tr><td><code>/reglages</code></td><td>Tes sujets, les alertes, les radars, la taille du brief, l'état du service</td></tr>
 <tr><td><code>/bienvenue</code></td><td>Le premier lancement, en trois étapes</td></tr>
-<tr><td><code>/login</code></td><td>Connexion GitHub</td></tr>
+<tr><td><code>/connexion</code></td><td>E-mail et mot de passe, et un code si l'adresse n'est pas encore confirmée</td></tr>
+<tr><td><code>/inscription</code></td><td>Créer ton compte, une seule fois : la page se ferme ensuite</td></tr>
+<tr><td><code>/mot-de-passe-oublie</code></td><td>Un code par e-mail, puis un nouveau mot de passe</td></tr>
 </tbody>
 </table>
 <p class="small" style="margin-top:12px">⌘K n'a pas de page : c'est une palette ouverte par-dessus n'importe quel écran, depuis le layout. Elle interroge <code>/api/search</code> à chaque frappe.</p>
@@ -124,7 +126,7 @@ td.c{text-align:center;white-space:nowrap}
 <h2 style="margin-top:36px">Ce que Next 16 impose</h2>
 <ul class="rules">
 <li><b>L'abonnement push est une server action</b> (<code>features/push/actions.ts</code>), pas une route <code>/api</code>, comme dans le guide PWA de Next 16.</li>
-<li><b><code>proxy.ts</code> remplace <code>middleware.ts</code></b>, renommé dans Next 16. Il ne fait qu'une vérification rapide du cookie. La vraie vérification de session reste dans le layout de <code>(app)</code>, comme le recommande la doc.</li>
+<li><b><code>proxy.ts</code> remplace <code>middleware.ts</code></b>, renommé dans Next 16. Il ne fait qu'une vérification rapide du cookie. La vraie vérification est faite par chaque page, route et server action, avec <code>server/session.ts</code>.</li>
 <li><b>Le service worker est dans <code>lib/</code></b> et s'enregistre avec <code>new URL(…, import.meta.url)</code>, comme dans le guide PWA de Next 16. Ce n'est plus un fichier écrit à la main dans <code>public/</code>.</li>
 </ul>
 </div>
@@ -139,14 +141,15 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Notes, cartes et sujets inconnus sur Trigger.dev, détails sur Vercel</td></tr>
 <tr><td><code>GITHUB_TOKEN</code></td><td class="c">non</td><td class="c">oui</td><td>API GitHub, 5 000 requêtes par heure : collecte, et vérification du dépôt d'un nouveau sujet</td></tr>
 <tr><td><code>BETTER_AUTH_SECRET</code></td><td class="c">oui</td><td class="c">non</td><td>Signature des sessions</td></tr>
-<tr><td><code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code></td><td class="c">oui</td><td class="c">non</td><td>Connexion avec GitHub</td></tr>
-<tr><td><code>ALLOWED_EMAIL</code></td><td class="c">oui</td><td class="c">non</td><td>Le seul compte autorisé : le tien</td></tr>
+<tr><td><code>BETTER_AUTH_URL</code></td><td class="c">oui</td><td class="c">non</td><td>L'adresse de l'app</td></tr>
+<tr><td><code>ALLOWED_EMAIL</code></td><td class="c">oui</td><td class="c">non</td><td>La seule adresse qui peut créer un compte : la tienne. Obligatoire</td></tr>
+<tr><td><code>RESEND_API_KEY</code>, <code>EMAIL_FROM</code></td><td class="c">oui</td><td class="c">non</td><td>Envoi des codes par e-mail, et leur expéditeur</td></tr>
 <tr><td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Clé publique des push</td></tr>
 <tr><td><code>VAPID_PRIVATE_KEY</code></td><td class="c">non</td><td class="c">oui</td><td>Signature des push, seul Trigger.dev en envoie</td></tr>
 <tr><td><code>TRIGGER_SECRET_KEY</code></td><td class="c">oui</td><td class="c">non</td><td>Déclencher <code>backfill</code> depuis Vercel : premier lancement, sujet ajouté</td></tr>
 </tbody>
 </table>
-<p class="small" style="margin-top:14px">À vérifier au moment de l'étape 0 : le nom exact du fichier de config créé par <code>prisma init</code> en version 8, et le dossier par défaut des tâches de Trigger.dev v4.</p>
+<p class="small" style="margin-top:14px">À vérifier au morceau 0.4 : le dossier par défaut des tâches de Trigger.dev v4.</p>
 </div>
 </div></section>
 </main>
@@ -158,17 +161,17 @@ const T=[
 [0,'sonar.dev/','c',''],
 [1,'docs/designs/','d','les 7 diagrammes'],
 [1,'prisma/','s',''],
-[2,'schema.prisma','s','les 10 tables du diagramme 4'],
+[2,'schema.prisma','s','les 10 tables du diagramme 4, plus celles de Better Auth'],
 [2,'migrations/','g','générées par prisma migrate'],
 [2,'seed.ts','s','les 34 sources des trois radars'],
 [1,'public/','v',''],
 [2,'icons/','v','icônes PWA, 192 et 512 px'],
 [1,'src/','c',''],
 [2,'app/','v','des routes, rien d’autre'],
-[3,'(auth)/login/page.tsx','v','connexion GitHub'],
+[3,'(auth)/','v','connexion, inscription, mot de passe oublié'],
 [3,'(onboarding)/bienvenue/page.tsx','v','premier lancement : radars, sujets, alertes'],
 [3,'(app)/','v','tout ce qui a la barre du haut'],
-[4,'layout.tsx','v','barre du haut, palette ⌘K, vérifie la session'],
+[4,'layout.tsx','v','barre du haut, palette ⌘K'],
 [4,'page.tsx','v','le brief'],
 [4,'histoires/[id]/page.tsx','v','une histoire en pleine page : lien, push'],
 [4,'@panel/','v','emplacement du panneau latéral'],
@@ -184,6 +187,7 @@ const T=[
 [3,'layout.tsx','v','html, polices, thème sombre'],
 [3,'globals.css','v','Tailwind 4, jetons du thème verre'],
 [2,'features/','v','un dossier par fonctionnalité'],
+[3,'auth/','v','formulaires de connexion, code par e-mail'],
 [3,'brief/','v','les trois vues, filtres, Garder et Pas pour moi'],
 [3,'stories/','v','une histoire : Pour toi, Pour comprendre, sources'],
 [3,'notebook/','v','le carnet, tes notes, l’export Markdown'],
@@ -196,7 +200,9 @@ const T=[
 [3,'glass-panel.tsx, story-card.tsx…','v','briques visuelles communes'],
 [2,'server/','s','import "server-only" : jamais dans le navigateur'],
 [3,'db.ts','s','client Prisma avec l’adaptateur Neon'],
-[3,'auth.ts','s','Better Auth, réservé à ton compte GitHub'],
+[3,'auth.ts','s','Better Auth : e-mail, mot de passe, codes ; ALLOWED_EMAIL seulement'],
+[3,'session.ts','s','lit la session : getCurrentUser, verifySession'],
+[3,'email.ts','s','envoie les codes avec Resend'],
 [3,'ai/','s',''],
 [4,'groq.ts','s','le seul fichier qui parle à Groq'],
 [4,'prompts/','s','score, card, details, topic'],
@@ -231,7 +237,7 @@ const T=[
 [3,'service-worker.js','v','reçoit les push, ouvre l’histoire'],
 [2,'generated/prisma/','g','client Prisma généré, ignoré par git'],
 [2,'env.ts','s','variables vérifiées au démarrage'],
-[2,'proxy.ts','v','vers /login s’il n’y a pas de cookie de session'],
+[2,'proxy.ts','v','vers /connexion s’il n’y a pas de cookie de session'],
 [1,'components.json','c','config shadcn'],
 [1,'next.config.ts','c','en-têtes de sécurité du service worker'],
 [1,'prisma7.config.ts','c','URL directe pour les migrations'],

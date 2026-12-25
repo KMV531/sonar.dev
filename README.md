@@ -16,7 +16,7 @@ La conception est faite et l'étape 0, le socle, est en cours : le thème sombre
 
 ## Lancer le projet en local
 
-Il faut un projet [Neon](https://neon.tech) (gratuit). Copie `.env.example` en `.env` et remplis-le : chaque variable y est expliquée. Sans elles, l'app refuse de démarrer et dit laquelle manque.
+Il faut un projet [Neon](https://neon.tech) et un compte [Resend](https://resend.com), gratuits tous les deux. Copie `.env.example` en `.env` et remplis-le : chaque variable y est expliquée. Sans elles, l'app refuse de démarrer et dit laquelle manque.
 
 ```bash
 npm install          # génère aussi le client Prisma

@@ -42,7 +42,8 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 | **Trigger.dev** | Tout ce qui tourne sans toi : collecte, tri, cartes, alertes, préparation des sujets | 5 $ de crédit par mois |
 | **Neon** + Prisma 7 | La base Postgres | 1 Go, 100 heures de calcul par mois |
 | **Groq** | `gpt-oss-20b` note l'importance, `gpt-oss-120b` écrit les cartes et les détails, et prépare les sujets inconnus | Quotas journaliers par modèle |
-| **Better Auth** | La connexion, avec ton compte GitHub uniquement | Open source |
+| **Better Auth** | La connexion : e-mail, mot de passe, et un code par e-mail pour confirmer l'adresse ou changer de mot de passe | Open source |
+| **Resend** | L'envoi de ces codes | 100 e-mails par jour, 3 000 par mois |
 | **Web Push** | Les notifications, signées avec des clés VAPID | Gratuit |
 
 La règle de répartition : **si tu attends la réponse, ça tourne sur Vercel. Sinon, ça tourne sur Trigger.dev.**
@@ -102,7 +103,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 | Équilibre | Au moins 2 histoires par radar, tes sujets au plus la moitié du brief |
 | Heures calmes | Pas de push entre 22 h et 8 h, sauf une faille critique si « même la nuit » est activé (il l'est au départ) |
 | Tâche de nuit | À 3 h : compteurs et purge |
-| Connexion | Better Auth, réservée à ton compte GitHub |
+| Connexion | E-mail et mot de passe, sessions de 90 jours prolongées à chaque visite. Seule l'adresse de `ALLOWED_EMAIL` peut créer le compte |
 | Langue | Cartes et détails en français, quelle que soit la langue de la source |
 
 Et à vérifier au début de l'étape 0 :

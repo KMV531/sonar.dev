@@ -60,7 +60,7 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Dix tables, l'histoire au centre</h1>
 <p>Une <code>Story</code> regroupe les articles qui parlent de la même chose, et porte la note de l'IA, son score et sa carte. <code>Topic</code>, ce sont tes sujets : une techno, une stack ou un thème comme MCP. <code>StoryTopic</code> dit quelle histoire touche quels sujets.</p>
-<p class="small">Diagramme 4, version 0.4 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
+<p class="small">Diagramme 4, version 0.4 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>, et <code>RateLimit</code> qui compte les tentatives de connexion) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
 <figure>
 <div class="dia" id="erd"></div>
 <figcaption>Les chiffres aux bouts des traits sont les cardinalités : une histoire regroupe n articles, touche n de tes sujets, et a au plus une ligne de retours par utilisateur. Un point d'interrogation marque un champ facultatif. <code>DailyStat</code> n'a pas de lien : il compte, c'est tout.</figcaption>
@@ -115,7 +115,7 @@ td:first-child{font-weight:600}
 <table class="stack">
 <thead><tr><th>Table</th><th>Une ligne, c'est</th><th>Créée par</th><th>Durée de vie</th></tr></thead>
 <tbody>
-<tr><td><code>User</code></td><td>Toi, tes réglages, ta dernière visite</td><td>Ta première connexion GitHub</td><td>Toujours</td></tr>
+<tr><td><code>User</code></td><td>Toi, tes réglages, ta dernière visite</td><td>Ton inscription, une seule fois</td><td>Toujours</td></tr>
 <tr><td><code>Topic</code></td><td>Un de tes sujets : techno, stack ou thème</td><td>Premier lancement, Réglages, ⌘K</td><td>Tant que tu le suis</td></tr>
 <tr><td><code>PushSubscription</code></td><td>Un navigateur abonné aux push</td><td>Activer les notifications</td><td>Jusqu'au désabonnement ou une erreur 410</td></tr>
 <tr><td><code>Source</code></td><td>Un flux : RSS, dépôt GitHub, requête HN…</td><td>Les radars, ou la préparation d'un sujet</td><td>Tant qu'un radar ou un sujet la suit</td></tr>

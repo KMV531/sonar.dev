@@ -1,5 +1,5 @@
-// Le schéma de sonar : les dix tables du diagramme 4 (docs/designs/04-entites.html).
-// Les tables Session, Account et Verification de Better Auth arrivent à l'étape 0.3.
+// Le schéma de sonar : les dix tables du diagramme 4 (docs/designs/04-entites.html),
+// plus les quatre de Better Auth en bas du fichier.
 
 generator client {
   provider = "prisma-client"
@@ -135,6 +135,8 @@ model User {
   userStories       UserStory[]
   alerts            Alert[]
   pushSubscriptions PushSubscription[]
+  sessions          Session[]
+  accounts          Account[]
 }
 
 /// Un de tes sujets : une techno, une stack ou un thème comme MCP.
@@ -302,4 +304,65 @@ model DailyStat {
   stories   Int      @default(0)
   inBrief   Int      @default(0)
   alerts    Int      @default(0)
+}
+
+// ─── Better Auth ─────────────────────────────────────────────────────
+// Les champs sont ceux qu'attend Better Auth 1.7 : ne pas les renommer.
+
+/// Une session ouverte : 90 jours, prolongée à chaque visite.
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// La façon de se connecter. Ici une seule : e-mail et mot de passe (haché).
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Les codes envoyés par e-mail (vérification, mot de passe oublié), hachés.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// Les compteurs de tentatives (connexion, envoi de codes). En base plutôt qu'en mémoire :
+/// sur Vercel, chaque instance aurait son propre compteur.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
 }
