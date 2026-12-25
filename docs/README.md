@@ -108,7 +108,6 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 
 Et à vérifier au début de l'étape 0 :
 
-- le **dossier par défaut des tâches** dans Trigger.dev v4, et que son extension Prisma marche avec Prisma 7 (morceau 0.4) ;
 - les **vrais quotas Groq** du compte, visibles dans la console Groq : la notation de 400 histoires par jour en utilise une bonne part ;
 - les **push sur iPhone**, qui ne marchent que si la PWA est installée sur l'écran d'accueil ;
 - l'offre **Vercel Hobby**, réservée à un usage personnel et non commercial.

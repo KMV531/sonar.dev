@@ -9,9 +9,5 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
-    // Valeurs factices : src/env.ts les vérifie dès son import. Aucun test ne touche à Neon.
-    env: {
-      DATABASE_URL: "postgresql://test:test@localhost:5432/sonar_test",
-    },
   },
 });

@@ -4,10 +4,12 @@ import { z } from "zod";
 // ici et dans .env.example.
 //
 // Deux groupes, parce que les tâches de fond (Trigger.dev) n'ont pas les mêmes :
-// - `env` : ce dont l'app ET les tâches ont besoin. Vérifié dès l'import de ce fichier.
+// - `getEnv()` : ce dont l'app ET les tâches ont besoin.
 // - `getAppEnv()` : ce dont seule l'app sur Vercel a besoin (connexion, e-mails).
 //   next.config.ts l'appelle, donc `next dev`, `next build` et `next start` s'arrêtent
 //   si une variable manque.
+// Les deux lisent process.env au premier appel, jamais à l'import : Trigger.dev importe
+// les fichiers de tâches pour les indexer, sans forcément avoir les variables.
 
 const postgresUrl = z.url({
   protocol: /^postgres(ql)?$/,
@@ -65,7 +67,12 @@ export function parseAppEnv(source: Record<string, string | undefined>): AppEnv 
   return parse(appSchema, source);
 }
 
-export const env = parseEnv(process.env);
+let env: Env | undefined;
+
+export function getEnv(): Env {
+  env ??= parseEnv(process.env);
+  return env;
+}
 
 let appEnv: AppEnv | undefined;
 

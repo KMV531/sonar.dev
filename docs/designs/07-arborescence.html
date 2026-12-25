@@ -149,7 +149,7 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td><code>TRIGGER_SECRET_KEY</code></td><td class="c">oui</td><td class="c">non</td><td>Déclencher <code>backfill</code> depuis Vercel : premier lancement, sujet ajouté</td></tr>
 </tbody>
 </table>
-<p class="small" style="margin-top:14px">À vérifier au morceau 0.4 : le dossier par défaut des tâches de Trigger.dev v4.</p>
+<p class="small" style="margin-top:14px">Les tâches tournent sur Node 26, la version de ta machine : la CLI de Trigger.dev refuse un runtime d'une autre version. Elles lisent leurs variables au premier appel, jamais à l'import, parce que Trigger.dev importe les fichiers pour trouver les tâches.</p>
 </div>
 </div></section>
 </main>
@@ -230,6 +230,7 @@ const T=[
 [3,'send-alerts.ts','t','si ça touche tes sujets'],
 [3,'backfill.ts','t','prépare un sujet ajouté, puis rattrape 7 jours'],
 [3,'nightly.ts','t','cron, 3 h : compteurs, purge'],
+[3,'db-check.ts','t','vérifie que Trigger.dev lit Neon, après un déploiement'],
 [2,'lib/','v','utilitaires sans secret'],
 [3,'utils.ts','v','cn() de shadcn'],
 [3,'format.ts','v','nombres et dates en français'],
@@ -241,7 +242,7 @@ const T=[
 [1,'components.json','c','config shadcn'],
 [1,'next.config.ts','c','en-têtes de sécurité du service worker'],
 [1,'prisma7.config.ts','c','URL directe pour les migrations'],
-[1,'trigger.config.ts','c','projet Trigger.dev, dossier src/trigger'],
+[1,'trigger.config.ts','c','projet Trigger.dev, dossier src/trigger, Node 26'],
 [1,'.env.example','c','les variables, sans leurs valeurs']
 ];
 const last=T.map((t,i)=>{for(let j=i+1;j<T.length;j++){if(T[j][0]<t[0])return true;if(T[j][0]===t[0])return false;}return true;});

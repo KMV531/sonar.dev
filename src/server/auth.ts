@@ -6,7 +6,7 @@ import { APIError } from "better-auth/api";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
 import { getAppEnv } from "@/env";
-import { db } from "@/server/db";
+import { getDb } from "@/server/db";
 import { codeEmail, sendEmail } from "@/server/email";
 
 // La connexion de sonar : e-mail et mot de passe, codes envoyés par e-mail pour
@@ -21,7 +21,7 @@ export const auth = betterAuth({
   appName: "sonar",
   secret: BETTER_AUTH_SECRET,
   baseURL: BETTER_AUTH_URL,
-  database: prismaAdapter(db, { provider: "postgresql" }),
+  database: prismaAdapter(getDb(), { provider: "postgresql" }),
 
   emailAndPassword: {
     enabled: true,

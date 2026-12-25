@@ -34,3 +34,4 @@ Les autres commandes :
 | `npm run lint` | vérifie le code avec ESLint |
 | `npm run build` | construit la version de production, comme le fera Vercel |
 | `npm run db:studio` | ouvre Prisma Studio pour regarder les tables dans le navigateur |
+| `npm run trigger:dev` | fait tourner les tâches de fond sur ta machine (il faut `npx trigger.dev@latest login` une fois) |
