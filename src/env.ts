@@ -3,13 +3,14 @@ import { z } from "zod";
 // Les variables d'environnement, vérifiées au démarrage. Chaque étape ajoute les siennes
 // ici et dans .env.example.
 //
-// Deux groupes, parce que les tâches de fond (Trigger.dev) n'ont pas les mêmes :
-// - `getEnv()` : ce dont l'app ET les tâches ont besoin.
-// - `getAppEnv()` : ce dont seule l'app sur Vercel a besoin (connexion, e-mails).
-//   next.config.ts l'appelle, donc `next dev`, `next build` et `next start` s'arrêtent
-//   si une variable manque.
-// Les deux lisent process.env au premier appel, jamais à l'import : Trigger.dev importe
-// les fichiers de tâches pour les indexer, sans forcément avoir les variables.
+// Deux groupes :
+// - `getEnv()` : la base seule. Les scripts et les tests qui touchent Neon n'ont besoin
+//   que de ça.
+// - `getAppEnv()` : tout ce dont l'app sur Vercel a besoin, pages, connexion, e-mails et
+//   fonctions de fond Inngest (collecte). next.config.ts l'appelle, donc `next dev`,
+//   `next build` et `next start` s'arrêtent si une variable manque.
+// Les deux lisent process.env au premier appel, jamais à l'import : les tests importent
+// ces modules sans avoir les variables.
 
 const postgresUrl = z.url({
   protocol: /^postgres(ql)?$/,
@@ -35,6 +36,10 @@ const appSchema = sharedSchema.extend({
   // Resend, pour envoyer les codes.
   RESEND_API_KEY: z.string().startsWith("re_", { error: "doit commencer par re_" }),
   EMAIL_FROM: z.string().min(3, { error: "doit être un expéditeur, ex. sonar <onboarding@resend.dev>" }),
+  // Collecte : API GitHub en lecture seule, dépôts publics (versions et avis de sécurité).
+  GITHUB_TOKEN: z
+    .string()
+    .regex(/^(github_pat_|ghp_)\w{20,}$/, { error: "doit être un jeton GitHub (github_pat_… ou ghp_…)" }),
 });
 
 export type Env = z.infer<typeof sharedSchema>;

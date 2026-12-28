@@ -62,7 +62,7 @@ td.nw{white-space:nowrap}
 <div class="wrap">
 <h1>Deux acteurs : toi, et les tâches de fond</h1>
 <p>Tu lis ton brief, tu gardes ce qui t'apprend quelque chose, tu choisis tes sujets. Les tâches de fond collectent, trient et écrivent pendant que l'appli est fermée, et ne te dérangent que si ça touche tes sujets.</p>
-<p class="small">Diagramme 3, version 0.3 du 22 décembre 2026 : tes sujets remplacent ta stack et tes sites, et ⌘K retrouve au lieu de répondre. En vert pointillé : quand une action d'un côté en lance une de l'autre.</p>
+<p class="small">Diagramme 3, version 0.4 du 28 décembre 2026 : les tâches de fond passent de Trigger.dev à Inngest. Version 0.3 : tes sujets remplacent ta stack et tes sites, et ⌘K retrouve au lieu de répondre. En vert pointillé : quand une action d'un côté en lance une de l'autre.</p>
 <figure>
 <div class="dia" id="uc"></div>
 <figcaption>À gauche tes 12 actions, à droite les 12 des tâches de fond. Un acteur est relié à un groupe : il fait toutes les actions de ce groupe. L'étiquette à droite d'une action dit quel outil extérieur elle appelle. Une alerte push ouvre directement l'histoire concernée.</figcaption>
@@ -95,7 +95,7 @@ td.nw{white-space:nowrap}
 </div>
 <div>
 <h2>Ce qui tourne sans toi</h2>
-<p>Toutes ces actions sont des tâches Trigger.dev, lancées par l'horloge ou par une de tes actions.</p>
+<p>Toutes ces actions sont des fonctions Inngest, lancées par l'horloge ou par une de tes actions. Elles tournent sur Vercel.</p>
 <table class="stack">
 <thead><tr><th>Action</th><th>Quand</th><th>Tâche</th></tr></thead>
 <tbody>
@@ -150,7 +150,7 @@ const links=[
 ];
 links.forEach(([x1,y1,x2,y2,l])=>{body+=`<path class="ln a d" d="M${x1},${y1}L${x2},${y2}" marker-end="url(#ua)"/>`+tx((x1+x2)/2,(y1+y2)/2-7,l,'lbl ac','middle');});
 body+=`<g class="ln"><circle cx="60" cy="446" r="14"/><path d="M60,460V504M38,478H82M60,504L44,538M60,504L76,538"/></g>`+tx(60,564,'Toi','b lbl','middle')+tx(60,582,'seul utilisateur','s lbl','middle');
-body+=`<g class="ln a"><circle cx="1040" cy="380" r="24"/><path d="M1040,364V380L1052,388"/></g>`+tx(1040,430,'Tâches de fond','b lbl','middle')+tx(1040,448,'Trigger.dev','s lbl','middle');
+body+=`<g class="ln a"><circle cx="1040" cy="380" r="24"/><path d="M1040,364V380L1052,388"/></g>`+tx(1040,430,'Tâches de fond','b lbl','middle')+tx(1040,448,'Inngest','s lbl','middle');
 const el=document.getElementById('uc');
 if(el)el.innerHTML=`<svg viewBox="0 0 1100 900" role="img" aria-label="${esc("Cas d'utilisation : toi, à gauche, tu découvres (brief, filtres, histoires), tu réagis (garder, pas pour moi, notes, export), tu cherches (⌘K) et tu règles (sujets, premier lancement, alertes, push). Les tâches de fond, à droite, collectent et trient toutes les 30 minutes, puis écrivent les cartes, envoient les alertes, préparent les nouveaux sujets, rattrapent 7 jours et purgent la nuit. Tes « pas pour moi » ajustent les notes, un sujet ajouté est préparé, le premier lancement déclenche le rattrapage.")}">${body}</svg>`;
 }

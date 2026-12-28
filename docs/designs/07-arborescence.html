@@ -10,8 +10,8 @@
 <style>
 /* VOICE work: the folder plan a solo builder will scaffold from, step 0
    IDEA the same sonar console sheet as diagrams 1 to 6: a wiring map of the repo, each folder tagged with where it runs
-   PICTURE the annotated tree itself, coloured by runtime: Vercel, Trigger.dev, shared server code, config
-   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for Trigger.dev, sky blue for shared server code
+   PICTURE the annotated tree itself, coloured by role: Vercel routes, Inngest background functions, shared server code, config
+   COLOUR deep sea #062327 first band, white or abyss below, phosphor green for Inngest functions, sky blue for shared server code
    TYPE Inter Tight 700 for titles, Inter for text, JetBrains Mono for the tree and every path
    LAYOUT laptop: title over the full-width tree, then rules beside the routes, then diagrams-to-folders and env vars; phone: tree scrolls sideways, the rest stacks */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#061417);--ink:light-dark(#0b1f24,#e2efec);--mute:light-dark(#4a6066,#94aca8);--line:light-dark(#cbd9d8,#21403f);--field:light-dark(#eef6f3,#0a1d20);--acc:light-dark(#00795a,#47e5b0);--sky:light-dark(#1f63a8,#7cc4ff)}
@@ -60,12 +60,12 @@ td.c{text-align:center;white-space:nowrap}
 
 <header class="band top">
 <div class="wrap">
-<h1>Trois dossiers qui comptent&nbsp;: app, trigger, server</h1>
-<p><code>src/app</code> tourne sur Vercel, <code>src/trigger</code> sur Trigger.dev, et <code>src/server</code> est partagé entre les deux. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.4 du 25 décembre 2026 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Trigger.dev v4, Prisma 7 et shadcn.</p>
+<h1>Trois dossiers qui comptent&nbsp;: app, inngest, server</h1>
+<p><code>src/app</code> répond quand tu attends, <code>src/inngest</code> travaille sans toi, et <code>src/server</code> est partagé entre les deux. Tout tourne sur Vercel : Inngest appelle les fonctions de fond par la route <code>/api/inngest</code>. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
+<p class="small">Diagramme 7, version 0.5 du 28 décembre 2026 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
-<span><i style="background:#e4f3ef"></i>tourne sur Vercel</span>
-<span><i style="background:#4ff0b8"></i>tourne sur Trigger.dev</span>
+<span><i style="background:#e4f3ef"></i>routes Vercel : pages, API, server actions</span>
+<span><i style="background:#4ff0b8"></i>fonctions de fond, lancées par Inngest</span>
 <span><i style="background:#7cc4ff"></i>code serveur partagé par les deux</span>
 <span><i style="background:#a3c2bc"></i>config, docs, fichiers générés</span>
 </div>
@@ -83,7 +83,7 @@ td.c{text-align:center;white-space:nowrap}
 <li><b><code>server/</code> ne va jamais dans le navigateur.</b> Chaque fichier commence par <code>import "server-only"</code>. Les clés Groq, la base et VAPID n'en sortent pas.</li>
 <li><b><code>server/ranking/</code> est fait de fonctions pures.</b> Pas de base, pas de réseau : des entrées, une sortie. C'est le cœur de l'entonnoir, et c'est ce qu'on teste en premier.</li>
 <li><b>Une source, un fichier, la même interface.</b> Chaque fichier de <code>server/sources/</code> reçoit une source et son ETag, et rend des articles normalisés. Ajouter Mastodon plus tard, c'est ajouter un fichier.</li>
-<li><b>Les tâches Trigger.dev orchestrent, elles ne calculent pas.</b> <code>rank-items.ts</code> enchaîne les fonctions de <code>server/ranking/</code>, rien de plus.</li>
+<li><b>Les fonctions Inngest orchestrent, elles ne calculent pas.</b> <code>collect-sources.ts</code> appelle <code>server/collection/</code>, <code>rank-items.ts</code> enchaîne les fonctions de <code>server/ranking/</code>, rien de plus.</li>
 <li><b>Le code est en anglais, les URL et l'écran en français.</b> <code>features/notebook</code>, mais <code>/carnet</code>.</li>
 </ul>
 </div>
@@ -114,12 +114,12 @@ td.c{text-align:center;white-space:nowrap}
 <table class="stack">
 <thead><tr><th>Diagramme</th><th>Où il vit</th></tr></thead>
 <tbody>
-<tr><td>1. Architecture</td><td><code>app/</code> pour Vercel, <code>trigger/</code> pour Trigger.dev, <code>server/</code> pour les deux</td></tr>
+<tr><td>1. Architecture</td><td><code>app/</code> pour ce que tu attends, <code>inngest/</code> pour le fond, <code>server/</code> pour les deux</td></tr>
 <tr><td>2. Entonnoir</td><td><code>server/ranking/</code>, <code>server/ai/prompts/score.ts</code> et <code>card.ts</code></td></tr>
-<tr><td>3. Acteurs</td><td>Tes actions dans <code>features/*/actions.ts</code>, les tâches de fond dans <code>trigger/</code></td></tr>
+<tr><td>3. Acteurs</td><td>Tes actions dans <code>features/*/actions.ts</code>, les tâches de fond dans <code>inngest/</code></td></tr>
 <tr><td>4. Entités</td><td><code>prisma/schema.prisma</code></td></tr>
-<tr><td>5. Collecte</td><td><code>trigger/collect-sources.ts</code>, puis <code>rank-items.ts</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
-<tr><td>6. Ajouter un sujet</td><td><code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code>, <code>server/topics/</code> et <code>trigger/backfill.ts</code></td></tr>
+<tr><td>5. Collecte</td><td><code>inngest/collect-sources.ts</code> et <code>server/collection/</code>, puis <code>rank-items.ts</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
+<tr><td>6. Ajouter un sujet</td><td><code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code>, <code>server/topics/</code> et <code>inngest/backfill.ts</code></td></tr>
 <tr><td>Maquette</td><td><code>components/</code> et <code>features/*/components/</code></td></tr>
 </tbody>
 </table>
@@ -132,24 +132,24 @@ td.c{text-align:center;white-space:nowrap}
 </div>
 <div>
 <h2>Les variables d'environnement</h2>
-<p>Listées sans valeur dans <code>.env.example</code>, vérifiées au démarrage par <code>src/env.ts</code>. Celles marquées pour Trigger.dev sont à recopier dans son tableau de bord.</p>
+<p>Listées sans valeur dans <code>.env.example</code>, vérifiées au démarrage par <code>src/env.ts</code>. Tout tourne sur Vercel : elles vont toutes dans ses réglages, sauf <code>DIRECT_URL</code>.</p>
 <table class="stack">
-<thead><tr><th>Variable</th><th>Vercel</th><th>Trigger</th><th>Rôle</th></tr></thead>
+<thead><tr><th>Variable</th><th>Vercel</th><th>Rôle</th></tr></thead>
 <tbody>
-<tr><td><code>DATABASE_URL</code></td><td class="c">oui</td><td class="c">oui</td><td>Neon, URL poolée</td></tr>
-<tr><td><code>DIRECT_URL</code></td><td class="c">non</td><td class="c">non</td><td>Neon, URL directe pour les migrations, en local</td></tr>
-<tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Notes, cartes et sujets inconnus sur Trigger.dev, détails sur Vercel</td></tr>
-<tr><td><code>GITHUB_TOKEN</code></td><td class="c">non</td><td class="c">oui</td><td>API GitHub, 5 000 requêtes par heure : collecte, et vérification du dépôt d'un nouveau sujet</td></tr>
-<tr><td><code>BETTER_AUTH_SECRET</code></td><td class="c">oui</td><td class="c">non</td><td>Signature des sessions</td></tr>
-<tr><td><code>BETTER_AUTH_URL</code></td><td class="c">oui</td><td class="c">non</td><td>L'adresse de l'app</td></tr>
-<tr><td><code>ALLOWED_EMAIL</code></td><td class="c">oui</td><td class="c">non</td><td>La seule adresse qui peut créer un compte : la tienne. Obligatoire</td></tr>
-<tr><td><code>RESEND_API_KEY</code>, <code>EMAIL_FROM</code></td><td class="c">oui</td><td class="c">non</td><td>Envoi des codes par e-mail, et leur expéditeur</td></tr>
-<tr><td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td><td class="c">oui</td><td class="c">oui</td><td>Clé publique des push</td></tr>
-<tr><td><code>VAPID_PRIVATE_KEY</code></td><td class="c">non</td><td class="c">oui</td><td>Signature des push, seul Trigger.dev en envoie</td></tr>
-<tr><td><code>TRIGGER_SECRET_KEY</code></td><td class="c">oui</td><td class="c">non</td><td>Déclencher <code>backfill</code> depuis Vercel : premier lancement, sujet ajouté</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td class="c">oui</td><td>Neon, URL poolée</td></tr>
+<tr><td><code>DIRECT_URL</code></td><td class="c">non</td><td>Neon, URL directe pour les migrations, en local</td></tr>
+<tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td>Notes, cartes et sujets inconnus dans les fonctions de fond, détails dans les pages</td></tr>
+<tr><td><code>GITHUB_TOKEN</code></td><td class="c">oui</td><td>API GitHub, 5 000 requêtes par heure : collecte, et vérification du dépôt d'un nouveau sujet</td></tr>
+<tr><td><code>BETTER_AUTH_SECRET</code></td><td class="c">oui</td><td>Signature des sessions</td></tr>
+<tr><td><code>BETTER_AUTH_URL</code></td><td class="c">oui</td><td>L'adresse de l'app</td></tr>
+<tr><td><code>ALLOWED_EMAIL</code></td><td class="c">oui</td><td>La seule adresse qui peut créer un compte : la tienne. Obligatoire</td></tr>
+<tr><td><code>RESEND_API_KEY</code>, <code>EMAIL_FROM</code></td><td class="c">oui</td><td>Envoi des codes par e-mail, et leur expéditeur</td></tr>
+<tr><td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td><td class="c">oui</td><td>Clé publique des push</td></tr>
+<tr><td><code>VAPID_PRIVATE_KEY</code></td><td class="c">oui</td><td>Signature des push, envoyés par <code>send-alerts</code></td></tr>
+<tr><td><code>INNGEST_SIGNING_KEY</code>, <code>INNGEST_EVENT_KEY</code></td><td class="c">oui</td><td>Ajoutées par l'intégration Inngest de Vercel : vérifier qu'un appel vient d'Inngest, envoyer l'événement <code>backfill</code>. Rien en local : le Dev Server s'en passe</td></tr>
 </tbody>
 </table>
-<p class="small" style="margin-top:14px">Les tâches tournent sur Node 26, la version de ta machine : la CLI de Trigger.dev refuse un runtime d'une autre version. Elles lisent leurs variables au premier appel, jamais à l'import, parce que Trigger.dev importe les fichiers pour trouver les tâches.</p>
+<p class="small" style="margin-top:14px">Le planning de <code>collect-sources</code> n'existe que sur le déploiement de production (<code>VERCEL_ENV</code>). En local et sur les aperçus, on la lance à la main depuis Inngest, pour ne pas collecter deux fois dans la même base.</p>
 </div>
 </div></section>
 </main>
@@ -163,7 +163,6 @@ const T=[
 [1,'prisma/','s',''],
 [2,'schema.prisma','s','les 10 tables du diagramme 4, plus celles de Better Auth'],
 [2,'migrations/','g','générées par prisma migrate'],
-[2,'seed.ts','s','les 34 sources des trois radars'],
 [1,'public/','v',''],
 [2,'icons/','v','icônes PWA, 192 et 512 px'],
 [1,'src/','c',''],
@@ -183,6 +182,7 @@ const T=[
 [4,'search/route.ts','v','palette ⌘K : plein texte dans Postgres, sans IA'],
 [4,'summary/[storyId]/route.ts','v','détail d’une histoire, à la demande, en flux'],
 [4,'auth/[...all]/route.ts','v','Better Auth'],
+[4,'inngest/route.ts','t','la porte d’entrée d’Inngest : il y lance les fonctions de fond'],
 [3,'manifest.ts','v','manifeste PWA'],
 [3,'layout.tsx','v','html, polices, thème sombre'],
 [3,'globals.css','v','Tailwind 4, jetons du thème verre'],
@@ -203,6 +203,10 @@ const T=[
 [3,'auth.ts','s','Better Auth : e-mail, mot de passe, codes ; ALLOWED_EMAIL seulement'],
 [3,'session.ts','s','lit la session : getCurrentUser, verifySession'],
 [3,'email.ts','s','envoie les codes avec Resend'],
+[3,'collection/','s','la collecte, appelée par collect-sources'],
+[4,'sync.ts','s','recopie les sources de radars.ts en base, à chaque passage'],
+[4,'run.ts','s','un passage : toutes les sources, par lots de 6'],
+[4,'store.ts','s','articles neufs des 7 derniers jours, votes à jour'],
 [3,'ai/','s',''],
 [4,'groq.ts','s','le seul fichier qui parle à Groq'],
 [4,'prompts/','s','score, card, details, topic'],
@@ -211,8 +215,8 @@ const T=[
 [4,'catalog.ts','s','les sujets connus : alias, contexte, dépôt, paquet'],
 [4,'prepare.ts','s','catalogue, sinon Groq, puis vérification GitHub et OSV'],
 [3,'sources/','s','un fichier par source, même interface'],
-[4,'radars.ts','s','les sources de Web, Mobile et IA'],
-[4,'rss.ts, github.ts, hackernews.ts…','s','rss, github, hackernews, reddit, lobsters, devto, arxiv, osv'],
+[4,'radars.ts','s','les 34 sources de Web, Mobile et IA'],
+[4,'rss.ts, community.ts, github.ts','s','RSS, Atom, arXiv ; HN, Lobsters, dev.to ; versions et failles GitHub'],
 [4,'canonical-url.ts','s','URL canonique, pour dédoublonner'],
 [3,'ranking/','s','l’entonnoir, en fonctions pures et testées'],
 [4,'noise.ts','s','le filtre de base : langue, emplois, demandes d’aide'],
@@ -223,14 +227,14 @@ const T=[
 [4,'brief.ts','s','taille du brief, 2 par radar, tes sujets d’abord'],
 [4,'catch-up.ts','s','« depuis ta dernière visite »'],
 [3,'push/send.ts','s','web-push signé VAPID'],
-[2,'trigger/','t','tâches Trigger.dev : elles orchestrent'],
-[3,'collect-sources.ts','t','cron, toutes les 30 min'],
+[2,'inngest/','t','fonctions de fond Inngest : elles orchestrent'],
+[3,'client.ts','t','le client : Dev Server en local, Inngest Cloud ailleurs'],
+[3,'collect-sources.ts','t','cron, toutes les 30 min, en production'],
 [3,'rank-items.ts','t','après chaque collecte'],
 [3,'write-cards.ts','t','cartes des histoires retenues'],
 [3,'send-alerts.ts','t','si ça touche tes sujets'],
 [3,'backfill.ts','t','prépare un sujet ajouté, puis rattrape 7 jours'],
 [3,'nightly.ts','t','cron, 3 h : compteurs, purge'],
-[3,'db-check.ts','t','vérifie que Trigger.dev lit Neon, après un déploiement'],
 [2,'lib/','v','utilitaires sans secret'],
 [3,'utils.ts','v','cn() de shadcn'],
 [3,'format.ts','v','nombres et dates en français'],
@@ -242,7 +246,6 @@ const T=[
 [1,'components.json','c','config shadcn'],
 [1,'next.config.ts','c','en-têtes de sécurité du service worker'],
 [1,'prisma7.config.ts','c','URL directe pour les migrations'],
-[1,'trigger.config.ts','c','projet Trigger.dev, dossier src/trigger, Node 26'],
 [1,'.env.example','c','les variables, sans leurs valeurs']
 ];
 const last=T.map((t,i)=>{for(let j=i+1;j<T.length;j++){if(T[j][0]<t[0])return true;if(T[j][0]===t[0])return false;}return true;});

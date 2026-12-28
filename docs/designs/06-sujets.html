@@ -79,10 +79,10 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Ajouter un sujet, et ⌘K sans IA</h1>
 <p>Tes sujets, c'est ce que tu veux suivre de près : une techno (Next.js), une stack, ou un thème (MCP, agents IA). Tu en ajoutes un depuis les réglages ou avec ⌘K. sonar le prépare une seule fois, puis rattrape ses 7 derniers jours. ⌘K sert aussi à retrouver une histoire ou une note, sans appeler l'IA.</p>
-<p class="small">Diagramme 6, version 0.3 du 22 décembre 2026 : ⌘K ne pose plus de question à l'IA, puisque Google fait ça mieux et que ça coûtait des tokens. Il retrouve, et il ajoute un sujet. En vert : ce qui continue après que tu as fermé l'appli.</p>
+<p class="small">Diagramme 6, version 0.4 du 28 décembre 2026 : backfill devient une fonction Inngest, lancée par un événement. Version 0.3 : ⌘K ne pose plus de question à l'IA, puisque Google fait ça mieux et que ça coûtait des tokens. Il retrouve, et il ajoute un sujet. En vert : ce qui continue après que tu as fermé l'appli.</p>
 <figure>
 <div class="dia" id="seq"></div>
-<figcaption>Chaque bande de fond est un point d'entrée du code : une route Vercel, une server action, puis une tâche Trigger.dev. La plupart des recherches s'arrêtent à la première bande. Groq n'apparaît que pour un sujet absent du catalogue.</figcaption>
+<figcaption>Chaque bande de fond est un point d'entrée du code : une route Vercel, une server action, puis une fonction Inngest. La plupart des recherches s'arrêtent à la première bande. Groq n'apparaît que pour un sujet absent du catalogue.</figcaption>
 </figure>
 </div>
 </header>
@@ -145,7 +145,7 @@ td:first-child{font-weight:600}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
-const P=[['Toi','PWA, ⌘K'],['Vercel','Next 16'],['Neon','Postgres'],['Trigger.dev','backfill',1],['Groq','gpt-oss-120b'],['Sources','GitHub, OSV, HN']];
+const P=[['Toi','PWA, ⌘K'],['Vercel','Next 16'],['Neon','Postgres'],['Inngest','backfill',1],['Groq','gpt-oss-120b'],['Sources','GitHub, OSV, HN']];
 const M=[
 [0,1,'⌘K « hono », à chaque frappe'],
 [1,2,'recherche plein texte'],
@@ -153,7 +153,7 @@ const M=[
 [1,0,'résultats + « Suivre Hono »',1],
 [0,1,'Entrée sur « Suivre Hono »'],
 [1,2,'Topic « Hono », à préparer'],
-[1,3,'trigger backfill (Hono)',0,1],
+[1,3,'événement backfill (Hono)',0,1],
 [1,0,'ajouté, préparation en cours',1],
 [3,3,'dans le catalogue ? non',0,1],
 [3,4,'alias, contexte, dépôt candidat ?',0,1],
@@ -175,7 +175,7 @@ if(f===t){const k=f===n-1?-1:1,xe=x1+k*34;b+=`<path class="${c}" d="M${x1},${y-8
 else{const g=x2>x1?-3:3;b+=`<path class="${c}" d="M${x1},${y}H${x2+g}" marker-end="${me}"/>`+tx((x1+x2)/2,y-7,s,tc,'middle');}
 });
 const el=document.getElementById('seq');
-if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence : tu tapes « hono » dans ⌘K, Vercel fait une recherche plein texte dans Neon et affiche les histoires, les notes et « Suivre Hono ». Si tu suis le sujet, Vercel crée un Topic à préparer et lance backfill sur Trigger.dev. backfill regarde le catalogue ; Hono n'y est pas, alors Groq propose alias, mots de contexte et dépôt candidat, que le code vérifie avec GitHub et OSV. Le Topic devient prêt avec ses sources, puis backfill rattrape 7 jours sans push et relie les histoires à Hono.")}">${b}</svg>`;
+if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence : tu tapes « hono » dans ⌘K, Vercel fait une recherche plein texte dans Neon et affiche les histoires, les notes et « Suivre Hono ». Si tu suis le sujet, Vercel crée un Topic à préparer et envoie l'événement backfill à Inngest. backfill regarde le catalogue ; Hono n'y est pas, alors Groq propose alias, mots de contexte et dépôt candidat, que le code vérifie avec GitHub et OSV. Le Topic devient prêt avec ses sources, puis backfill rattrape 7 jours sans push et relie les histoires à Hono.")}">${b}</svg>`;
 }
 </script>
 </body>

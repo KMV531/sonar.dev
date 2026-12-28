@@ -13,6 +13,7 @@ const app = {
   ALLOWED_EMAIL: "moi@exemple.fr",
   RESEND_API_KEY: "re_test",
   EMAIL_FROM: "sonar <onboarding@resend.dev>",
+  GITHUB_TOKEN: `github_pat_${"a".repeat(40)}`,
 };
 
 function errorOf(run: () => unknown): string {
@@ -24,7 +25,7 @@ function errorOf(run: () => unknown): string {
   return "";
 }
 
-describe("parseEnv (app et tâches de fond)", () => {
+describe("parseEnv (la base seule)", () => {
   test("accepte une URL Neon", () => {
     expect(parseEnv(shared).DATABASE_URL).toBe(shared.DATABASE_URL);
   });
@@ -65,8 +66,18 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
 
   test("liste toutes les variables qui manquent d'un coup", () => {
     const message = errorOf(() => parseAppEnv(shared));
-    for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM"]) {
+    for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM", "GITHUB_TOKEN"]) {
       expect(message).toContain(`${name} : manquante`);
     }
+  });
+
+  test("accepte un jeton GitHub fine-grained ou classique", () => {
+    expect(parseAppEnv(app).GITHUB_TOKEN).toMatch(/^github_pat_/);
+    expect(parseAppEnv({ ...app, GITHUB_TOKEN: `ghp_${"a".repeat(36)}` }).GITHUB_TOKEN).toMatch(/^ghp_/);
+  });
+
+  test("refuse un jeton GitHub absent ou qui n'en est pas un", () => {
+    expect(() => parseAppEnv({ ...app, GITHUB_TOKEN: undefined })).toThrow(/GITHUB_TOKEN : manquante/);
+    expect(() => parseAppEnv({ ...app, GITHUB_TOKEN: "pas-un-jeton" })).toThrow(/GITHUB_TOKEN : doit être/);
   });
 });

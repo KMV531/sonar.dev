@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: the run-by-run spec of the background loop a solo builder will code as Trigger.dev tasks
+/* VOICE work: the run-by-run spec of the background loop a solo builder will code as Inngest functions
    IDEA the same sonar console sheet as diagrams 1 to 4: one sweep of the sonar, ping out, echoes back, sorted, and only the loud ones reach you
    PICTURE the sequence of one pass, cut into three task bands, then a 24-hour strip showing every pass and the nightly and morning jobs
    COLOUR deep sea #062327 first band, white or abyss below, phosphor green for what reaches you and for the scheduled jobs
@@ -72,10 +72,10 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Toutes les 30 minutes, quatre tâches à la suite</h1>
 <p><code>collect-sources</code> ramène les nouveautés des trois radars, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure quelques dizaines de secondes, presque tout en attente réseau.</p>
-<p class="small">Diagramme 5, version 0.3 du 22 décembre 2026 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
+<p class="small">Diagramme 5, version 0.4 du 28 décembre 2026 : les tâches deviennent des fonctions Inngest. Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
 <figure>
 <div class="dia" id="seq"></div>
-<figcaption>Un passage complet. Les traits pleins sont des appels, les pointillés des réponses, les boucles des calculs faits sur place. Chaque bande de fond correspond à une tâche Trigger.dev, lancée par la précédente.</figcaption>
+<figcaption>Un passage complet. Les traits pleins sont des appels, les pointillés des réponses, les boucles des calculs faits sur place. Chaque bande de fond correspond à une fonction Inngest, lancée par la précédente.</figcaption>
 </figure>
 </div>
 </header>
@@ -108,12 +108,13 @@ td:first-child{font-weight:600}
 <tbody>
 <tr><td>Une source ne répond pas</td><td><code>errorCount</code> +1, nouvel essai au passage suivant. Après 5 échecs d'affilée, la source est marquée en panne dans Réglages.</td></tr>
 <tr><td>Une source renvoie n'importe quoi</td><td>Même traitement, et l'erreur est gardée pour que tu voies laquelle.</td></tr>
-<tr><td>Groq répond 429, quota atteint</td><td>Trigger.dev réessaie avec un délai croissant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
+<tr><td>Groq répond 429, quota atteint</td><td>Inngest réessaie avec un délai croissant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
 <tr><td>Le JSON de Groq est mal formé</td><td>Le lot est relancé une fois, puis mis de côté.</td></tr>
 <tr><td>Groq ne sait rien d'un nouveau sujet</td><td>Le sujet est gardé avec son seul nom comme alias, sans dépôt : il suit les actus. Tu peux compléter ses alias dans Réglages.</td></tr>
 <tr><td>Une carte n'a pas pu être écrite</td><td>L'histoire s'affiche quand même, avec son titre et l'extrait de la source. La carte est retentée au passage suivant.</td></tr>
 <tr><td>Neon est en veille</td><td>Il se réveille à la première requête, en général en moins d'une seconde.</td></tr>
-<tr><td>Le crédit Trigger.dev est épuisé</td><td>Les tâches s'arrêtent jusqu'au mois suivant. Le brief affiche l'heure de la dernière collecte pour que tu le voies.</td></tr>
+<tr><td>Le quota Inngest est atteint (50 000 exécutions)</td><td>Les fonctions s'arrêtent jusqu'au mois suivant. Le brief affiche l'heure de la dernière collecte pour que tu le voies.</td></tr>
+<tr><td>La collecte échoue 20 fois de suite</td><td>Inngest met sa planification en pause : Neon ou l'app est sans doute en panne. Elle se relance depuis le tableau de bord d'Inngest.</td></tr>
 <tr><td>Un push est refusé (410)</td><td>L'abonnement est supprimé : le navigateur l'a révoqué.</td></tr>
 </tbody>
 </table>
@@ -127,7 +128,7 @@ td:first-child{font-weight:600}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
 
-const P=[['Trigger.dev','4 tâches',1],['Neon','Postgres'],['Sources','3 radars'],['Groq','gpt-oss-20b et 120b'],['Service push','du navigateur'],['Toi','PWA installée']];
+const P=[['Inngest','4 fonctions',1],['Neon','Postgres'],['Sources','3 radars'],['Groq','gpt-oss-20b et 120b'],['Service push','du navigateur'],['Toi','PWA installée']];
 const M=[
 [0,1,'sources à rafraîchir ?'],
 [1,0,'liste + ETag de chacune',1],
