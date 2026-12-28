@@ -46,7 +46,7 @@
     "eslint-config-next": "16.4.6",
     "inngest-cli": "1.60.0",
     "jsdom": "^31.3.0",
-    "prisma": "^7.10.1",
+    "prisma": "^8.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vite": "^8.4.6",
