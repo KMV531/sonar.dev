@@ -39,14 +39,14 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 | Brique | Rôle | Offre gratuite |
 |---|---|---|
 | **Next.js 16**, shadcn, Tailwind 4 | L'interface, la palette ⌘K, le détail des histoires | Vercel Hobby |
-| **Trigger.dev** | Tout ce qui tourne sans toi : collecte, tri, cartes, alertes, préparation des sujets | 5 $ de crédit par mois |
+| **Inngest** | Lance et relance tout ce qui tourne sans toi : collecte, tri, cartes, alertes, préparation des sujets. Les fonctions tournent sur Vercel | 50 000 exécutions par mois |
 | **Neon** + Prisma 7 | La base Postgres | 1 Go, 100 heures de calcul par mois |
 | **Groq** | `gpt-oss-20b` note l'importance, `gpt-oss-120b` écrit les cartes et les détails, et prépare les sujets inconnus | Quotas journaliers par modèle |
 | **Better Auth** | La connexion : e-mail, mot de passe, et un code par e-mail pour confirmer l'adresse ou changer de mot de passe | Open source |
 | **Resend** | L'envoi de ces codes | 100 e-mails par jour, 3 000 par mois |
 | **Web Push** | Les notifications, signées avec des clés VAPID | Gratuit |
 
-La règle de répartition : **si tu attends la réponse, ça tourne sur Vercel. Sinon, ça tourne sur Trigger.dev.**
+La règle de répartition : **si tu attends la réponse, c'est une page, une route ou une server action. Sinon, c'est une fonction Inngest.** Les deux tournent sur Vercel.
 
 ---
 
@@ -88,6 +88,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 - **Les notifications sont rares.** Seulement une faille ou une version majeure qui touche tes sujets, sauf si tu actives les grosses annonces.
 - **Pas de doublon avec Google.** ⌘K ne pose pas de question à l'IA : pour comprendre une notion générale, Google ou un chat IA font mieux. L'IA de sonar sert à ce qu'il est seul à faire : résumer l'actualité et l'expliquer dans son contexte (« Pour comprendre »).
 - **100 % gratuit, sans carte bancaire nulle part.** C'est pour ça que les cartes ne sont écrites que pour les histoires retenues, et qu'un sujet n'est préparé par l'IA qu'une fois, et seulement s'il n'est pas dans le catalogue.
+- **Inngest plutôt que Trigger.dev.** Fin 2026, Trigger.dev exige une carte bancaire pour déployer, même sur l'offre gratuite. Inngest n'en demande pas, et ses fonctions tournent dans l'app, sur Vercel.
 - **Pas de Reddit pour l'instant.** Depuis 2026, il refuse les requêtes anonymes, même en RSS. Les discussions viennent de Hacker News (avec des recherches par thème pour le mobile et l'IA), de Lobsters et de dev.to.
 - **Le tri passe avant l'IA.** Le filtre de base et la maturation éliminent l'essentiel des articles avant le moindre appel à Groq.
 - **L'IA propose, le code vérifie, toi tu décides.**
@@ -119,7 +120,7 @@ Et à vérifier au début de l'étape 0 :
 
 | Étape | Contenu |
 |---|---|
-| **0. Socle** | shadcn et le thème sombre, Prisma et Neon avec le schéma du diagramme 4, connexion Better Auth, premier test de Trigger.dev avec Prisma |
+| **0. Socle** | shadcn et le thème sombre, Prisma et Neon avec le schéma du diagramme 4, connexion Better Auth, premier test de Trigger.dev avec Prisma (remplacé par Inngest à l'étape 1.2) |
 | **1. Collecte et brief brut** | Les sources des trois radars, le filtre de base, la maturation, le regroupement en histoires, un premier brief trié par votes |
 | **2. IA** | Notes d'importance par lots, cartes des histoires retenues, détail à l'ouverture |
 | **3. Tes sujets** | Premier lancement, catalogue des sujets, ajout d'un sujet (préparation et rattrapage), bonus dans le score, vue « Depuis ta dernière visite » |

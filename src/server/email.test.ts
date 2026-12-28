@@ -1,9 +1,6 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
-// email.ts commence par import "server-only", qui refuse de se charger hors de Next.
-vi.mock("server-only", () => ({}));
-
-const { codeEmail } = await import("./email");
+import { codeEmail } from "./email";
 
 describe("codeEmail", () => {
   test("met le code dans l'objet, le texte et le HTML", () => {

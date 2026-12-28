@@ -176,19 +176,25 @@ model PushSubscription {
 
 /// Un flux : RSS, dépôt GitHub, requête Hacker News…
 model Source {
-  id         String     @id @default(cuid())
-  radar      Radar
-  type       SourceType
+  id            String     @id @default(cuid())
+  radar         Radar
+  type          SourceType
   /// L'URL du flux, « owner/repo », la requête ou le subreddit, selon le type.
-  identifier String
-  kind       SourceKind
+  identifier    String
+  kind          SourceKind
   /// De 0,3 à 1.
-  trust      Float
+  trust         Float
+  /// Le nom affiché dans le brief : « Hacker News », « PHP »…
+  name          String
   /// Rempli si la source a été ajoutée pour un de tes sujets (son dépôt officiel).
-  topicId    String?
-  etag       String?
-  errorCount Int        @default(0)
-  createdAt  DateTime   @default(now())
+  topicId       String?
+  etag          String?
+  /// Échecs d'affilée. À 5, la source est marquée en panne dans Réglages.
+  errorCount    Int        @default(0)
+  /// La dernière erreur, pour voir ce qui casse.
+  lastError     String?
+  lastFetchedAt DateTime?
+  createdAt     DateTime   @default(now())
 
   topic Topic? @relation(fields: [topicId], references: [id], onDelete: SetNull)
   items Item[]

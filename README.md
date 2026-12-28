@@ -2,7 +2,7 @@
 
 Un outil de veille technologique personnel pour rester informé sur le **web, le mobile et l'IA**. Chaque jour, sonar prépare un **brief** de 10 à 15 histoires déjà résumées, met en avant ce qui touche **tes sujets** (une techno, une stack ou un thème comme MCP), et ne t'envoie une notification que pour une faille ou une version majeure qui te concerne.
 
-Next.js 16 (PWA) sur Vercel, tâches de fond sur Trigger.dev, Postgres sur Neon, IA avec Groq. Le tout sur des offres gratuites.
+Next.js 16 (PWA) sur Vercel, tâches de fond avec Inngest, Postgres sur Neon, IA avec Groq. Le tout sur des offres gratuites.
 
 ## Où en est le projet
 
@@ -35,4 +35,4 @@ Les autres commandes :
 | `npm run build` | construit la version de production, comme le fera Vercel |
 | `npm run db:studio` | ouvre Prisma Studio pour regarder les tables dans le navigateur |
 | `npm run sources:check` | interroge pour de vrai les 34 sources des radars et dit lesquelles répondent (jamais lancé par `npm test`) |
-| `npm run trigger:dev` | fait tourner les tâches de fond sur ta machine. Il faut être connecté une fois (`npx trigger.dev@latest login`) au compte Trigger.dev qui a le projet sonar, dont l'identifiant est dans `trigger.config.ts` |
+| `npm run inngest:dev` | lance l'Inngest Dev Server sur [http://localhost:8288](http://localhost:8288), à côté de `npm run dev`. Il trouve les fonctions de fond dans `/api/inngest` ; le bouton « Invoke » en lance une à la main. Sans compte ni clé |
