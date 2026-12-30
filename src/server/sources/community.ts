@@ -65,14 +65,14 @@ export const fetchHackerNews: Fetcher = async (identifier, context) => {
     throw new Error(`Identifiant Hacker News inconnu : ${identifier}`);
   }
 
-  // Les termes partent en même temps : à la suite, les 10 de l'IA prenaient 30 s depuis
-  // Vercel. La fusion se fait ensuite dans l'ordre des termes, comme avant.
+  // Un terme après l'autre, exprès : envoyés en même temps depuis Vercel, dont les IP sont
+  // partagées, l'API Algolia de HN ralentit au-delà du délai de 10 s (vu le 30 décembre).
+  // À la suite, les 10 termes de l'IA prennent une trentaine de secondes : le passage a
+  // jusqu'à 300 s (route /api/inngest).
   // Pas d'ETag ici : les votes changent à chaque passage, c'est justement ce qu'on veut suivre.
-  const responses = await Promise.all(
-    urls.map((url) => getJson<{ hits: HnHit[] }>(url, { ...context, etag: null })),
-  );
   const seen = new Map<string, RawItem>();
-  for (const fetched of responses) {
+  for (const url of urls) {
+    const fetched = await getJson<{ hits: HnHit[] }>(url, { ...context, etag: null });
     if (fetched.status !== "ok") continue;
     for (const hit of fetched.data.hits ?? []) {
       const item = hnItem(hit);
