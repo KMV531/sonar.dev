@@ -95,7 +95,7 @@ td.nw{white-space:nowrap}
 <div class="wrap">
 <h1>L'entonnoir : de 4 900 articles à 12 histoires</h1>
 <p>Chaque étape élimine des articles, de la moins chère à la plus chère. L'IA ne voit que ce qui a passé les filtres, et n'écrit des cartes que pour ce qui entre dans ton brief.</p>
-<p class="small">Diagramme 2, version 0.6 du 30 décembre 2026 : la note de l'IA tourne, par lots de 10 avec un raisonnement moyen, réglés sur un vrai lot ; le prompt définit chaque type. Version 0.5 : «&nbsp;Cette semaine&nbsp;» se classe sans la fraîcheur, et au-delà du minimum le brief demande un score de 0,4. Version 0.4 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
+<p class="small">Diagramme 2, version 0.7 du 30 décembre 2026 : tes sujets entrent dans le score et le brief, repérés par leurs alias écrits tel quel. Version 0.6 : la note de l'IA tourne, par lots de 10 avec un raisonnement moyen, réglés sur un vrai lot ; le prompt définit chaque type. Version 0.5 : «&nbsp;Cette semaine&nbsp;» se classe sans la fraîcheur, et au-delà du minimum le brief demande un score de 0,4. Version 0.4 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
 
 <div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
 <div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
@@ -143,7 +143,7 @@ puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
 <tr><td>sujets</td><td class="nw">0 ou 0,15</td><td>Un de tes sujets est concerné : une techno, une stack ou un thème</td></tr>
 </tbody>
 </table>
-<p class="small" style="margin-top:12px">Une histoire touche un sujet quand un de ses alias est dans le titre ou l'extrait, avec un mot de contexte si l'alias est ambigu («&nbsp;MCP&nbsp;» avec «&nbsp;serveur&nbsp;», «&nbsp;protocole&nbsp;» ou «&nbsp;IA&nbsp;»), ou quand l'IA le cite parmi les technos. Les alias viennent du catalogue ou de la préparation du sujet (diagramme 6).</p>
+<p class="small" style="margin-top:12px">Une histoire touche un sujet quand un de ses alias est dans un titre ou un extrait, écrit tel quel, majuscules comprises (« React » n'est pas le verbe <i>react</i>), avec un mot de contexte si l'alias est ambigu (« MCP » avec « serveur », « protocole » ou « IA »), ou quand l'IA le cite parmi les technos. Les alias viennent du catalogue ou de la préparation du sujet (diagramme 6). Le lien est recalculé à chaque passage, pour toutes les histoires de la semaine : un sujet ajouté retrouve ses histoires au passage suivant.</p>
 </div>
 <div>
 <h2>Une actu vieillit 7 fois plus vite qu'une version</h2>

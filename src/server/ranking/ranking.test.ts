@@ -206,6 +206,13 @@ describe("rankStory", () => {
     expect(rankStory([front, official], { ...fresh, aiRadar: "AI" }, now).radar).toBe("MOBILE");
   });
 
+  test("toucher un de tes sujets donne +0,15", () => {
+    const official = [{ title: "PHP 9", publishedAt: hoursAgo(0), points: null, source: source({}) }];
+    const without = rankStory(official, { ...fresh, stage: "SCORED" }, now).score ?? 0;
+    const withTopic = rankStory(official, { ...fresh, stage: "SCORED" }, now, { touchesTopic: true }).score ?? 0;
+    expect(withTopic - without).toBeCloseTo(0.15, 6);
+  });
+
   test("une version GitHub vieillit en 14 jours, et une histoire notée ne revient pas en maturation", () => {
     const ranked = rankStory(
       [{ title: "flutter 3.50.4", publishedAt: hoursAgo(14 * 24), points: null, source: source({ type: "GITHUB_RELEASES", radar: "MOBILE" }) }],

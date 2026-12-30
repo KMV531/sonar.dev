@@ -6,6 +6,8 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { CLUSTER_WINDOW_HOURS, clusterItems } from "@/server/ranking/cluster";
 import { noiseReason } from "@/server/ranking/noise";
 import { rankStory } from "@/server/ranking/story";
+import { compileTopic, type CompiledTopic, matchTopics } from "@/server/ranking/topics";
+import { loadTopicRules } from "@/server/topics/topics";
 
 // Un passage de tri (diagramme 5, rank-items) : les nouveaux articles rejoignent leur
 // histoire, puis chaque histoire de la semaine est recalculée (maturation, radar, score).
@@ -25,6 +27,8 @@ export type RankSummary = {
   /** Histoires de la semaine recalculées, et celles qui viennent de finir de mûrir. */
   rescored: number;
   matured: number;
+  /** Liens avec tes sujets ajoutés et retirés (une histoire peut toucher un sujet de plus). */
+  topicLinks: { added: number; removed: number };
 };
 
 async function clusterPending(db: PrismaClient): Promise<Pick<RankSummary, "pending" | "noise" | "created">> {
@@ -72,8 +76,16 @@ async function clusterPending(db: PrismaClient): Promise<Pick<RankSummary, "pend
   return { pending: pending.length, noise: noiseIds.length, created: created.length };
 }
 
-/** Recalcule les histoires de la semaine : après la collecte, et après chaque note de l'IA. */
-export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<RankSummary, "rescored" | "matured">> {
+/**
+ * Recalcule les histoires de la semaine : après la collecte, et après chaque note de l'IA.
+ * Les liens avec tes sujets suivent : un sujet ajouté retrouve ainsi ses histoires de la
+ * semaine dès le passage suivant.
+ */
+export async function rescoreWeek(
+  db: PrismaClient,
+  now: Date,
+): Promise<Pick<RankSummary, "rescored" | "matured" | "topicLinks">> {
+  const topics = (await loadTopicRules(db)).map(compileTopic).filter((t): t is CompiledTopic => t !== null);
   const stories = await db.story.findMany({
     where: { firstSeenAt: { gte: new Date(now.getTime() - ACTIVE_DAYS * 24 * HOUR_MS) } },
     select: {
@@ -88,10 +100,13 @@ export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<Ran
       novelty: true,
       depth: true,
       aiRadar: true,
+      technos: true,
       score: true,
+      topics: { select: { topicId: true } },
       items: {
         select: {
           title: true,
+          excerpt: true,
           publishedAt: true,
           points: true,
           source: { select: { id: true, type: true, kind: true, radar: true, trust: true, identifier: true } },
@@ -100,9 +115,19 @@ export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<Ran
     },
   });
 
-  const changed = stories
+  const ranked = stories
     .filter((story) => story.items.length > 0)
-    .map((story) => ({ before: story, after: rankStory(story.items, story, now) }))
+    .map((story) => {
+      const matches = matchTopics(
+        { texts: story.items.flatMap((item) => [item.title, item.excerpt ?? ""]), technos: story.technos },
+        topics,
+      );
+      const after = rankStory(story.items, story, now, { touchesTopic: matches.length > 0 });
+      return { before: story, after, matches };
+    });
+  const topicLinks = await syncTopicLinks(db, ranked);
+
+  const changed = ranked
     .filter(
       ({ before, after }) =>
         before.title !== after.title ||
@@ -113,7 +138,7 @@ export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<Ran
         before.type !== after.type ||
         before.score !== after.score,
     );
-  if (changed.length === 0) return { rescored: 0, matured: 0 };
+  if (changed.length === 0) return { rescored: 0, matured: 0, topicLinks };
 
   const rows = changed.map(({ before, after }) => ({ id: before.id, ...after }));
   // Une seule requête pour toute la semaine. Les dates partent en ISO (UTC), comme Prisma
@@ -143,7 +168,26 @@ export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<Ran
   return {
     rescored: changed.length,
     matured: changed.filter(({ before, after }) => before.stage === "MATURING" && after.stage !== "MATURING").length,
+    topicLinks,
   };
+}
+
+/** Met les liens histoire–sujet en accord avec le repérage du passage. */
+async function syncTopicLinks(
+  db: PrismaClient,
+  ranked: { before: { id: string; topics: { topicId: string }[] }; matches: ReturnType<typeof matchTopics> }[],
+): Promise<RankSummary["topicLinks"]> {
+  const toAdd: { storyId: string; topicId: string; matchedBy: "RULES" | "AI" }[] = [];
+  const toRemove: { storyId: string; topicId: string }[] = [];
+  for (const { before, matches } of ranked) {
+    const existing = new Set(before.topics.map((link) => link.topicId));
+    const found = new Set(matches.map((match) => match.topicId));
+    for (const match of matches) if (!existing.has(match.topicId)) toAdd.push({ storyId: before.id, ...match });
+    for (const topicId of existing) if (!found.has(topicId)) toRemove.push({ storyId: before.id, topicId });
+  }
+  if (toAdd.length > 0) await db.storyTopic.createMany({ data: toAdd, skipDuplicates: true });
+  if (toRemove.length > 0) await db.storyTopic.deleteMany({ where: { OR: toRemove } });
+  return { added: toAdd.length, removed: toRemove.length };
 }
 
 /** Range les articles en attente, puis recalcule les histoires de la semaine. */

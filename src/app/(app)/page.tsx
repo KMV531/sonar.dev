@@ -13,8 +13,8 @@ import { briefHref, PERIODS, readBriefParams } from "@/features/brief/view";
 import { formatCount, plural } from "@/lib/format";
 import { getCurrentUser } from "@/server/session";
 
-// Le brief : les histoires notées par l'IA, choisies selon les règles du diagramme 2, avec
-// leurs cartes. Tes sujets et « Depuis ta dernière visite » arrivent à l'étape 3.
+// Le brief : les histoires notées par l'IA, choisies selon les règles du diagramme 2 (tes
+// sujets d'abord), avec leurs cartes. « Depuis ta dernière visite » arrive au 3.3.
 
 export default function BriefPage({ searchParams }: PageProps<"/">) {
   return (
@@ -60,17 +60,25 @@ async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
           <PeriodTabs period={period} showAll={showAll} />
           {brief.total > 0 && (
-            <RadarFilter period={period} radar={radar} showAll={showAll} counts={brief.countsByRadar} total={brief.total} />
+            <RadarFilter
+              period={period}
+              radar={radar}
+              showAll={showAll}
+              counts={brief.countsByRadar}
+              topicsCount={brief.topicsCount}
+              hasTopics={brief.hasTopics}
+              total={brief.total}
+            />
           )}
         </div>
 
         {brief.stories.map((story) => (
-          <StoryCard key={story.id} story={story} />
+          <StoryCard key={story.id} story={story} hasTopics={brief.hasTopics} />
         ))}
 
         {brief.total > 0 && brief.stories.length === 0 && (
           <p className="rounded-xl border border-dashed border-input px-4 py-3 text-sm text-muted-foreground">
-            Rien sur ce radar pour cette période.
+            Rien ici pour cette période.
           </p>
         )}
 
