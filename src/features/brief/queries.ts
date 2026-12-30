@@ -57,6 +57,7 @@ export async function getBrief({
         aiRadar: true,
         score: true,
         firstSeenAt: true,
+        card: true,
         items: {
           select: {
             url: true,

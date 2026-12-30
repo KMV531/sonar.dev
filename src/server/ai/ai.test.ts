@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 
+import { toStoryCard } from "@/server/stories/cards";
 import { notesAreDue } from "@/server/stories/notes";
 
 import { chatJson, GroqRateLimitError, GroqResponseError, MODELS } from "./groq";
+import { cardsPrompt } from "./prompts/card";
 import { NOTES_BATCH_SIZE, notesPrompt } from "./prompts/score";
-import { type AiNote, notesSchema, toStoryNote } from "./schemas";
+import { type AiNote, notesSchema, readStoryCard, toStoryNote } from "./schemas";
 
 const note: AiNote = {
   id: "h1",
@@ -103,5 +105,44 @@ describe("notesAreDue (le rythme des lots)", () => {
 
   test("rien à noter, rien à envoyer", () => {
     expect(notesAreDue(0, null, now)).toBe(false);
+  });
+});
+
+describe("les cartes", () => {
+  test("cardsPrompt : au plus 3 sources, extraits raccourcis, rien d'inutile", () => {
+    const prompt = cardsPrompt([
+      {
+        key: "h1",
+        title: "PHP 9",
+        type: "MAJOR_RELEASE",
+        technos: [],
+        sources: [
+          { name: "PHP", excerpt: "y".repeat(400) },
+          { name: "Hacker News", excerpt: null },
+          { name: "Lobsters", excerpt: null },
+          { name: "dev.to", excerpt: "z" },
+        ],
+      },
+    ]);
+    expect(prompt.system).toContain("N'invente aucun chiffre");
+    const [story] = JSON.parse(prompt.user.slice(prompt.user.indexOf("[")));
+    expect(story).toEqual({
+      id: "h1",
+      titre: "PHP 9",
+      type: "MAJOR_RELEASE",
+      sources: [{ nom: "PHP", extrait: "y".repeat(280) }, { nom: "Hacker News" }, { nom: "Lobsters" }],
+    });
+  });
+
+  test("toStoryCard nettoie la réponse, et refuse une carte vide", () => {
+    expect(toStoryCard({ passe: " A. ", pourquoi: "B.", contexte: "  " })).toEqual({ passe: "A.", pourquoi: "B.", contexte: null });
+    expect(toStoryCard({ passe: "A.", pourquoi: "B.", contexte: "null" })?.contexte).toBeNull();
+    expect(toStoryCard({ passe: "", pourquoi: "B.", contexte: null })).toBeNull();
+  });
+
+  test("readStoryCard : une carte complète, sinon null (pas encore écrite, ou mise de côté)", () => {
+    expect(readStoryCard({ passe: "A.", pourquoi: "B.", contexte: null })).toEqual({ passe: "A.", pourquoi: "B.", contexte: null });
+    expect(readStoryCard(null)).toBeNull();
+    expect(readStoryCard({ miseDeCote: "2026-12-30T19:00:00.000Z" })).toBeNull();
   });
 });

@@ -65,3 +65,31 @@ export function toStoryNote(note: AiNote): StoryNote {
     technos,
   };
 }
+
+/** Les cartes d'un appel (gpt-oss-120b) : ce qui s'est passé, pourquoi ça compte, le contexte. */
+export const cardsSchema = z.object({
+  cartes: z.array(
+    z.object({
+      id: z.string(),
+      passe: z.string(),
+      pourquoi: z.string(),
+      // Une ligne pour un mot obscur, ou null s'il n'y en a pas.
+      contexte: z.string().nullable(),
+    }),
+  ),
+});
+
+/** Une carte telle que gardée dans Story.card. */
+export const storyCardSchema = z.object({
+  passe: z.string().min(1),
+  pourquoi: z.string().min(1),
+  contexte: z.string().nullable(),
+});
+
+export type StoryCard = z.infer<typeof storyCardSchema>;
+
+/** La carte gardée en base, si elle est complète ; sinon null (l'extrait la remplace). */
+export function readStoryCard(value: unknown): StoryCard | null {
+  const result = storyCardSchema.safeParse(value);
+  return result.success ? result.data : null;
+}
