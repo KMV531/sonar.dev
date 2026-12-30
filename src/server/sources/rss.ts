@@ -99,13 +99,35 @@ export function parseFeed(xml: string, feedUrl: string): RawItem[] {
     .slice(0, MAX_ITEMS_PER_FEED);
 }
 
-/** identifier = l'URL du flux. */
+/**
+ * À la fin de l'URL d'un flux : n'en garder que les annonces de version, les titres qui
+ * commencent par le nom de la source suivi d'un numéro (« PostgreSQL 18.1, 17.7… Released! »).
+ * Le flux d'actus de PostgreSQL annonce aussi pgbadger, pgCluu ou LibreDB Studio : notés 2
+ * par l'IA et portés par la confiance d'une source officielle, ils étaient en tête de la
+ * semaine (vu le 30 décembre 2026). Une ancre n'est jamais envoyée au serveur.
+ */
+export const VERSIONS_ONLY = "#versions";
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** « PostgreSQL 18.1, 17.7… Released! » ou « PostgreSQL 19 Beta 1 Released! », pas « pgbadger v14.0 ». */
+export function isVersionTitle(title: string, name: string): boolean {
+  return new RegExp(`^${escapeRegExp(name.trim())}\\s+v?\\d`, "i").test(title);
+}
+
+/** identifier = l'URL du flux, suivie de VERSIONS_ONLY pour n'en garder que les versions. */
 export const fetchRss: Fetcher = async (identifier, context) => {
-  const fetched = await getText(identifier, context, {
+  const versionsOnly = identifier.endsWith(VERSIONS_ONLY);
+  const url = versionsOnly ? identifier.slice(0, -VERSIONS_ONLY.length) : identifier;
+  const fetched = await getText(url, context, {
     Accept: "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
   });
   if (fetched.status === "not-modified") return fetched;
-  return { status: "ok", items: parseFeed(fetched.body, identifier), etag: fetched.etag };
+  const items = parseFeed(fetched.body, url);
+  if (!versionsOnly) return { status: "ok", items, etag: fetched.etag };
+  // Sans le nom de la source, impossible de reconnaître ses versions : rien plutôt que tout.
+  const name = context.name;
+  return { status: "ok", items: name ? items.filter((item) => isVersionTitle(item.title, name)) : [], etag: fetched.etag };
 };
 
 /** identifier = la requête arXiv, ex. « cat:cs.CL OR cat:cs.AI ». Les 20 derniers articles. */

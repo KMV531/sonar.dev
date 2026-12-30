@@ -43,9 +43,9 @@ describe("le catalogue et ses sources dédiées", () => {
     ]);
   });
 
-  test("PostgreSQL passe par son flux ; un sujet sans rien d'officiel n'a que sa recherche HN", () => {
+  test("PostgreSQL passe par les annonces de version de son flux ; un sujet sans rien d'officiel n'a que sa recherche HN", () => {
     expect(topicSources(asTopic("PostgreSQL")).map((s) => `${s.type} ${s.identifier}`)).toEqual([
-      "RSS https://www.postgresql.org/news.rss",
+      "RSS https://www.postgresql.org/news.rss#versions",
       "HACKERNEWS search:PostgreSQL|Postgres",
     ]);
     expect(topicSources(asTopic("Agents IA")).map((s) => s.identifier)).toEqual(["search:AI agent|AI agents"]);

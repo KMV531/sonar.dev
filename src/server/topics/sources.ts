@@ -1,5 +1,5 @@
 import type { Radar } from "@/generated/prisma/enums";
-import type { SourceDefinition } from "@/server/sources";
+import { type SourceDefinition, VERSIONS_ONLY } from "@/server/sources";
 
 // Les sources dédiées à un sujet (diagramme 6), déduites de ses champs à chaque passage,
 // comme celles des radars le sont de radars.ts : retirer un sujet les arrête, modifier ses
@@ -30,10 +30,10 @@ export function hnTerms(topic: Pick<TopicForSources, "name" | "aliases">): strin
 }
 
 /**
- * Les versions du dépôt, les failles de chaque paquet, le flux officiel, et une recherche
- * Hacker News. Les trois premières sont officielles : un article qui en vient touche le
- * sujet, sans autre preuve. La recherche HN reste une discussion : son titre doit encore
- * passer la règle du sujet (alias et mot de contexte).
+ * Les versions du dépôt, les failles de chaque paquet, les annonces de version du flux
+ * officiel, et une recherche Hacker News. Les trois premières sont officielles : un article
+ * qui en vient touche le sujet, sans autre preuve. La recherche HN reste une discussion :
+ * son titre doit encore passer la règle du sujet (alias et mot de contexte).
  */
 export function topicSources(topic: TopicForSources): SourceDefinition[] {
   const base = { radar: topic.radar, topicId: topic.id };
@@ -45,7 +45,8 @@ export function topicSources(topic: TopicForSources): SourceDefinition[] {
     definitions.push({ ...base, type: "OSV", identifier: pkg, name: `Failles · ${topic.name}`, kind: "OFFICIAL" });
   }
   if (topic.feed) {
-    definitions.push({ ...base, type: "RSS", identifier: topic.feed, name: topic.name, kind: "OFFICIAL" });
+    // Seulement ses annonces de version : le flux d'un projet annonce aussi celles des autres.
+    definitions.push({ ...base, type: "RSS", identifier: `${topic.feed}${VERSIONS_ONLY}`, name: topic.name, kind: "OFFICIAL" });
   }
   const terms = hnTerms(topic);
   if (terms.length > 0) {

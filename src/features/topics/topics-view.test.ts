@@ -30,7 +30,7 @@ describe("la section « Tes sujets »", () => {
     ).toEqual([
       "Versions de vercel/next.js",
       "Failles de next (npm), org.jetbrains.kotlin:kotlin-stdlib (Maven)",
-      "Flux de postgresql.org",
+      "Versions annoncées sur postgresql.org",
       "Hacker News : «\u00a0Next.js\u00a0», «\u00a0NextJS\u00a0»",
     ]);
   });

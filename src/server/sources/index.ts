@@ -7,6 +7,7 @@ import { fetchArxiv, fetchRss } from "./rss";
 import type { FetchContext, FetchOutcome, Fetcher } from "./types";
 
 export { RADAR_SOURCES, TRUST_BY_KIND } from "./radars";
+export { VERSIONS_ONLY } from "./rss";
 export type { FetchContext, FetchOutcome, RawItem, SourceDefinition } from "./types";
 
 /** Un collecteur par type de source. Reddit n'en a pas : il est fermé aux requêtes anonymes. */

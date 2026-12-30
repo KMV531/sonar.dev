@@ -42,7 +42,7 @@ export function addedMessage(prepared: PreparedTopic): string {
   const followed = [
     prepared.repo && `versions de ${prepared.repo}`,
     prepared.packages.length > 0 && `failles de ${prepared.packages.map((pkg) => pkg.slice(pkg.indexOf(":") + 1)).join(", ")}`,
-    prepared.feed && "son flux officiel",
+    prepared.feed && "ses annonces de version",
   ].filter(Boolean);
   const what =
     followed.length > 0 ? `Suivi en plus des actus : ${followed.join(", ")}.` : "Pas de dépôt officiel : sonar suivra les actus.";
@@ -71,7 +71,7 @@ export function watchLabels(topic: {
     try {
       host = new URL(topic.feed).hostname.replace(/^www\./, "");
     } catch {}
-    labels.push(`Flux de ${host}`);
+    labels.push(`Versions annoncées sur ${host}`);
   }
   if (topic.hnTerms.length > 0) labels.push(`Hacker News : ${topic.hnTerms.map(quoted).join(", ")}`);
   return labels;

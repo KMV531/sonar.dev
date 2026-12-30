@@ -13,6 +13,7 @@ import type { Radar } from "@/generated/prisma/enums";
 //   Supabase ou Vercel n'y publient que leurs petits paquets, Docker y mêle ceux de moby ;
 // - les paquets, pour leurs failles (OSV), sous la forme « écosystème:nom » ;
 // - un flux officiel, pour un sujet sans dépôt utile (PostgreSQL : son dépôt n'a que des tags).
+//   Seules ses annonces de version sont gardées (rss.ts, VERSIONS_ONLY).
 
 export type CatalogTopic = {
   name: string;
