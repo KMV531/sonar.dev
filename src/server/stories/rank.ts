@@ -72,7 +72,8 @@ async function clusterPending(db: PrismaClient): Promise<Pick<RankSummary, "pend
   return { pending: pending.length, noise: noiseIds.length, created: created.length };
 }
 
-async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<RankSummary, "rescored" | "matured">> {
+/** Recalcule les histoires de la semaine : après la collecte, et après chaque note de l'IA. */
+export async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<RankSummary, "rescored" | "matured">> {
   const stories = await db.story.findMany({
     where: { firstSeenAt: { gte: new Date(now.getTime() - ACTIVE_DAYS * 24 * HOUR_MS) } },
     select: {
@@ -86,6 +87,7 @@ async function rescoreWeek(db: PrismaClient, now: Date): Promise<Pick<RankSummar
       importance: true,
       novelty: true,
       depth: true,
+      aiRadar: true,
       score: true,
       items: {
         select: {

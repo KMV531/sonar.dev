@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+import type { Depth, Novelty, Radar, StoryType } from "@/generated/prisma/enums";
+
+// Les réponses JSON attendues de Groq. Les clés sont en français, comme dans le prompt du
+// diagramme 2 ; la traduction vers les valeurs de la base est ici aussi.
+
+const TYPES = {
+  faille: "VULNERABILITY",
+  version_majeure: "MAJOR_RELEASE",
+  version: "RELEASE",
+  annonce: "ANNOUNCEMENT",
+  nouveau_modele: "NEW_MODEL",
+  reecriture: "REWRITE",
+  regle: "POLICY",
+  outil: "TOOL",
+  analyse: "ANALYSIS",
+  tuto: "TUTORIAL",
+  discussion: "DISCUSSION",
+} as const satisfies Record<string, StoryType>;
+
+const RADARS = { web: "WEB", mobile: "MOBILE", ia: "AI" } as const satisfies Record<string, Radar>;
+
+export const TYPE_KEYS = Object.keys(TYPES) as (keyof typeof TYPES)[];
+
+/** La note d'un lot d'histoires (gpt-oss-20b). */
+export const notesSchema = z.object({
+  notes: z.array(
+    z.object({
+      id: z.string(),
+      importance: z.literal([0, 1, 2, 3]),
+      nouveaute: z.enum(["neuf", "redite"]),
+      fond: z.enum(["solide", "leger", "marketing"]),
+      type: z.enum(TYPE_KEYS as [keyof typeof TYPES, ...(keyof typeof TYPES)[]]),
+      radar: z.enum(["web", "mobile", "ia"]),
+      technos: z.array(z.string()),
+      raison: z.string(),
+    }),
+  ),
+});
+
+export type AiNote = z.infer<typeof notesSchema>["notes"][number];
+
+export type StoryNote = {
+  importance: number;
+  novelty: Novelty;
+  depth: Depth;
+  type: StoryType;
+  aiRadar: Radar;
+  technos: string[];
+};
+
+/** Au plus 8 technos, sans doublons ni espaces en trop. */
+const MAX_TECHNOS = 8;
+
+/** Une note de l'IA, dans les valeurs de la base. */
+export function toStoryNote(note: AiNote): StoryNote {
+  const technos = [...new Set(note.technos.map((t) => t.trim()).filter(Boolean))].slice(0, MAX_TECHNOS);
+  return {
+    importance: note.importance,
+    novelty: note.nouveaute === "redite" ? "REPEAT" : "NEW",
+    depth: note.fond === "marketing" ? "MARKETING" : note.fond === "leger" ? "LIGHT" : "SOLID",
+    type: TYPES[note.type],
+    aiRadar: RADARS[note.radar],
+    technos,
+  };
+}

@@ -95,7 +95,7 @@ td.nw{white-space:nowrap}
 <div class="wrap">
 <h1>L'entonnoir : de 4 900 articles à 12 histoires</h1>
 <p>Chaque étape élimine des articles, de la moins chère à la plus chère. L'IA ne voit que ce qui a passé les filtres, et n'écrit des cartes que pour ce qui entre dans ton brief.</p>
-<p class="small">Diagramme 2, version 0.5 du 30 décembre 2026 : «&nbsp;Cette semaine&nbsp;» se classe sans la fraîcheur, et au-delà du minimum le brief demande un score de 0,4. Version 0.4 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
+<p class="small">Diagramme 2, version 0.6 du 30 décembre 2026 : la note de l'IA tourne, par lots de 10 avec un raisonnement moyen, réglés sur un vrai lot ; le prompt définit chaque type. Version 0.5 : «&nbsp;Cette semaine&nbsp;» se classe sans la fraîcheur, et au-delà du minimum le brief demande un score de 0,4. Version 0.4 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
 
 <div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
 <div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
@@ -112,7 +112,7 @@ td.nw{white-space:nowrap}
 <div class="fr"><div class="st"><b>Regroupement</b><span>Même URL ou titres proches sur 72 h : une seule histoire, plusieurs sources.</span><div class="tags"><span class="tag">code, calcul de pg_trgm</span></div></div>
 <div class="tr"><div class="bar" style="width:8.2%"></div></div><div class="n"><b>400</b><span>histoires</span></div></div>
 
-<div class="fr"><div class="st"><b>Note de l'IA</b><span>gpt-oss-20b lit le titre et l'extrait, 20 par appel : est-ce qu'un développeur web, mobile ou IA doit le savoir ? Il repère aussi les technos citées.</span><div class="tags"><span class="tag ai">Groq, 20 appels</span><span class="tag ai">réglé par tes retours</span></div></div>
+<div class="fr"><div class="st"><b>Note de l'IA</b><span>gpt-oss-20b lit le titre et l'extrait, 10 par appel : est-ce qu'un développeur web, mobile ou IA doit le savoir ? Il repère aussi les technos citées.</span><div class="tags"><span class="tag ai">Groq, 20 appels</span><span class="tag ai">réglé par tes retours</span></div></div>
 <div class="tr"><div class="bar" style="width:1.1%"></div></div><div class="n"><b>55</b><span>notées 2 ou 3</span></div></div>
 
 <div class="fr out"><div class="st"><b>Ton brief</b><span>Score, bonus si ça touche tes sujets, au moins 2 par radar, puis les meilleurs. Leurs cartes sont écrites ensuite.</span><div class="tags"><span class="tag ai">Groq, 12 cartes</span></div></div>
@@ -188,7 +188,7 @@ puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
 <section class="band"><div class="wrap cols">
 <div>
 <h2>Ce que l'IA reçoit pour noter</h2>
-<p><code>gpt-oss-20b</code>, par lots de 20. Seulement le titre, l'extrait et la source. Les exemples viennent de tes 8 derniers retours.</p>
+<p><code>gpt-oss-20b</code>, par lots de 10, avec un raisonnement moyen. Seulement le titre, l'extrait et la source. Un lot part quand 10 histoires attendent, ou 2 h après la dernière note. Les exemples viendront de tes 8 derniers retours (étape 5).</p>
 <pre>Tu tries l'actualité pour un développeur qui veut rester
 informé sur le web, le mobile et l'IA, y compris hors de sa stack.
 Ses sujets : Next.js, TypeScript, React, PostgreSQL, Vercel,
@@ -205,7 +205,7 @@ Exemples tirés de tes retours
   je le savais déjà : «&nbsp;Qu'est-ce que TypeScript ?&nbsp;»
   pas intéressant : «&nbsp;Les 10 meilleurs thèmes pour ton éditeur&nbsp;»
 
-Histoires (lot de 20)
+Histoires (lot de 10)
   [{"id":"h1","titre":"…","extrait":"…","source":"php.net"}, …]</pre>
 </div>
 <div>
@@ -226,7 +226,7 @@ carte de h1 :
 {"passe": "Une faille permet d'exécuter du code à distance…",
  "pourquoi": "PHP fait tourner une grande partie du web…",
  "contexte": "PHP est le langage côté serveur de WordPress…"}</pre>
-<p class="small" style="margin-top:12px">Coût estimé par jour : environ 400 histoires notées en 20 appels, soit environ 100 000 tokens sur <code>gpt-oss-20b</code>. Et 12 à 15 cartes d'environ 1 500 tokens, soit environ 20 000 tokens sur <code>gpt-oss-120b</code>, plus environ 1 000 tokens, une seule fois, pour chaque sujet inconnu que tu ajoutes.</p>
+<p class="small" style="margin-top:12px">Coût mesuré le 30 décembre : un lot de 10 coûte environ 4 300 tokens. Une centaine d'histoires mûrissent chaque jour, soit une dizaine de lots et environ 50 000 tokens sur <code>gpt-oss-20b</code>, sur un quota de 100 requêtes et 200 000 tokens par jour. Et 12 à 15 cartes d'environ 1 500 tokens, soit environ 20 000 tokens sur <code>gpt-oss-120b</code>, plus environ 1 000 tokens, une seule fois, pour chaque sujet inconnu que tu ajoutes.</p>
 </div>
 </div></section>
 

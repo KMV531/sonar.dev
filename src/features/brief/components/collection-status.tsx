@@ -1,5 +1,7 @@
 import { GlassPanel } from "@/components/glass-panel";
 import { formatCount, plural, timeAgo } from "@/lib/format";
+import { NOTES_BATCH_SIZE } from "@/server/ai/prompts/score";
+import { NOTES_EVERY_HOURS } from "@/server/stories/notes";
 
 import type { CollectionStatus as Status } from "../queries";
 
@@ -29,7 +31,7 @@ export function CollectionStatus({ status, now }: { status: Status; now: Date })
         {[
           { label: "articles lus", value: status.week.items },
           { label: "histoires", value: status.week.stories },
-          { label: "notées", value: status.week.scored },
+          { label: "notées par l\u2019IA", value: status.week.scored },
         ].map((stat) => (
           <div key={stat.label} className="rounded-[10px] bg-white/4 px-2.5 py-2">
             <dt className="text-[12px] text-muted-foreground">{stat.label}</dt>
@@ -37,7 +39,12 @@ export function CollectionStatus({ status, now }: { status: Status; now: Date })
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-[12px] text-muted-foreground">Sur les 7 derniers jours. Une histoire est notée quand elle a fini de mûrir.</p>
+      <p className="mt-2 text-[12px] text-muted-foreground">
+        Sur les 7 derniers jours.{" "}
+        {status.awaitingNotes > 0
+          ? `${status.awaitingNotes > 1 ? `${formatCount(status.awaitingNotes)} histoires attendent leur note` : "1 histoire attend sa note"} : un lot part toutes les ${NOTES_EVERY_HOURS} h, ou dès que ${NOTES_BATCH_SIZE} attendent.`
+          : "Toutes les histoires mûres sont notées."}
+      </p>
     </GlassPanel>
   );
 }

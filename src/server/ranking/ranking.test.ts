@@ -160,7 +160,7 @@ describe("rankStory", () => {
     identifier: "feed",
     ...extra,
   });
-  const fresh = { stage: "MATURING", type: null, importance: null, novelty: null, depth: null } as const;
+  const fresh = { stage: "MATURING", type: null, importance: null, novelty: null, depth: null, aiRadar: null } as const;
 
   test("une discussion sans assez de votes reste en maturation, sans score", () => {
     const ranked = rankStory(
@@ -196,6 +196,14 @@ describe("rankStory", () => {
     const ranked = rankStory([hn("front", "front_page", "WEB"), hn("ai", "search:LLM", "AI")], fresh, now);
     expect(ranked.sourcesCount).toBe(1);
     expect(ranked.radar).toBe("AI");
+  });
+
+  test("vue seulement à la une de HN : le radar lu par l'IA l'emporte", () => {
+    const front = { title: "New LLM", publishedAt: hoursAgo(1), points: 300, source: source({ type: "HACKERNEWS", kind: "COMMUNITY", trust: 0.7, identifier: "front_page" }) };
+    expect(rankStory([front], fresh, now).radar).toBe("WEB");
+    expect(rankStory([front], { ...fresh, aiRadar: "AI" }, now).radar).toBe("AI");
+    const official = { ...front, source: source({ radar: "MOBILE" }) };
+    expect(rankStory([front, official], { ...fresh, aiRadar: "AI" }, now).radar).toBe("MOBILE");
   });
 
   test("une version GitHub vieillit en 14 jours, et une histoire notée ne revient pas en maturation", () => {
