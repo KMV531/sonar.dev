@@ -65,10 +65,14 @@ export const fetchHackerNews: Fetcher = async (identifier, context) => {
     throw new Error(`Identifiant Hacker News inconnu : ${identifier}`);
   }
 
-  const seen = new Map<string, RawItem>();
+  // Les termes partent en même temps : à la suite, les 10 de l'IA prenaient 30 s depuis
+  // Vercel. La fusion se fait ensuite dans l'ordre des termes, comme avant.
   // Pas d'ETag ici : les votes changent à chaque passage, c'est justement ce qu'on veut suivre.
-  for (const url of urls) {
-    const fetched = await getJson<{ hits: HnHit[] }>(url, { ...context, etag: null });
+  const responses = await Promise.all(
+    urls.map((url) => getJson<{ hits: HnHit[] }>(url, { ...context, etag: null })),
+  );
+  const seen = new Map<string, RawItem>();
+  for (const fetched of responses) {
     if (fetched.status !== "ok") continue;
     for (const hit of fetched.data.hits ?? []) {
       const item = hnItem(hit);

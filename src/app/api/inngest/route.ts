@@ -7,8 +7,10 @@ import { collectSourcesFunction } from "@/inngest/collect-sources";
 // (POST). Chaque appel est signé avec INNGEST_SIGNING_KEY, le SDK refuse les autres.
 // Le proxy laisse passer /api : pas de cookie de session ici.
 
-// Une collecte dure une dizaine de secondes : une minute laisse de la marge.
-export const maxDuration = 60;
+// Le plafond de Vercel Hobby. Une collecte dure moins d'une minute, mais une source lente
+// ne doit pas faire couper le passage. Le temps passé à attendre le réseau ne compte pas
+// dans le CPU actif.
+export const maxDuration = 300;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
