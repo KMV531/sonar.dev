@@ -27,6 +27,7 @@ Pour chaque histoire, rends en français :
 - contexte : une phrase qui explique un terme ou un acteur peu connu, ou null si tout est clair.
 
 Règles :
+- Écris tout en français, même quand les sources sont en anglais. Seuls les noms propres et les termes techniques restent tels quels.
 - N'utilise que le titre et les extraits fournis. N'invente aucun chiffre, nom, date ni détail. Si tu n'as que le titre, dis ce qu'il annonce, prudemment.
 - Pour « pourquoi », reste à ce que le titre ou les extraits permettent d'affirmer : pas de conséquence technique précise (exécution de code, fuite de données…) s'ils ne la disent pas.
 - Pour « contexte », n'explique qu'un terme général ou un acteur connu. Un nom que seul l'article définit (une faille baptisée, un produit inconnu) : mets null plutôt que de deviner.
