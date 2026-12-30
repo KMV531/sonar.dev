@@ -1,0 +1,124 @@
+import "server-only";
+
+import type { Radar } from "@/generated/prisma/enums";
+import { getDb } from "@/server/db";
+import { selectBrief } from "@/server/ranking/brief";
+import { rankStory } from "@/server/ranking/story";
+
+import { type BriefPeriod, PERIODS, type StoryView, toStoryView } from "./view";
+
+// Les lectures du brief. Rien n'est écrit ici : rank-items a déjà noté les histoires, la
+// page choisit celles de la période à chaque visite.
+
+const HOUR_MS = 60 * 60 * 1000;
+/** Une source en panne après 5 échecs d'affilée (voir Source.errorCount). */
+const DOWN_AFTER_ERRORS = 5;
+
+export type Brief = {
+  period: BriefPeriod;
+  /** Les histoires affichées, filtrées par radar si un radar est choisi. */
+  stories: StoryView[];
+  /** Combien d'histoires de la liste (avant le filtre) par radar. */
+  countsByRadar: Record<Radar, number>;
+  total: number;
+  /** Les histoires notées de la période qui ne sont pas dans le brief. */
+  others: number;
+};
+
+export async function getBrief({
+  userId,
+  period,
+  radar,
+  showAll,
+  now,
+}: {
+  userId: string;
+  period: BriefPeriod;
+  radar: Radar | null;
+  showAll: boolean;
+  now: Date;
+}): Promise<Brief> {
+  const db = getDb();
+  const since = new Date(now.getTime() - PERIODS[period].hours * HOUR_MS);
+  const [user, stories] = await Promise.all([
+    db.user.findUniqueOrThrow({ where: { id: userId }, select: { briefSize: true, radars: true } }),
+    db.story.findMany({
+      where: { stage: { not: "MATURING" }, score: { not: null }, firstSeenAt: { gte: since } },
+      select: {
+        id: true,
+        title: true,
+        radar: true,
+        type: true,
+        stage: true,
+        importance: true,
+        novelty: true,
+        depth: true,
+        score: true,
+        firstSeenAt: true,
+        items: {
+          select: {
+            url: true,
+            title: true,
+            excerpt: true,
+            points: true,
+            publishedAt: true,
+            source: { select: { id: true, name: true, type: true, kind: true, radar: true, trust: true, identifier: true } },
+          },
+        },
+      },
+    }),
+  ]);
+
+  // Aujourd'hui : le score de rank-items, fraîcheur comprise. Sur la semaine, la fraîcheur
+  // écraserait tout ce qui date de plus d'un jour : on classe sans elle (diagramme 2).
+  const candidates = stories
+    .filter((story) => story.items.length > 0)
+    .map((story) => ({
+      story,
+      id: story.id,
+      radar: story.radar,
+      score: period === "today" ? (story.score ?? 0) : (rankStory(story.items, story, now, { timeless: true }).score ?? 0),
+    }));
+  const selected = selectBrief(candidates, { size: user.briefSize, radars: user.radars });
+  const list = showAll
+    ? candidates.filter((c) => user.radars.includes(c.radar)).sort((a, b) => b.score - a.score)
+    : selected;
+
+  const countsByRadar: Record<Radar, number> = { WEB: 0, MOBILE: 0, AI: 0 };
+  for (const entry of list) countsByRadar[entry.radar]++;
+
+  return {
+    period,
+    stories: list.filter((entry) => !radar || entry.radar === radar).map((entry) => toStoryView(entry.story, now)),
+    countsByRadar,
+    total: list.length,
+    others: candidates.filter((c) => user.radars.includes(c.radar)).length - selected.length,
+  };
+}
+
+export type CollectionStatus = {
+  lastCollectedAt: Date | null;
+  sources: number;
+  down: string[];
+  week: { items: number; stories: number; scored: number };
+};
+
+/** L'état de la collecte, pour le voir d'un coup d'œil : la dernière, les pannes, la semaine. */
+export async function getCollectionStatus(now: Date): Promise<CollectionStatus> {
+  const db = getDb();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * HOUR_MS);
+  const [last, sources, down, items, stories, scored] = await Promise.all([
+    db.source.aggregate({ _max: { lastFetchedAt: true } }),
+    db.source.count(),
+    db.source.findMany({ where: { errorCount: { gte: DOWN_AFTER_ERRORS } }, select: { name: true }, orderBy: { name: "asc" } }),
+    db.item.count({ where: { createdAt: { gte: weekAgo } } }),
+    db.story.count({ where: { firstSeenAt: { gte: weekAgo } } }),
+    db.story.count({ where: { firstSeenAt: { gte: weekAgo }, stage: { not: "MATURING" } } }),
+  ]);
+  return {
+    lastCollectedAt: last._max.lastFetchedAt,
+    sources,
+    down: down.map((source) => source.name),
+    week: { items, stories, scored },
+  };
+}

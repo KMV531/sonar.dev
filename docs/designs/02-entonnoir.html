@@ -95,7 +95,7 @@ td.nw{white-space:nowrap}
 <div class="wrap">
 <h1>L'entonnoir : de 4 900 articles à 12 histoires</h1>
 <p>Chaque étape élimine des articles, de la moins chère à la plus chère. L'IA ne voit que ce qui a passé les filtres, et n'écrit des cartes que pour ce qui entre dans ton brief.</p>
-<p class="small">Diagramme 2, version 0.4 du 30 décembre 2026 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
+<p class="small">Diagramme 2, version 0.5 du 30 décembre 2026 : «&nbsp;Cette semaine&nbsp;» se classe sans la fraîcheur, et au-delà du minimum le brief demande un score de 0,4. Version 0.4 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
 
 <div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
 <div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
@@ -157,12 +157,12 @@ puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
 <h2>Comment le brief est choisi</h2>
 <p>Les 55 histoires bien notées passent par quatre règles, dans cet ordre.</p>
 <ul class="rules">
-<li><b>La taille</b> dépend de ton réglage : court, 5 à 8 histoires par jour ; normal, 10 à 15 ; large, 20 à 25.</li>
+<li><b>La taille</b> dépend de ton réglage : court, 5 à 8 histoires par jour ; normal, 10 à 15 ; large, 20 à 25. Au-delà du minimum, une histoire n'entre qu'avec un score d'au moins 0,4.</li>
 <li><b>Tes sujets d'abord.</b> Une histoire notée 2 ou 3 qui touche un de tes sujets entre d'office, dans la limite de la moitié du brief.</li>
 <li><b>Au moins 2 par radar actif</b>, si le radar en a de bien notées. L'IA, très bavarde, ne doit pas prendre toute la place.</li>
 <li><b>Le reste par score.</b> Une histoire vue par plusieurs radars n'apparaît qu'une fois.</li>
 </ul>
-<p class="small">«&nbsp;Depuis ta dernière visite&nbsp;» suit les mêmes règles sur toute la période, sans la fraîcheur, et garde les 15 meilleures.</p>
+<p class="small">«&nbsp;Cette semaine&nbsp;» suit les mêmes règles sur les 7 derniers jours, sans la fraîcheur : sinon, tout ce qui date de plus d'un jour serait écrasé. «&nbsp;Depuis ta dernière visite&nbsp;» fait de même sur toute la période, et garde les 15 meilleures.</p>
 </div>
 <div>
 <h2>Un brief de 12, par exemple</h2>
@@ -277,6 +277,7 @@ carte de h1 :
 <tr><td>Fenêtre de regroupement</td><td>72 h, titres similaires à 0,6 (le calcul de pg_trgm, refait en TypeScript)</td><td>Code</td></tr>
 <tr><td>Note IA minimale</td><td>2 sur 3</td><td>Code</td></tr>
 <tr><td>Minimum par radar</td><td>2 histoires</td><td>Code</td></tr>
+<tr><td>Score au-delà du minimum du brief</td><td>0,4</td><td>Code</td></tr>
 <tr><td>Bonus sujets</td><td>+0,15, et au plus la moitié du brief</td><td>Code</td></tr>
 <tr><td>Demi-vies</td><td>48 h pour une actu, 14 jours pour une version</td><td>Code</td></tr>
 <tr><td>Rattrapage</td><td>7 jours au premier lancement et pour chaque sujet ajouté, 15 histoires pour «&nbsp;Depuis ta dernière visite&nbsp;»</td><td>Code</td></tr>
