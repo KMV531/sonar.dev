@@ -118,3 +118,24 @@ export function readStoryDetails(value: unknown): StoryDetails | null {
   const result = storyDetailsSchema.safeParse(value);
   return result.success ? result.data : null;
 }
+
+/** Les écosystèmes de paquets que le code sait vérifier, nommés comme OSV les nomme. */
+export const PACKAGE_ECOSYSTEMS = ["npm", "PyPI", "Packagist", "Go", "Maven", "crates.io", "RubyGems", "NuGet", "Pub"] as const;
+
+export type PackageEcosystem = (typeof PACKAGE_ECOSYSTEMS)[number];
+
+/** Un sujet inconnu du catalogue, préparé par gpt-oss-120b (étape 3.2). Le code vérifie tout. */
+export const topicSchema = z.object({
+  connu: z.boolean(),
+  nom: z.string(),
+  radar: z.enum(["web", "mobile", "ia"]),
+  alias: z.array(z.string()),
+  contexte: z.array(z.string()),
+  depot: z.string().nullable(),
+  paquets: z.array(z.object({ ecosysteme: z.enum(PACKAGE_ECOSYSTEMS), nom: z.string() })),
+});
+
+export type AiTopic = z.infer<typeof topicSchema>;
+
+/** Le radar d'un sujet, dans les valeurs de la base. */
+export const radarOf = (radar: AiTopic["radar"]): Radar => RADARS[radar];

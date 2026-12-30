@@ -15,24 +15,41 @@ const def = (identifier: string, extra: Partial<SourceDefinition> = {}): SourceD
   ...extra,
 });
 
+const row = (identifier: string, extra: Record<string, unknown> = {}) => ({
+  id: "s1",
+  type: "RSS" as const,
+  identifier,
+  name: identifier,
+  radar: "WEB" as const,
+  kind: "OFFICIAL" as const,
+  topicId: null,
+  ...extra,
+});
+
 describe("planSourceSync", () => {
   test("crée les sources nouvelles, ne touche pas celles qui n'ont pas changé", () => {
-    const existing = [{ id: "s1", type: "RSS" as const, identifier: "a", name: "a", radar: "WEB" as const, kind: "OFFICIAL" as const }];
+    const existing = [row("a")];
     const plan = planSourceSync(existing, [def("a"), def("b")]);
     expect(plan.create.map((d) => d.identifier)).toEqual(["b"]);
     expect(plan.update).toEqual([]);
   });
 
   test("met à jour le nom, le radar ou le genre, jamais la confiance", () => {
-    const existing = [{ id: "s1", type: "RSS" as const, identifier: "a", name: "Ancien", radar: "WEB" as const, kind: "BLOG" as const }];
+    const existing = [row("a", { name: "Ancien", kind: "BLOG" })];
     const plan = planSourceSync(existing, [def("a", { name: "Nouveau", radar: "AI", kind: "OFFICIAL" })]);
-    expect(plan.update).toEqual([{ id: "s1", data: { name: "Nouveau", radar: "AI", kind: "OFFICIAL" } }]);
+    expect(plan.update).toEqual([{ id: "s1", data: { name: "Nouveau", radar: "AI", kind: "OFFICIAL", topicId: null } }]);
     expect(plan.update[0].data).not.toHaveProperty("trust");
   });
 
   test("le même identifiant avec un autre type est une autre source", () => {
-    const existing = [{ id: "s1", type: "RSS" as const, identifier: "x", name: "x", radar: "WEB" as const, kind: "OFFICIAL" as const }];
-    expect(planSourceSync(existing, [def("x", { type: "GITHUB_RELEASES" })]).create).toHaveLength(1);
+    expect(planSourceSync([row("x")], [def("x", { type: "GITHUB_RELEASES" })]).create).toHaveLength(1);
+  });
+
+  test("relie une source à son sujet, puis la rattache au nouveau si tu l'ajoutes à nouveau", () => {
+    // Un sujet retiré laisse sa source sans sujet (onDelete: SetNull) ; rajouté, il a un autre id.
+    const plan = planSourceSync([row("npm:next", { type: "OSV" })], [def("npm:next", { type: "OSV", topicId: "t2" })]);
+    expect(plan.update).toEqual([{ id: "s1", data: { name: "npm:next", radar: "WEB", kind: "OFFICIAL", topicId: "t2" } }]);
+    expect(planSourceSync([row("a", { topicId: "t1" })], [def("a", { topicId: "t1" })]).update).toEqual([]);
   });
 });
 

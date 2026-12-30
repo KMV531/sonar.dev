@@ -1,8 +1,9 @@
-// Ce qui touche tes sujets (diagramme 2) : un alias dans le titre ou l'extrait, avec un mot
-// de contexte si l'alias est ambigu, ou une techno citée par l'IA. Fonctions pures.
+// Ce qui touche tes sujets (diagramme 2) : un article d'une de ses sources officielles (ses
+// versions, ses failles, son flux), un alias dans le titre ou l'extrait, avec un mot de
+// contexte si l'alias est ambigu, ou une techno citée par l'IA. Fonctions pures.
 
 export type TopicRule = { id: string; name: string; aliases: string[]; contextTerms: string[] };
-export type TopicMatch = { topicId: string; matchedBy: "RULES" | "AI" };
+export type TopicMatch = { topicId: string; matchedBy: "SOURCE" | "RULES" | "AI" };
 
 export type CompiledTopic = {
   id: string;
@@ -42,13 +43,23 @@ export function compileTopic(rule: TopicRule): CompiledTopic | null {
   return { id: rule.id, aliases, aliasesAnyCase, context: termsPattern(rule.contextTerms, "iu") };
 }
 
-/** Les sujets touchés par une histoire, d'après ses titres, ses extraits et ses technos. */
-export function matchTopics(input: { texts: string[]; technos: string[] }, topics: CompiledTopic[]): TopicMatch[] {
+/**
+ * Les sujets touchés par une histoire, d'après ses sources, ses titres, ses extraits et ses
+ * technos. `sourceTopicIds` : les sujets dont une source officielle a apporté un article.
+ */
+export function matchTopics(
+  input: { texts: string[]; technos: string[]; sourceTopicIds?: string[] },
+  topics: CompiledTopic[],
+): TopicMatch[] {
   const text = input.texts.filter(Boolean).join("\n");
   const technos = input.technos.join("\n");
+  const fromSources = new Set(input.sourceTopicIds ?? []);
   const matches: TopicMatch[] = [];
   for (const topic of topics) {
-    if (topic.aliases.test(text) && (!topic.context || topic.context.test(text) || topic.context.test(technos))) {
+    if (fromSources.has(topic.id)) {
+      // « core v3.5.48 » vient du dépôt de Vue.js : c'est Vue.js, même sans son nom.
+      matches.push({ topicId: topic.id, matchedBy: "SOURCE" });
+    } else if (topic.aliases.test(text) && (!topic.context || topic.context.test(text) || topic.context.test(technos))) {
       matches.push({ topicId: topic.id, matchedBy: "RULES" });
     } else if (input.technos.some((techno) => topic.aliasesAnyCase.test(techno))) {
       // L'IA a lu l'histoire : pas besoin de mot de contexte.

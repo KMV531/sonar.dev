@@ -68,10 +68,10 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Architecture de sonar.dev</h1>
 <p>Vercel affiche et, piloté par Inngest, travaille en arrière-plan. Neon garde tout et Groq lit à ta place. Tout tourne sur des offres gratuites, sans carte bancaire : un quota atteint met le service en pause, il ne génère jamais de facture.</p>
-<p class="small">Diagramme 1, version 0.6 du 30 décembre 2026 : le détail d'une histoire s'écrit dans sa page, à partir des articles relus à la première ouverture. Version 0.5 du 28 décembre 2026 : Inngest remplace Trigger.dev, qui demandait une carte bancaire pour déployer. Les tâches de fond tournent maintenant sur Vercel. Version 0.4 : ⌘K cherche dans ta base au lieu de poser une question à l'IA, et tes sujets remplacent ta stack et tes sites. En vert : ce qui tourne sans toi.</p>
+<p class="small">Diagramme 1, version 0.7 du 30 décembre 2026 : plus de fonction <code>backfill</code>. Un sujet ajouté est préparé par sa server action (le catalogue, sinon un appel à Groq vérifié par GitHub et le registre du paquet), et le passage suivant de la collecte rattrape ses 7 derniers jours. Version 0.6 : le détail d'une histoire s'écrit dans sa page, à partir des articles relus à la première ouverture. Version 0.5 du 28 décembre 2026 : Inngest remplace Trigger.dev, qui demandait une carte bancaire pour déployer. Les tâches de fond tournent maintenant sur Vercel. Version 0.4 : ⌘K cherche dans ta base au lieu de poser une question à l'IA, et tes sujets remplacent ta stack et tes sites. En vert : ce qui tourne sans toi.</p>
 <figure>
 <div class="dia">
-<svg id="arch" viewBox="0 0 1040 575" role="img" aria-label="Carte du système : ton appareil parle à Vercel ; Vercel lit et écrit dans Neon, demande à Groq le détail d'une histoire, et prévient Inngest ; Inngest lance les fonctions de fond sur Vercel, qui collectent les sources, fait noter et écrire les cartes par Groq, prépare les nouveaux sujets, écrit dans Neon et envoie les alertes push jusqu'à ton appareil.">
+<svg id="arch" viewBox="0 0 1040 575" role="img" aria-label="Carte du système : ton appareil parle à Vercel ; Vercel lit et écrit dans Neon, demande à Groq le détail d'une histoire et la préparation d'un sujet inconnu ; Inngest lance les fonctions de fond sur Vercel, qui collectent les sources des radars et de tes sujets, font noter et écrire les cartes par Groq, écrivent dans Neon et envoient les alertes push jusqu'à ton appareil.">
 <defs>
 <marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
 <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker>
@@ -99,6 +99,8 @@ td:first-child{font-weight:600}
 <rect x="46" y="292" width="258" height="46" rx="8" class="box"/>
 <text x="60" y="312" class="b">Server actions</text>
 <text x="60" y="329" class="s">retours, carnet, sujets, push</text>
+<path class="ln" d="M304,315H408" marker-end="url(#ak)"/>
+<text x="356" y="307" class="lbl" text-anchor="middle">sujet inconnu</text>
 <rect x="46" y="348" width="258" height="46" rx="8" class="box"/>
 <text x="60" y="368" class="b">Pages RSC + shadcn</text>
 <text x="60" y="385" class="s">brief, lecteur, carnet, Better Auth</text>
@@ -109,18 +111,15 @@ td:first-child{font-weight:600}
 <text x="520" y="332" class="s" text-anchor="middle">sans carte bancaire</text>
 <path class="ln" d="M304,259H408" marker-end="url(#ak)"/>
 <text x="356" y="251" class="lbl" text-anchor="middle">détail</text>
-<rect x="720" y="200" width="290" height="220" rx="12" class="zone hi"/>
+<rect x="720" y="200" width="290" height="192" rx="12" class="zone hi"/>
 <text x="736" y="223" class="b ac">Inngest Free, fonctions sur Vercel</text>
 <circle cx="742" cy="248" r="3.5" class="ac"/><text x="754" y="252" class="m">collect-sources</text><text x="996" y="252" class="s" text-anchor="end">toutes les 30 min</text>
 <circle cx="742" cy="276" r="3.5" class="ac"/><text x="754" y="280" class="m">rank-items</text><text x="996" y="280" class="s" text-anchor="end">après la collecte</text>
 <circle cx="742" cy="304" r="3.5" class="ac"/><text x="754" y="308" class="m">write-cards</text><text x="996" y="308" class="s" text-anchor="end">histoires retenues</text>
 <circle cx="742" cy="332" r="3.5" class="ac"/><text x="754" y="336" class="m">send-alerts</text><text x="996" y="336" class="s" text-anchor="end">sur alerte</text>
-<circle cx="742" cy="360" r="3.5" class="ac"/><text x="754" y="364" class="m">backfill</text><text x="996" y="364" class="s" text-anchor="end">lancement, sujet ajouté</text>
-<circle cx="742" cy="388" r="3.5" class="ac"/><text x="754" y="392" class="m">nightly</text><text x="996" y="392" class="s" text-anchor="end">chaque nuit</text>
+<circle cx="742" cy="360" r="3.5" class="ac"/><text x="754" y="364" class="m">nightly</text><text x="996" y="364" class="s" text-anchor="end">chaque nuit</text>
 <path class="ln a" d="M720,320H632" marker-end="url(#aa)"/>
 <text x="676" y="312" class="lbl ac" text-anchor="middle">notes, cartes</text>
-<path class="ln" d="M320,402H718" marker-end="url(#ak)"/>
-<text x="520" y="394" class="lbl" text-anchor="middle">événement : backfill</text>
 <path class="ln a" d="M855,200V140" marker-end="url(#aa)"/>
 <text x="863" y="174" class="lbl ac">web-push, VAPID</text>
 <rect x="400" y="470" width="250" height="84" rx="12" class="box"/>
@@ -129,17 +128,17 @@ td:first-child{font-weight:600}
 <text x="525" y="538" class="s" text-anchor="middle">extraits seulement, purge à 90 j</text>
 <path class="ln" d="M175,420V512H398" marker-end="url(#ak)"/>
 <text x="290" y="504" class="lbl" text-anchor="middle">lit et écrit</text>
-<path class="ln a" d="M800,420V512H652" marker-end="url(#aa)"/>
+<path class="ln a" d="M800,392V512H652" marker-end="url(#aa)"/>
 <text x="726" y="504" class="lbl ac" text-anchor="middle">écrit histoires, brief</text>
 <rect x="860" y="470" width="150" height="84" rx="12" class="box"/>
 <text x="935" y="498" class="b" text-anchor="middle">Sources gratuites</text>
-<text x="935" y="518" class="s" text-anchor="middle">RSS, GitHub, HN</text>
+<text x="935" y="518" class="s" text-anchor="middle">RSS, GitHub, OSV, HN</text>
 <text x="935" y="536" class="s" text-anchor="middle">Lobsters, dev.to, arXiv</text>
-<path class="ln a" d="M935,420V468" marker-end="url(#aa)"/>
-<text x="943" y="449" class="lbl ac">collecte</text>
+<path class="ln a" d="M935,392V468" marker-end="url(#aa)"/>
+<text x="943" y="435" class="lbl ac">collecte</text>
 </svg>
 </div>
-<figcaption>Le chemin vert est la boucle de veille : les fonctions de fond collectent les sources des trois radars, font noter les histoires et écrire leurs cartes par Groq, préparent ton brief dans Neon et t'envoient une alerte si ça touche tes sujets. Elles préparent aussi chaque sujet que tu ajoutes. Inngest les lance à l'heure dite ou l'une après l'autre, et les relance en cas d'échec ; elles tournent sur Vercel, dans la route <code>/api/inngest</code>. Le reste de Vercel ne fait que ce que tu attends : les pages, la palette ⌘K (une recherche dans Neon, sans IA) et le détail d'une histoire quand tu l'ouvres.</figcaption>
+<figcaption>Le chemin vert est la boucle de veille : les fonctions de fond collectent les sources des trois radars et celles de tes sujets (versions, failles, flux officiel, recherche HN), font noter les histoires et écrire leurs cartes par Groq, préparent ton brief dans Neon et t'envoient une alerte si ça touche tes sujets. Inngest les lance à l'heure dite ou l'une après l'autre, et les relance en cas d'échec ; elles tournent sur Vercel, dans la route <code>/api/inngest</code>. Le reste de Vercel ne fait que ce que tu attends : les pages, la palette ⌘K (une recherche dans Neon, sans IA), le détail d'une histoire quand tu l'ouvres, et la préparation d'un sujet que tu ajoutes.</figcaption>
 </figure>
 </div>
 </header>
@@ -153,7 +152,8 @@ td:first-child{font-weight:600}
 <thead><tr><th>Morceau</th><th>Où</th><th>Lancé par</th></tr></thead>
 <tbody>
 <tr><td>Brief, lecteur, carnet</td><td>Vercel, pages RSC</td><td>Ta visite</td></tr>
-<tr><td>Garder, Pas pour moi, réglages, tes sujets</td><td>Vercel, server actions</td><td>Ton clic</td></tr>
+<tr><td>Garder, Pas pour moi, réglages</td><td>Vercel, server actions</td><td>Ton clic</td></tr>
+<tr><td>Ajouter un sujet</td><td>Vercel, server action : le catalogue, sinon un appel à Groq, puis la vérification du dépôt (API GitHub) et des paquets (leur registre)</td><td>Ton ajout, dans Réglages</td></tr>
 <tr><td>Palette ⌘K</td><td>Vercel, <code>/api/search</code> : recherche plein texte dans Neon, sans IA</td><td>Ta frappe</td></tr>
 <tr><td>Détail d'une histoire</td><td>Vercel, la page <code>/histoires/[id]</code> : l'article relu (jamais gardé), le détail écrit par l'IA en flux, puis gardé en base</td><td>La première ouverture de l'histoire</td></tr>
 <tr><td>Abonnement push</td><td>Vercel, server action</td><td>Ton accord dans le navigateur</td></tr>
@@ -161,7 +161,6 @@ td:first-child{font-weight:600}
 <tr><td><code>rank-items</code></td><td>Fonction Inngest, débit limité</td><td>La fin de <code>collect-sources</code></td></tr>
 <tr><td><code>write-cards</code></td><td>Fonction Inngest, débit limité</td><td><code>rank-items</code>, pour les histoires retenues dans le brief</td></tr>
 <tr><td><code>send-alerts</code></td><td>Fonction Inngest</td><td><code>rank-items</code>, si ça touche tes sujets</td></tr>
-<tr><td><code>backfill</code></td><td>Fonction Inngest : prépare le sujet, puis rattrape 7 jours</td><td>Le premier lancement, ou un sujet que tu ajoutes</td></tr>
 <tr><td><code>nightly</code></td><td>Fonction Inngest</td><td>Cron, chaque nuit : compteurs et purge</td></tr>
 </tbody>
 </table>
@@ -173,6 +172,7 @@ td:first-child{font-weight:600}
 <li><b>Une collecte, un seul passage</b> : toutes les sources à rafraîchir sont traitées en parallèle dans la même fonction, au lieu d'une par source. Chez Inngest, chaque passage et chaque étape compte dans le quota.</li>
 <li><b>Des textes en deux temps</b> : la carte de 3 lignes n'est écrite que pour les 10 à 15 histoires retenues chaque jour, et le détail seulement quand tu ouvres une histoire.</li>
 <li><b>Un sujet préparé une seule fois</b> : les sujets connus viennent d'un catalogue écrit à la main, et seul un sujet inconnu coûte un appel à Groq.</li>
+<li><b>Pas de rattrapage à part</b> : un sujet ajouté n'a pas besoin de sa propre fonction. Le passage suivant lit ses sources sur 7 jours, et le tri relie déjà toute la semaine à tes sujets. Pas de clé d'événement Inngest à gérer.</li>
 <li><b>Compteurs la nuit</b> : un calcul par jour, pas de tableau de bord en temps réel.</li>
 <li><b>Aucune carte bancaire</b>, nulle part. Chez Groq, en ajouter une fait passer sur l'offre payante. Trigger.dev en exigeait une pour déployer, même en gratuit : on est passé à Inngest.</li>
 </ul>
@@ -197,7 +197,7 @@ td:first-child{font-weight:600}
 <tr><td>Neon Free</td><td>100 CU-heures par mois, 1 Go, mise en veille après 5 min</td><td>Environ 30 CU-heures avec une collecte toutes les 30 min</td><td>Extraits seulement, purge des articles ignorés à 90 jours</td></tr>
 <tr><td>Groq Free</td><td>Par modèle (gpt-oss-20b, gpt-oss-120b) : 10 requêtes/min, 100/jour, 8 000 tokens/min, 200 000 tokens/jour</td><td>Notes par lots de 10 sur 20b, un lot quand 10 attendent ou toutes les 2 h : une vingtaine de requêtes et environ 50 000 tokens par jour. Sur 120b : une vingtaine de cartes par jour, 5 par appel (environ 1 800 tokens), plus les détails ouverts et les sujets inconnus que tu ajoutes</td><td>Un lot par passage, raisonnement moyen (mesuré : plus juste que le plus bas, environ 4 300 tokens par lot). Sur une erreur 429, attente si Groq demande moins d'une minute, sinon report au passage suivant</td></tr>
 <tr><td>Resend Free</td><td>100 e-mails par jour, 3 000 par mois</td><td>Quelques codes par an : inscription, mot de passe oublié</td><td>Sans domaine vérifié, Resend n'écrit qu'à l'adresse de ton compte : justement la seule qui en a besoin</td></tr>
-<tr><td>Le reste</td><td>Web Push, Better Auth, API GitHub, HN Algolia, Lobsters, dev.to, arXiv</td><td>Gratuits, sans quota gênant à notre échelle</td><td>Jeton GitHub pour passer à 5 000 requêtes/heure</td></tr>
+<tr><td>Le reste</td><td>Web Push, Better Auth, API GitHub, OSV, deps.dev, HN Algolia, Lobsters, dev.to, arXiv</td><td>Gratuits, sans quota gênant à notre échelle</td><td>Jeton GitHub pour passer à 5 000 requêtes/heure. OSV : la liste légère des failles d'un paquet, puis le détail des seules nouvelles</td></tr>
 </tbody>
 </table>
 <ul class="src">

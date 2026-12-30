@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, inngest, server</h1>
 <p><code>src/app</code> répond quand tu attends, <code>src/inngest</code> travaille sans toi, et <code>src/server</code> est partagé entre les deux. Tout tourne sur Vercel : Inngest appelle les fonctions de fond par la route <code>/api/inngest</code>. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.7 du 30 décembre 2026 : plus de route <code>/api/summary</code>, la page d'une histoire écrit elle-même son détail, en flux derrière un <code>&lt;Suspense&gt;</code>. Version 0.6 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.8 du 30 décembre 2026 : plus de <code>inngest/backfill.ts</code> ; tes sujets se règlent dans <code>/reglages</code>, leur préparation et leurs sources dédiées vivent dans <code>server/topics/</code>, et les failles de leurs paquets dans <code>server/sources/osv.ts</code>. Version 0.7 : plus de route <code>/api/summary</code>, la page d'une histoire écrit elle-même son détail, en flux derrière un <code>&lt;Suspense&gt;</code>. Version 0.6 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>routes Vercel : pages, API, server actions</span>
 <span><i style="background:#4ff0b8"></i>fonctions de fond, lancées par Inngest</span>
@@ -119,7 +119,7 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td>3. Acteurs</td><td>Tes actions dans <code>features/*/actions.ts</code>, les tâches de fond dans <code>inngest/</code></td></tr>
 <tr><td>4. Entités</td><td><code>prisma/schema.prisma</code></td></tr>
 <tr><td>5. Collecte</td><td><code>inngest/collect-sources.ts</code> et <code>server/collection/</code>, puis <code>rank-items.ts</code> et <code>server/stories/</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
-<tr><td>6. Ajouter un sujet</td><td><code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code>, <code>server/topics/</code> et <code>inngest/backfill.ts</code></td></tr>
+<tr><td>6. Ajouter un sujet</td><td><code>app/(app)/reglages/</code>, <code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code> et <code>server/topics/</code> ; ses sources, dans <code>server/collection/sync.ts</code></td></tr>
 <tr><td>Maquette</td><td><code>components/</code> et <code>features/*/components/</code></td></tr>
 </tbody>
 </table>
@@ -138,7 +138,7 @@ td.c{text-align:center;white-space:nowrap}
 <tbody>
 <tr><td><code>DATABASE_URL</code></td><td class="c">oui</td><td>Neon, URL poolée</td></tr>
 <tr><td><code>DIRECT_URL</code></td><td class="c">non</td><td>Neon, URL directe pour les migrations, en local</td></tr>
-<tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td>Notes, cartes et sujets inconnus dans les fonctions de fond, détails dans les pages</td></tr>
+<tr><td><code>GROQ_API_KEY</code></td><td class="c">oui</td><td>Notes et cartes dans les fonctions de fond, détails dans les pages, sujets inconnus dans leur server action</td></tr>
 <tr><td><code>GITHUB_TOKEN</code></td><td class="c">oui</td><td>API GitHub, 5 000 requêtes par heure : collecte, et vérification du dépôt d'un nouveau sujet</td></tr>
 <tr><td><code>BETTER_AUTH_SECRET</code></td><td class="c">oui</td><td>Signature des sessions</td></tr>
 <tr><td><code>BETTER_AUTH_URL</code></td><td class="c">oui</td><td>L'adresse de l'app</td></tr>
@@ -146,7 +146,7 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td><code>RESEND_API_KEY</code>, <code>EMAIL_FROM</code></td><td class="c">oui</td><td>Envoi des codes par e-mail, et leur expéditeur</td></tr>
 <tr><td><code>NEXT_PUBLIC_VAPID_PUBLIC_KEY</code></td><td class="c">oui</td><td>Clé publique des push</td></tr>
 <tr><td><code>VAPID_PRIVATE_KEY</code></td><td class="c">oui</td><td>Signature des push, envoyés par <code>send-alerts</code></td></tr>
-<tr><td><code>INNGEST_SIGNING_KEY</code>, <code>INNGEST_EVENT_KEY</code></td><td class="c">oui</td><td>Ajoutées par l'intégration Inngest de Vercel : vérifier qu'un appel vient d'Inngest, envoyer l'événement <code>backfill</code>. Rien en local : le Dev Server s'en passe</td></tr>
+<tr><td><code>INNGEST_SIGNING_KEY</code>, <code>INNGEST_SERVE_ORIGIN</code></td><td class="c">oui</td><td>Remplies à la main dans Vercel, sans l'intégration : vérifier qu'un appel vient d'Inngest, et l'adresse de l'app qu'il appelle. Pas de clé d'événement : les fonctions s'enchaînent par <code>step.invoke</code>. Rien en local : le Dev Server s'en passe</td></tr>
 </tbody>
 </table>
 <p class="small" style="margin-top:14px">Le planning de <code>collect-sources</code> n'existe que sur le déploiement de production (<code>VERCEL_ENV</code>). En local et sur les aperçus, on la lance à la main depuis Inngest, pour ne pas collecter deux fois dans la même base.</p>
@@ -191,7 +191,7 @@ const T=[
 [3,'stories/','v','une histoire : Pour toi, Pour comprendre, sources'],
 [3,'notebook/','v','le carnet, tes notes, l’export Markdown'],
 [3,'palette/','v','palette ⌘K : résultats, « Suivre »'],
-[3,'topics/','v','tes sujets : ajouter, retirer, modifier les alias'],
+[3,'topics/','v','tes sujets dans Réglages : ajouter, retirer, modifier les alias'],
 [3,'onboarding/','v','les trois étapes du premier lancement'],
 [3,'push/','v','abonnement en server action, bouton d’activation'],
 [2,'components/','v',''],
@@ -203,7 +203,7 @@ const T=[
 [3,'session.ts','s','lit la session : getCurrentUser, verifySession'],
 [3,'email.ts','s','envoie les codes avec Resend'],
 [3,'collection/','s','la collecte, appelée par collect-sources'],
-[4,'sync.ts','s','recopie les sources de radars.ts en base, à chaque passage'],
+[4,'sync.ts','s','recopie en base les sources des radars et de tes sujets, à chaque passage'],
 [4,'run.ts','s','un passage : toutes les sources, par lots de 6'],
 [4,'store.ts','s','articles neufs des 7 derniers jours, votes à jour'],
 [3,'stories/','s','les lectures et écritures du tri'],
@@ -217,17 +217,20 @@ const T=[
 [4,'prompts/','s','score, card, details, topic'],
 [4,'schemas.ts','s','schémas zod des réponses JSON'],
 [3,'topics/','s',''],
-[4,'catalog.ts','s','les sujets connus : alias, contexte (dépôt et paquet au 3.2)'],
-[4,'topics.ts','s','tes sujets en base : ajouter ceux du catalogue, lire les règles'],
-[4,'prepare.ts','s','catalogue, sinon Groq, puis vérification GitHub et OSV'],
+[4,'catalog.ts','s','les sujets connus : alias, contexte, dépôt, paquets, flux'],
+[4,'topics.ts','s','tes sujets en base : ajouter, retirer, modifier, lire les règles'],
+[4,'prepare.ts','s','catalogue, sinon Groq, puis vérification GitHub et registres'],
+[4,'sources.ts','s','les sources dédiées d’un sujet, déduites à chaque passage'],
+[4,'rules.ts','s','alias propres, dépôt ou paquet au nom du sujet'],
 [3,'sources/','s','un fichier par source, même interface'],
 [4,'radars.ts','s','les 34 sources de Web, Mobile et IA'],
 [4,'rss.ts, community.ts, github.ts','s','RSS, Atom, arXiv ; HN, Lobsters, dev.to ; versions et failles GitHub'],
+[4,'osv.ts','s','les failles d’un paquet de tes sujets, une vague par article'],
 [4,'canonical-url.ts','s','URL canonique, pour dédoublonner'],
 [4,'article.ts','s','le texte d’un article, pour le détail (jamais gardé)'],
 [3,'ranking/','s','l’entonnoir, en fonctions pures et testées'],
 [4,'noise.ts','s','le filtre de base : alphabet, emplois, demandes d’aide'],
-[4,'topics.ts','s','repère ce qui touche tes sujets : alias, contexte'],
+[4,'topics.ts','s','repère ce qui touche tes sujets : source dédiée, alias, contexte'],
 [4,'maturation.ts','s','l’attente des votes'],
 [4,'cluster.ts','s','le regroupement en histoires, avec le calcul de pg_trgm'],
 [4,'score.ts','s','la formule du diagramme 2'],
@@ -242,7 +245,6 @@ const T=[
 [3,'write-cards.ts','t','cartes des histoires retenues, lancée par rank-items'],
 [3,'groq-quota.ts','t','un 429 de Groq : attendre, ou reporter au passage suivant'],
 [3,'send-alerts.ts','t','si ça touche tes sujets'],
-[3,'backfill.ts','t','prépare un sujet ajouté, puis rattrape 7 jours'],
 [3,'nightly.ts','t','cron, 3 h : compteurs, purge'],
 [2,'lib/','v','utilitaires sans secret'],
 [3,'utils.ts','v','cn() de shadcn'],

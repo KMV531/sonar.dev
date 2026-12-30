@@ -39,6 +39,25 @@ export async function getText(
   return { status: "ok", body: await response.text(), etag: response.headers.get("etag") };
 }
 
+/** Une requête POST en JSON (l'API OSV). Pas d'ETag : la réponse change avec la question. */
+export async function postJson<T>(url: string, body: unknown, context: FetchContext): Promise<T> {
+  const doFetch = context.fetch ?? fetch;
+  const response = await doFetch(url, {
+    method: "POST",
+    headers: { "User-Agent": USER_AGENT, Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) {
+    throw new SourceFetchError(`HTTP ${response.status} sur ${new URL(url).host}`, response.status);
+  }
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new SourceFetchError(`Réponse non JSON sur ${new URL(url).host}`);
+  }
+}
+
 export async function getJson<T>(
   url: string,
   context: FetchContext,

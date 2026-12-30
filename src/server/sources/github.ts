@@ -20,8 +20,28 @@ function headers(context: FetchContext): Record<string, string> {
 
 // ─── Versions d'un dépôt ─────────────────────────────────────────────
 
-/** Les préversions que GitHub ne marque pas toujours comme telles. */
-const PRERELEASE_TAG = /(canary|nightly|alpha|beta|preview|[-.]rc\.?\d*|[-.]dev\.?\d*|[-.]pre\b)/i;
+/**
+ * Les préversions que GitHub ne marque pas toujours comme telles, y compris celles de
+ * Python (« v3.16.0a3 », « v3.15.0rc1 ») et de PostgreSQL (« REL_19_RC1 »).
+ */
+const PRERELEASE_TAG = /(canary|nightly|alpha|beta|preview|[-._]rc\.?\d*|[-.]dev\.?\d*|[-.]pre\b|\d(?:a|b|rc)\d+$)/i;
+
+/** Assez pour trouver une version stable derrière les canaries quotidiennes de Next.js. */
+const RELEASES_PER_PAGE = 50;
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Une version du projet lui-même, pas d'un de ses petits paquets : « v16.5.3 », « 1.101.0 »,
+ * « svelte@5.64.0 », « bun-v1.5.0 », « php-8.6.1 », « go1.27.5 ». Écartés : « @astrojs/… »,
+ * « plugin-legacy@… », « vscode-typescript/v1.1.0 », « vsix-22.3.0 ».
+ */
+export function isMainRelease(tag: string, identifier: string): boolean {
+  const names = identifier.split("/").filter(Boolean).map(escapeRegExp).join("|");
+  return new RegExp(`^(?:v?\\d|(?:${names})[-@_]?v?\\d)`, "i").test(tag);
+}
+
+const isStableTag = (tag: string, identifier: string) => !PRERELEASE_TAG.test(tag) && isMainRelease(tag, identifier);
 
 type Release = {
   tag_name: string;
@@ -35,35 +55,42 @@ type Release = {
 
 /**
  * identifier = « owner/repo ». Les versions publiées, sans brouillons ni préversions.
- * Si le dépôt ne publie que des tags (Flutter depuis 2024), on lit son flux releases.atom,
- * qui les liste avec leur date.
+ * Si le dépôt ne publie que des tags (Flutter depuis 2024, Python, Go), on lit son flux
+ * releases.atom, qui les liste avec leur date. Le titre commence par le nom de la source :
+ * « Vue.js v3.5.48 » plutôt que « core v3.5.48 ».
  */
 export const fetchGithubReleases: Fetcher = async (identifier, context) => {
-  const fetched = await getJson<Release[]>(`${API}/repos/${identifier}/releases?per_page=20`, context, headers(context));
+  const fetched = await getJson<Release[]>(
+    `${API}/repos/${identifier}/releases?per_page=${RELEASES_PER_PAGE}`,
+    context,
+    headers(context),
+  );
   if (fetched.status !== "ok") return fetched;
   const repo = identifier.split("/")[1] ?? identifier;
+  const name = context.name ?? repo;
   const items = fetched.data.flatMap((release): RawItem[] => {
-    if (release.draft || release.prerelease || PRERELEASE_TAG.test(release.tag_name)) return [];
+    if (release.draft || release.prerelease || !isStableTag(release.tag_name, identifier)) return [];
     const url = canonicalUrl(release.html_url);
     const label = release.name?.trim() || release.tag_name;
-    const title = cleanTitle(label.toLowerCase().includes(repo.toLowerCase()) ? label : `${repo} ${label}`);
+    const named = [name, repo].some((n) => label.toLowerCase().includes(n.toLowerCase()));
+    const title = cleanTitle(named ? label : `${name} ${label}`);
     const publishedAt = release.published_at ? new Date(release.published_at) : null;
     if (!url || !publishedAt) return [];
     return [{ url, title, excerpt: toExcerpt(stripMarkdown(release.body ?? "")), publishedAt, points: null }];
   });
   if (items.length > 0) return { status: "ok", items, etag: fetched.etag };
-  return { status: "ok", items: await stableTagsFromFeed(identifier, repo, context), etag: fetched.etag };
+  return { status: "ok", items: await stableTagsFromFeed(identifier, name, context), etag: fetched.etag };
 };
 
 /** Les tags stables du flux releases.atom. Leur titre est un message de commit : on le refait. */
-async function stableTagsFromFeed(identifier: string, repo: string, context: FetchContext): Promise<RawItem[]> {
+async function stableTagsFromFeed(identifier: string, name: string, context: FetchContext): Promise<RawItem[]> {
   const feedUrl = `https://github.com/${identifier}/releases.atom`;
   const fetched = await getText(feedUrl, { ...context, etag: null });
   if (fetched.status !== "ok") return [];
   return parseFeed(fetched.body, feedUrl).flatMap((entry): RawItem[] => {
     const tag = decodeURIComponent(entry.url.split("/releases/tag/")[1] ?? "");
-    if (!tag || PRERELEASE_TAG.test(tag)) return [];
-    return [{ ...entry, title: `${repo} ${tag}`, excerpt: null }];
+    if (!tag || !isStableTag(tag, identifier)) return [];
+    return [{ ...entry, title: `${name} ${tag}`, excerpt: null }];
   });
 }
 

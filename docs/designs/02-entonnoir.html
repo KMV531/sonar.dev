@@ -100,7 +100,7 @@ td.nw{white-space:nowrap}
 <div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
 <div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
 
-<div class="fr"><div class="st"><b>Sources des radars</b><span>34 sources pour Web, Mobile et IA, plus les sources dédiées à tes sujets : versions GitHub de Next.js, alertes de sécurité de PHP…</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="fr"><div class="st"><b>Sources des radars</b><span>34 sources pour Web, Mobile et IA, plus les sources dédiées à tes sujets : versions GitHub de Next.js, failles des paquets de React (OSV), flux de PostgreSQL…</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
 <div class="tr"><div class="bar" style="width:100%"></div></div><div class="n"><b>4 900</b><span>collectés</span></div></div>
 
 <div class="fr"><div class="st"><b>Filtre de base</b><span>Autre alphabet, offres d'emploi, demandes d'aide («&nbsp;comment faire…&nbsp;»), titres d'un seul mot, liens déjà vus. Les sources officielles n'y passent pas.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
@@ -143,7 +143,7 @@ puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
 <tr><td>sujets</td><td class="nw">0 ou 0,15</td><td>Un de tes sujets est concerné : une techno, une stack ou un thème</td></tr>
 </tbody>
 </table>
-<p class="small" style="margin-top:12px">Une histoire touche un sujet quand un de ses alias est dans un titre ou un extrait, écrit tel quel, majuscules comprises (« React » n'est pas le verbe <i>react</i>), avec un mot de contexte si l'alias est ambigu (« MCP » avec « serveur », « protocole » ou « IA »), ou quand l'IA le cite parmi les technos. Les alias viennent du catalogue ou de la préparation du sujet (diagramme 6). Le lien est recalculé à chaque passage, pour toutes les histoires de la semaine : un sujet ajouté retrouve ses histoires au passage suivant.</p>
+<p class="small" style="margin-top:12px">Une histoire touche un sujet quand un de ses articles vient d'une source officielle du sujet (ses versions, ses failles, son flux), quand un de ses alias est dans un titre ou un extrait, écrit tel quel, majuscules comprises (« React » n'est pas le verbe <i>react</i>), avec un mot de contexte si l'alias est ambigu (« MCP » avec « serveur », « protocole » ou « IA »), ou quand l'IA le cite parmi les technos. Les alias viennent du catalogue ou de la préparation du sujet (diagramme 6). Le lien est recalculé à chaque passage, pour toutes les histoires de la semaine : un sujet ajouté retrouve ses histoires au passage suivant.</p>
 </div>
 <div>
 <h2>Une actu vieillit 7 fois plus vite qu'une version</h2>
@@ -280,7 +280,7 @@ carte de h1 :
 <tr><td>Score au-delà du minimum du brief</td><td>0,4</td><td>Code</td></tr>
 <tr><td>Bonus sujets</td><td>+0,15, et au plus la moitié du brief</td><td>Code</td></tr>
 <tr><td>Demi-vies</td><td>48 h pour une actu, 14 jours pour une version</td><td>Code</td></tr>
-<tr><td>Rattrapage</td><td>7 jours au premier lancement et pour chaque sujet ajouté, 15 histoires pour «&nbsp;Depuis ta dernière visite&nbsp;»</td><td>Code</td></tr>
+<tr><td>Rattrapage</td><td>7 jours pour une source nouvelle (premier lancement, sujet ajouté), lus au passage suivant ; 15 histoires pour «&nbsp;Depuis ta dernière visite&nbsp;»</td><td>Code</td></tr>
 </tbody>
 </table>
 <p class="small" style="margin-top:24px">Les autres diagrammes sont listés dans <code>docs/README.md</code>.</p>

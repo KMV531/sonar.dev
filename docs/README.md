@@ -30,7 +30,8 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 | **Préparer un sujet** | Trouver ses alias, ses mots de contexte et son dépôt officiel : depuis le catalogue pour un sujet connu, sinon avec un appel à Groq vérifié par le code | `server/topics/` |
 | **Entonnoir** | La suite d'étapes qui fait passer, par exemple, 4 900 articles à 12 histoires | `server/ranking/` |
 | **Maturation** | L'attente de quelques heures pour qu'une discussion accumule ses votes | `server/ranking/maturation.ts` |
-| **Rattrapage** | Les 7 derniers jours collectés d'un coup au premier lancement, ou pour un sujet ajouté | tâche `backfill` |
+| **Sources dédiées** | Les sources d'un de tes sujets : les versions de son dépôt, les failles de ses paquets (OSV), son flux officiel, une recherche Hacker News | `server/topics/sources.ts` |
+| **Rattrapage** | Les 7 derniers jours d'une source nouvelle, lus au passage suivant de la collecte : au premier lancement, ou pour un sujet ajouté. Pas de tâche à part | `server/collection/store.ts` |
 
 ---
 
@@ -39,7 +40,7 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 | Brique | Rôle | Offre gratuite |
 |---|---|---|
 | **Next.js 16**, shadcn, Tailwind 4 | L'interface, la palette ⌘K, le détail des histoires | Vercel Hobby |
-| **Inngest** | Lance et relance tout ce qui tourne sans toi : collecte, tri, cartes, alertes, préparation des sujets. Les fonctions tournent sur Vercel | 50 000 exécutions par mois |
+| **Inngest** | Lance et relance tout ce qui tourne sans toi : collecte, tri, cartes, alertes. Les fonctions tournent sur Vercel | 50 000 exécutions par mois |
 | **Neon** + Prisma 7 | La base Postgres | 1 Go, 100 heures de calcul par mois |
 | **Groq** | `gpt-oss-20b` note l'importance, `gpt-oss-120b` écrit les cartes et les détails, et prépare les sujets inconnus | Quotas journaliers par modèle |
 | **Better Auth** | La connexion : e-mail, mot de passe, et un code par e-mail pour confirmer l'adresse ou changer de mot de passe | Open source |
@@ -61,7 +62,7 @@ Ils sont dans [`designs/`](designs/). Ce sont des pages HTML : ouvre-les dans un
 | 3 | [Acteurs](designs/03-acteurs.html) | Tes actions et celles des tâches de fond | …qui fait quoi |
 | 4 | [Entités](designs/04-entites.html) | Les 10 tables, leurs liens, leur durée de vie | …ce qu'on stocke |
 | 5 | [Collecte](designs/05-collecte.html) | Un passage de collecte pas à pas, et une journée type | …ce qui se passe toutes les 30 minutes |
-| 6 | [Ajouter un sujet](designs/06-sujets.html) | La palette ⌘K sans IA, puis l'ajout d'un sujet : catalogue ou Groq, vérification, rattrapage | …comment sonar apprend un nouveau sujet |
+| 6 | [Ajouter un sujet](designs/06-sujets.html) | La palette ⌘K sans IA, puis l'ajout d'un sujet : catalogue ou Groq, vérification, sources dédiées lues sur 7 jours | …comment sonar apprend un nouveau sujet |
 | 7 | [Arborescence](designs/07-arborescence.html) | Les dossiers du code, les URL, les variables d'environnement | …où ranger un fichier |
 
 **La maquette** de l'interface est sur claude.ai : https://claude.ai/artifact/S1dhMDBTfzTNEL56fginDJ. Sa version 0.3 montre 7 écrans, cliquables en mode Play :
@@ -123,6 +124,6 @@ Et à vérifier au début de l'étape 0 :
 | **0. Socle** | shadcn et le thème sombre, Prisma et Neon avec le schéma du diagramme 4, connexion Better Auth, premier test de Trigger.dev avec Prisma (remplacé par Inngest à l'étape 1.2) |
 | **1. Collecte et brief brut** | Les sources des trois radars, le filtre de base, la maturation, le regroupement en histoires, un premier brief trié par votes |
 | **2. IA** | Notes d'importance par lots, cartes des histoires retenues, détail à l'ouverture |
-| **3. Tes sujets** | Premier lancement, catalogue des sujets, ajout d'un sujet (préparation et rattrapage), bonus dans le score, vue « Depuis ta dernière visite » |
+| **3. Tes sujets** | 3.1 : catalogue et repérage des sujets, bonus dans le score. 3.2 : Réglages « Tes sujets », préparation d'un sujet inconnu, sources dédiées. 3.3 : premier lancement, vue « Depuis ta dernière visite » |
 | **4. PWA et alertes** | Installation, service worker, push sur faille ou version majeure, heures calmes |
 | **5. Carnet et ⌘K** | Garder, notes, export Markdown, palette ⌘K (recherche plein texte, suivre un sujet) |
