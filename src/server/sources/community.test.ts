@@ -54,6 +54,23 @@ describe("fetchHackerNews", () => {
     expect(matcher.test("LLMOps for beginners")).toBe(false);
   });
 
+  test("recherche : un terme lent est sauté, les autres donnent leurs articles", async () => {
+    const timeout = new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    const fetchMock = vi.fn().mockImplementation(async (url: string) => {
+      const query = new URL(url).searchParams.get("query");
+      if (query === "GPT") throw timeout;
+      return json({ hits: [{ objectID: query, title: `${query} news`, url: `https://x.dev/${query}`, points: 40, created_at: "2026-12-25T08:00:00Z" }] });
+    });
+    const outcome = await fetchHackerNews("search:GPT|Claude|Gemini", { fetch: fetchMock, now: new Date("2026-12-25T12:00:00Z") });
+    if (outcome.status !== "ok") throw new Error("attendu ok");
+    expect(outcome.items.map((item) => item.url)).toEqual(["https://x.dev/Claude", "https://x.dev/Gemini"]);
+  });
+
+  test("recherche : la source n'échoue que si tous ses termes échouent", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new DOMException("The operation was aborted due to timeout", "TimeoutError"));
+    await expect(fetchHackerNews("search:GPT|Claude", { fetch: fetchMock, now: new Date("2026-12-25T12:00:00Z") })).rejects.toThrow(/timeout/);
+  });
+
   test("refuse un identifiant inconnu", async () => {
     await expect(fetchHackerNews("nimporte", {})).rejects.toThrow(/inconnu/);
   });

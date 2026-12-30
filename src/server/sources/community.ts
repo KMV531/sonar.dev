@@ -82,16 +82,24 @@ export const fetchHackerNews: Fetcher = async (identifier, context) => {
   // À la suite, les 10 termes de l'IA prennent une trentaine de secondes : le passage a
   // jusqu'à 300 s (route /api/inngest).
   // Pas d'ETag ici : les votes changent à chaque passage, c'est justement ce qu'on veut suivre.
+  // Un terme lent ou en erreur est sauté : ses articles reviendront au passage suivant, la
+  // recherche couvrant 48 h. La source n'échoue que si tous ses termes échouent (vu deux fois
+  // le 30 décembre : un seul terme lent faisait échouer les 10 de l'IA).
   const seen = new Map<string, RawItem>();
+  const failures: unknown[] = [];
   for (const url of urls) {
-    const fetched = await getJson<{ hits: HnHit[] }>(url, { ...context, etag: null });
-    if (fetched.status !== "ok") continue;
+    const fetched = await getJson<{ hits: HnHit[] }>(url, { ...context, etag: null }).catch((error: unknown) => {
+      failures.push(error);
+      return null;
+    });
+    if (fetched?.status !== "ok") continue;
     for (const hit of fetched.data.hits ?? []) {
       const item = hnItem(hit);
       if (!item || seen.has(item.url) || (matcher && !matcher.test(item.title))) continue;
       seen.set(item.url, item);
     }
   }
+  if (failures.length === urls.length) throw failures[0];
   return { status: "ok", items: [...seen.values()], etag: null };
 };
 
