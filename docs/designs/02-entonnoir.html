@@ -95,7 +95,7 @@ td.nw{white-space:nowrap}
 <div class="wrap">
 <h1>L'entonnoir : de 4 900 articles à 12 histoires</h1>
 <p>Chaque étape élimine des articles, de la moins chère à la plus chère. L'IA ne voit que ce qui a passé les filtres, et n'écrit des cartes que pour ce qui entre dans ton brief.</p>
-<p class="small">Diagramme 2, version 0.3 du 22 décembre 2026 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
+<p class="small">Diagramme 2, version 0.4 du 30 décembre 2026 : sans Reddit, les seuils de votes sont ceux de HN, Lobsters et dev.to, relevés sur la première semaine de collecte ; une discussion attend son seuil sans délai fixe, et l'importance est provisoire tant que l'IA ne note pas (étape 2). Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», une liste où tu mets une techno, une stack ou un thème. Les chiffres sont un exemple illustratif : une journée ordinaire, tous radars confondus.</p>
 
 <div class="fun" role="img" aria-label="Entonnoir : 4 900 articles collectés, 1 200 après le filtre de base, 760 après la maturation, 400 histoires après le regroupement, 55 bien notées par l'IA, 12 dans le brief.">
 <div class="fh"><span>Étape</span><span>Articles restants, à l'échelle</span><span>Restent</span></div>
@@ -103,13 +103,13 @@ td.nw{white-space:nowrap}
 <div class="fr"><div class="st"><b>Sources des radars</b><span>34 sources pour Web, Mobile et IA, plus les sources dédiées à tes sujets : versions GitHub de Next.js, alertes de sécurité de PHP…</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
 <div class="tr"><div class="bar" style="width:100%"></div></div><div class="n"><b>4 900</b><span>collectés</span></div></div>
 
-<div class="fr"><div class="st"><b>Filtre de base</b><span>Langue, offres d'emploi, demandes d'aide («&nbsp;comment faire…&nbsp;»), contenus trop courts, liens déjà vus.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="fr"><div class="st"><b>Filtre de base</b><span>Autre alphabet, offres d'emploi, demandes d'aide («&nbsp;comment faire…&nbsp;»), titres d'un seul mot, liens déjà vus. Les sources officielles n'y passent pas.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
 <div class="tr"><div class="bar" style="width:24.5%"></div></div><div class="n"><b>1 200</b><span>−3 700</span></div></div>
 
-<div class="fr"><div class="st"><b>Maturation</b><span>Les discussions attendent 6 h leurs votes : 30 points sur HN, 50 sur Reddit. Les sources officielles passent tout de suite.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
+<div class="fr"><div class="st"><b>Maturation</b><span>Les discussions attendent leurs votes : 30 points sur HN, 10 sur Lobsters, 20 réactions sur dev.to. Les sources officielles et les blogs passent tout de suite.</span><div class="tags"><span class="tag">code, gratuit</span></div></div>
 <div class="tr"><div class="bar" style="width:15.5%"></div></div><div class="n"><b>760</b><span>−440</span></div></div>
 
-<div class="fr"><div class="st"><b>Regroupement</b><span>Même URL ou titres proches sur 72 h : une seule histoire, plusieurs sources.</span><div class="tags"><span class="tag">Postgres, pg_trgm</span></div></div>
+<div class="fr"><div class="st"><b>Regroupement</b><span>Même URL ou titres proches sur 72 h : une seule histoire, plusieurs sources.</span><div class="tags"><span class="tag">code, calcul de pg_trgm</span></div></div>
 <div class="tr"><div class="bar" style="width:8.2%"></div></div><div class="n"><b>400</b><span>histoires</span></div></div>
 
 <div class="fr"><div class="st"><b>Note de l'IA</b><span>gpt-oss-20b lit le titre et l'extrait, 20 par appel : est-ce qu'un développeur web, mobile ou IA doit le savoir ? Il repère aussi les technos citées.</span><div class="tags"><span class="tag ai">Groq, 20 appels</span><span class="tag ai">réglé par tes retours</span></div></div>
@@ -135,10 +135,10 @@ puis + 0,15 si l'histoire touche un de tes sujets, sans dépasser 1</pre>
 <table class="stack">
 <thead><tr><th>Terme</th><th>Plage</th><th>D'où ça vient</th></tr></thead>
 <tbody>
-<tr><td>importance</td><td class="nw">0 à 1</td><td>Note de l'IA sur 3, × 0,5 si redite, × 0,3 si marketing</td></tr>
+<tr><td>importance</td><td class="nw">0 à 1</td><td>Note de l'IA sur 3, × 0,5 si redite, × 0,3 si marketing. En attendant l'IA (étape 2) : 1, sauf un avis de sécurité 0,5, une version mineure 0,7 et une corrective 0,4</td></tr>
 <tr><td>confiance</td><td class="nw">0,3 à 1</td><td>Officielle 1, communauté 0,7, blog 0,5 au départ, puis tes retours</td></tr>
 <tr><td>fraîcheur</td><td class="nw">0 à 1</td><td>0,5 puissance (âge ÷ demi-vie), voir la courbe</td></tr>
-<tr><td>votes</td><td class="nw">0 à 1</td><td>log10 des points HN ou Reddit ÷ 3 : 1 000 points donnent 1</td></tr>
+<tr><td>votes</td><td class="nw">0 à 1</td><td>log10 des votes HN, Lobsters ou dev.to ÷ 3 : 1 000 points donnent 1. Seules les discussions en ont</td></tr>
 <tr><td>sources</td><td class="nw">0 à 1</td><td>(sources de l'histoire − 1) ÷ 3 : 4 sources donnent 1</td></tr>
 <tr><td>sujets</td><td class="nw">0 ou 0,15</td><td>Un de tes sujets est concerné : une techno, une stack ou un thème</td></tr>
 </tbody>
@@ -272,9 +272,9 @@ carte de h1 :
 <tr><td>Alertes push</td><td>Faille ou version majeure qui touche tes sujets</td><td>Réglages</td></tr>
 <tr><td>Heures calmes</td><td>22 h à 8 h</td><td>Réglages</td></tr>
 <tr><td>Faille critique la nuit</td><td>Prévenir quand même, malgré les heures calmes</td><td>Réglages</td></tr>
-<tr><td>Maturation des discussions</td><td>6 h</td><td>Code</td></tr>
-<tr><td>Seuils de votes</td><td>30 points sur HN, 50 sur Reddit</td><td>Code</td></tr>
-<tr><td>Fenêtre de regroupement</td><td>72 h, titres similaires à 0,6 (pg_trgm)</td><td>Code</td></tr>
+<tr><td>Maturation des discussions</td><td>Jusqu'au seuil de votes, relus à chaque passage tant que la source rend l'article (48 h pour les recherches HN)</td><td>Code</td></tr>
+<tr><td>Seuils de votes</td><td>30 points sur HN, 10 sur Lobsters, 20 réactions sur dev.to</td><td>Code</td></tr>
+<tr><td>Fenêtre de regroupement</td><td>72 h, titres similaires à 0,6 (le calcul de pg_trgm, refait en TypeScript)</td><td>Code</td></tr>
 <tr><td>Note IA minimale</td><td>2 sur 3</td><td>Code</td></tr>
 <tr><td>Minimum par radar</td><td>2 histoires</td><td>Code</td></tr>
 <tr><td>Bonus sujets</td><td>+0,15, et au plus la moitié du brief</td><td>Code</td></tr>

@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, inngest, server</h1>
 <p><code>src/app</code> répond quand tu attends, <code>src/inngest</code> travaille sans toi, et <code>src/server</code> est partagé entre les deux. Tout tourne sur Vercel : Inngest appelle les fonctions de fond par la route <code>/api/inngest</code>. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.5 du 28 décembre 2026 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.6 du 30 décembre 2026 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>routes Vercel : pages, API, server actions</span>
 <span><i style="background:#4ff0b8"></i>fonctions de fond, lancées par Inngest</span>
@@ -118,7 +118,7 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td>2. Entonnoir</td><td><code>server/ranking/</code>, <code>server/ai/prompts/score.ts</code> et <code>card.ts</code></td></tr>
 <tr><td>3. Acteurs</td><td>Tes actions dans <code>features/*/actions.ts</code>, les tâches de fond dans <code>inngest/</code></td></tr>
 <tr><td>4. Entités</td><td><code>prisma/schema.prisma</code></td></tr>
-<tr><td>5. Collecte</td><td><code>inngest/collect-sources.ts</code> et <code>server/collection/</code>, puis <code>rank-items.ts</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
+<tr><td>5. Collecte</td><td><code>inngest/collect-sources.ts</code> et <code>server/collection/</code>, puis <code>rank-items.ts</code> et <code>server/stories/</code>, <code>write-cards.ts</code> et <code>send-alerts.ts</code></td></tr>
 <tr><td>6. Ajouter un sujet</td><td><code>app/api/search/</code>, <code>features/palette/</code>, <code>features/topics/</code>, <code>server/topics/</code> et <code>inngest/backfill.ts</code></td></tr>
 <tr><td>Maquette</td><td><code>components/</code> et <code>features/*/components/</code></td></tr>
 </tbody>
@@ -207,6 +207,8 @@ const T=[
 [4,'sync.ts','s','recopie les sources de radars.ts en base, à chaque passage'],
 [4,'run.ts','s','un passage : toutes les sources, par lots de 6'],
 [4,'store.ts','s','articles neufs des 7 derniers jours, votes à jour'],
+[3,'stories/','s','les lectures et écritures du tri'],
+[4,'rank.ts','s','un passage de rank-items : ranger, puis recalculer la semaine'],
 [3,'ai/','s',''],
 [4,'groq.ts','s','le seul fichier qui parle à Groq'],
 [4,'prompts/','s','score, card, details, topic'],
@@ -219,18 +221,19 @@ const T=[
 [4,'rss.ts, community.ts, github.ts','s','RSS, Atom, arXiv ; HN, Lobsters, dev.to ; versions et failles GitHub'],
 [4,'canonical-url.ts','s','URL canonique, pour dédoublonner'],
 [3,'ranking/','s','l’entonnoir, en fonctions pures et testées'],
-[4,'noise.ts','s','le filtre de base : langue, emplois, demandes d’aide'],
+[4,'noise.ts','s','le filtre de base : alphabet, emplois, demandes d’aide'],
 [4,'topics.ts','s','repère ce qui touche tes sujets : alias, contexte'],
 [4,'maturation.ts','s','l’attente des votes'],
-[4,'cluster.ts','s','le regroupement en histoires'],
+[4,'cluster.ts','s','le regroupement en histoires, avec le calcul de pg_trgm'],
 [4,'score.ts','s','la formule du diagramme 2'],
+[4,'story.ts','s','une histoire d’après ses articles : titre, radar, étape, score'],
 [4,'brief.ts','s','taille du brief, 2 par radar, tes sujets d’abord'],
 [4,'catch-up.ts','s','« depuis ta dernière visite »'],
 [3,'push/send.ts','s','web-push signé VAPID'],
 [2,'inngest/','t','fonctions de fond Inngest : elles orchestrent'],
 [3,'client.ts','t','le client : Dev Server en local, Inngest Cloud ailleurs'],
 [3,'collect-sources.ts','t','cron, toutes les 30 min, en production'],
-[3,'rank-items.ts','t','après chaque collecte'],
+[3,'rank-items.ts','t','lancée par collect-sources, après chaque collecte'],
 [3,'write-cards.ts','t','cartes des histoires retenues'],
 [3,'send-alerts.ts','t','si ça touche tes sujets'],
 [3,'backfill.ts','t','prépare un sujet ajouté, puis rattrape 7 jours'],

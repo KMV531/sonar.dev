@@ -71,8 +71,8 @@ td:first-child{font-weight:600}
 <header class="band top">
 <div class="wrap">
 <h1>Toutes les 30 minutes, quatre tâches à la suite</h1>
-<p><code>collect-sources</code> ramène les nouveautés des trois radars, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure quelques dizaines de secondes, presque tout en attente réseau.</p>
-<p class="small">Diagramme 5, version 0.4 du 28 décembre 2026 : les tâches deviennent des fonctions Inngest. Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
+<p><code>collect-sources</code> ramène les nouveautés des trois radars, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure environ une minute, presque tout en attente réseau.</p>
+<p class="small">Diagramme 5, version 0.5 du 30 décembre 2026 : le filtre de base passe dans la collecte, et le rattachement à une histoire dans <code>rank-items</code>, lancé par la collecte. Version 0.4 : les tâches deviennent des fonctions Inngest. Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
 <figure>
 <div class="dia" id="seq"></div>
 <figcaption>Un passage complet. Les traits pleins sont des appels, les pointillés des réponses, les boucles des calculs faits sur place. Chaque bande de fond correspond à une fonction Inngest, lancée par la précédente.</figcaption>
@@ -91,8 +91,8 @@ td:first-child{font-weight:600}
 <div>
 <h2>Les règles d'un passage</h2>
 <ul class="rules">
-<li><b>Un seul passage à la fois.</b> La file de <code>collect-sources</code> n'accepte qu'un run : si un passage traîne, le suivant attend au lieu de doubler le travail.</li>
-<li><b>Le regroupement se fait dès l'arrivée.</b> Un article rejoint son histoire tout de suite ; l'entonnoir du diagramme 2 le compte simplement après la maturation.</li>
+<li><b>Un seul passage à la fois.</b> <code>collect-sources</code> n'accepte qu'un run : si un passage traîne, le suivant est sauté au lieu de doubler le travail.</li>
+<li><b>Le regroupement se fait au même passage.</b> Juste après la collecte, <code>rank-items</code> range chaque nouvel article dans son histoire ; l'entonnoir du diagramme 2 le compte simplement après la maturation. La maturation se décide à chaque passage, sur les votes du moment.</li>
 <li><b>Une histoire déjà vue ne revient pas.</b> Si une nouvelle source en parle, elle la renforce : <code>sourcesCount</code> +1 et le score est recalculé.</li>
 <li><b>Le brief du jour, ce sont 10 à 15 histoires</b> (selon ton réglage), recalculées à chaque passage : celles qui touchent tes sujets d'abord, puis au moins 2 par radar actif, puis les meilleurs scores. Une histoire gardée reste dans ton carnet, même si elle sort du brief.</li>
 <li><b>Les cartes ne sont écrites que pour les histoires retenues.</b> Les centaines d'autres n'ont jamais de texte généré : c'est ce qui tient le quota de Groq.</li>
@@ -136,16 +136,15 @@ const M=[
 [2,0,'304 ou nouveaux éléments',1],
 [0,2,'votes des discussions en maturation'],
 [2,0,'points et commentaires',1],
-[0,0,'URL canonique, langue, extrait court'],
-[0,1,'upsert Item (URL unique)'],
-[0,1,'rattacher à une Story'],
-[0,0,'déclenche rank-items',0,1],
-[0,1,'nouvelles histoires, tes sujets'],
-[0,0,'filtre de base, alias de tes sujets'],
-[0,1,'radar, liens StoryTopic'],
+[0,0,'URL canonique, filtre de base'],
+[0,1,'Item (URL unique par source), votes'],
+[0,0,'lance rank-items',0,1],
+[0,1,'articles en attente, histoires des 72 h'],
+[0,0,'regroupement, alias de tes sujets'],
+[0,1,'Story, radar, liens StoryTopic'],
 [0,3,'lot de 20 histoires prêtes à noter'],
 [3,0,'importance, type, technos (JSON)',1],
-[0,0,'score, puis sélection du brief'],
+[0,0,'maturation, score, sélection du brief'],
 [0,1,'scores, stage IN_BRIEF'],
 [0,3,'cartes des histoires retenues (120b)'],
 [3,0,'ce qui s\u2019est passé, pourquoi, contexte',1],
@@ -154,7 +153,7 @@ const M=[
 [0,4,'web-push signé VAPID',0,1],
 [4,5,'notification',0,1]
 ];
-const PH=[['collect-sources',0,9],['rank-items',10,16],['write-cards',17,19],['send-alerts',20,22]];
+const PH=[['collect-sources',0,8],['rank-items',9,15],['write-cards',16,18],['send-alerts',19,21]];
 const W=1040,m=90,n=P.length,dx=(W-2*m)/(n-1),X=i=>m+i*dx,top=20,st=36,y0=110,H=y0+(M.length-1)*st+40;
 let b=`<defs><marker id="sk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ac"/></marker></defs>`;
 PH.forEach(([name,i,j])=>{const ya=y0+i*st-20,yb=y0+j*st+11;b+=`<rect x="4" y="${ya}" width="${W-8}" height="${yb-ya}" rx="8" class="phase"/>`+tx((X(4)+X(5))/2,ya+18,name,'m ac','middle');});
@@ -164,7 +163,7 @@ if(f===t){b+=`<path class="${c}" d="M${x1},${y-8}H${x1+34}V${y+6}H${x1+3}" marke
 else{const g=x2>x1?-3:3;b+=`<path class="${c}" d="M${x1},${y}H${x2+g}" marker-end="${me}"/>`+tx((x1+x2)/2,y-7,s,tc,'middle');}
 });
 const el=document.getElementById('seq');
-if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence d'un passage : collect-sources demande à Neon les sources à rafraîchir, interroge les sources en parallèle avec leur ETag, rafraîchit les votes des discussions en maturation, enregistre les articles et les rattache à une histoire ; rank-items filtre le bruit, repère ce qui touche tes sujets, fait noter les histoires prêtes par Groq par lots de 20, calcule les scores et choisit le brief ; write-cards fait écrire les cartes des histoires retenues ; send-alerts envoie le push jusqu'à toi si une histoire touche tes sujets.")}">${b}</svg>`;
+if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence d'un passage : collect-sources demande à Neon les sources à rafraîchir, interroge les sources en parallèle avec leur ETag, rafraîchit les votes des discussions en maturation, écarte le bruit et enregistre les articles ; rank-items les rattache à une histoire, repère ce qui touche tes sujets, fait noter les histoires prêtes par Groq par lots de 20, calcule les scores et choisit le brief ; write-cards fait écrire les cartes des histoires retenues ; send-alerts envoie le push jusqu'à toi si une histoire touche tes sujets.")}">${b}</svg>`;
 
 const s=document.getElementById('day');
 const draw=()=>{

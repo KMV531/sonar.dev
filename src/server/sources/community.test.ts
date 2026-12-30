@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 
-import { fetchDevto, fetchHackerNews, fetchLobsters } from "./community";
+import { fetchDevto, fetchHackerNews, fetchLobsters, titleMatcher } from "./community";
 
 const json = (data: unknown) => new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } });
 
@@ -32,6 +32,26 @@ describe("fetchHackerNews", () => {
     expect(firstUrl.searchParams.get("restrictSearchableAttributes")).toBe("title");
     expect(firstUrl.searchParams.get("numericFilters")).toBe(`created_at_i>${now.getTime() / 1000 - 48 * 3600}`);
     expect(outcome.status === "ok" && outcome.items).toHaveLength(1);
+  });
+
+  test("recherche : ne garde que les titres qui contiennent un terme en entier", async () => {
+    const hits = [
+      { objectID: "1", title: "New iOS 27 beta for developers", url: "https://a.dev/1", points: 40, created_at: "2026-12-25T08:00:00Z" },
+      { objectID: "2", title: "macOS Tahoe review", url: "https://a.dev/2", points: 80, created_at: "2026-12-25T08:00:00Z" },
+      { objectID: "3", title: "Windows 3.1 source code from OS/2 leaked", url: "https://a.dev/3", points: 156, created_at: "2026-12-25T08:00:00Z" },
+      { objectID: "4", title: "Changes to the App Store rules", url: "https://a.dev/4", points: 12, created_at: "2026-12-25T08:00:00Z" },
+    ];
+    const fetchMock = vi.fn().mockImplementation(async () => json({ hits }));
+    const outcome = await fetchHackerNews("search:iOS|App Store", { fetch: fetchMock, now: new Date("2026-12-25T12:00:00Z") });
+    if (outcome.status !== "ok") throw new Error("attendu ok");
+    expect(outcome.items.map((item) => item.url)).toEqual(["https://a.dev/1", "https://a.dev/4"]);
+  });
+
+  test("titleMatcher : le terme en entier, au pluriel près, sans tenir compte de la casse", () => {
+    const matcher = titleMatcher(["LLM", "React Native"]);
+    expect(matcher.test("Why LLMs hallucinate")).toBe(true);
+    expect(matcher.test("react   native 0.80 is out")).toBe(true);
+    expect(matcher.test("LLMOps for beginners")).toBe(false);
   });
 
   test("refuse un identifiant inconnu", async () => {
