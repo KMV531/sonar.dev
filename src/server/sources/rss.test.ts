@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 
-import { fetchRss, MAX_ITEMS_PER_FEED, parseFeed } from "./rss";
+import { fetchRss, isVersionTitle, MAX_ITEMS_PER_FEED, parseFeed, VERSIONS_ONLY } from "./rss";
 
 const rss2 = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -110,5 +110,31 @@ describe("fetchRss", () => {
     const outcome = await fetchRss("https://www.php.net/feed.atom", { fetch: fetchMock });
     expect(outcome.status === "ok" && outcome.etag).toBe('"v2"');
     expect(outcome.status === "ok" && outcome.items).toHaveLength(2);
+  });
+
+  test("en mode « versions seulement », ne garde que les annonces de version de la source", async () => {
+    const news = `<rss version="2.0"><channel>
+      <item><title>pgbadger v14.0 has been released</title><link>https://www.postgresql.org/about/news/pgbadger-v140/</link><pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate></item>
+      <item><title>PostgreSQL 18.8, 17.13, 16.17 and 15.21 Released!</title><link>https://www.postgresql.org/about/news/postgresql-188/</link><pubDate>Thu, 11 Feb 2027 00:00:00 +0000</pubDate></item>
+      <item><title>pg_statviz 1.3: lock wait analysis for PostgreSQL 19</title><link>https://www.postgresql.org/about/news/pg-statviz-13/</link><pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate></item>
+    </channel></rss>`;
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(news));
+    const feed = `https://www.postgresql.org/news.rss${VERSIONS_ONLY}`;
+    const outcome = await fetchRss(feed, { name: "PostgreSQL", fetch: fetchMock });
+    // L'ancre n'est jamais envoyée : on demande le flux lui-même.
+    expect(fetchMock.mock.calls[0][0]).toBe("https://www.postgresql.org/news.rss");
+    expect(outcome.status === "ok" && outcome.items.map((item) => item.title)).toEqual([
+      "PostgreSQL 18.8, 17.13, 16.17 and 15.21 Released!",
+    ]);
+    // Sans le nom de la source, rien plutôt que tout.
+    const anonymous = await fetchRss(feed, { fetch: fetchMock });
+    expect(anonymous.status === "ok" && anonymous.items).toEqual([]);
+  });
+
+  test("une annonce de version : le nom de la source, puis un numéro", () => {
+    expect(isVersionTitle("PostgreSQL 19 Beta 1 Released!", "PostgreSQL")).toBe(true);
+    expect(isVersionTitle("Python 3.15.3 is now available", "Python")).toBe(true);
+    expect(isVersionTitle("PostgreSQL Code of Conduct Committee", "PostgreSQL")).toBe(false);
+    expect(isVersionTitle("Pgpool-II 4.8.0 released.", "PostgreSQL")).toBe(false);
   });
 });

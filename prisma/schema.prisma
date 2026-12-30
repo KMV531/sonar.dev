@@ -158,7 +158,8 @@ model Topic {
   repo         String?
   /// Ses paquets, « écosystème:nom » comme « npm:next », vérifiés dans leur registre : ses failles (OSV).
   packages     String[]  @default([])
-  /// Un flux officiel, quand le sujet n'a pas de dépôt utile (PostgreSQL). Catalogue seulement.
+  /// Un flux officiel, quand le sujet n'a pas de dépôt utile (PostgreSQL) : seules ses annonces
+  /// de version sont gardées. Catalogue seulement.
   feed         String?
   /// Vide tant que le sujet n'est pas préparé (catalogue ou Groq, puis vérification).
   preparedAt   DateTime?

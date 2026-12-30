@@ -56,8 +56,9 @@ describe("les sources officielles des sujets du catalogue répondent", () => {
     topicReport.push(
       `${source.type.padEnd(15)} ${String(outcome.items.length).padStart(3)}  ${source.identifier.padEnd(42)} ${first ? `${first.publishedAt.toISOString().slice(0, 10)} ${first.title.slice(0, 70)}` : "—"}`,
     );
-    // Une faille n'est rendue que si elle date de moins de 7 jours : souvent aucune.
-    if (source.type !== "OSV") expect(outcome.items.length).toBeGreaterThan(0);
+    // Une faille n'est rendue que si elle date de moins de 7 jours, une annonce de version
+    // que si elle est parmi les derniers articles du flux : souvent aucune des deux.
+    if (source.type !== "OSV" && source.type !== "RSS") expect(outcome.items.length).toBeGreaterThan(0);
     for (const item of outcome.items) expect(item.url).toMatch(/^https?:\/\//);
   });
 

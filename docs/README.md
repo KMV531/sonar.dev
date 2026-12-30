@@ -30,7 +30,7 @@ Tout tourne sur des **offres gratuites, sans carte bancaire**. Quand un quota es
 | **Préparer un sujet** | Trouver ses alias, ses mots de contexte et son dépôt officiel : depuis le catalogue pour un sujet connu, sinon avec un appel à Groq vérifié par le code | `server/topics/` |
 | **Entonnoir** | La suite d'étapes qui fait passer, par exemple, 4 900 articles à 12 histoires | `server/ranking/` |
 | **Maturation** | L'attente de quelques heures pour qu'une discussion accumule ses votes | `server/ranking/maturation.ts` |
-| **Sources dédiées** | Les sources d'un de tes sujets : les versions de son dépôt, les failles de ses paquets (OSV), son flux officiel, une recherche Hacker News | `server/topics/sources.ts` |
+| **Sources dédiées** | Les sources d'un de tes sujets : les versions de son dépôt, les failles de ses paquets (OSV), les annonces de version de son flux officiel, une recherche Hacker News | `server/topics/sources.ts` |
 | **Rattrapage** | Les 7 derniers jours d'une source nouvelle, lus au passage suivant de la collecte : au premier lancement, ou pour un sujet ajouté. Pas de tâche à part | `server/collection/store.ts` |
 
 ---
