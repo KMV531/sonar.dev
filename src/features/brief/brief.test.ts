@@ -104,6 +104,13 @@ describe("toStoryView", () => {
     expect(view.type).toEqual({ label: "Faille", warning: true });
   });
 
+  test("la carte de l'IA, si elle est complète", () => {
+    const base = { id: "s4", title: "x", radar: "WEB" as const, type: null, firstSeenAt: now, items: [item("PHP", "RSS", 1, null, "Extrait.")] };
+    expect(toStoryView({ ...base, card: { passe: "A.", pourquoi: "B.", contexte: null } }, now).card).toEqual({ passe: "A.", pourquoi: "B.", contexte: null });
+    expect(toStoryView({ ...base, card: { miseDeCote: "2026-12-30" } }, now).card).toBeNull();
+    expect(toStoryView(base, now).excerpt).toBe("Extrait.");
+  });
+
   test("ni votes sous le seuil, ni extrait fait de liens", () => {
     const view = toStoryView(
       { id: "s3", title: "x", radar: "WEB", type: null, firstSeenAt: now, items: [item("Hacker News", "HACKERNEWS", 0.7, 3, "https://a.com/1 https://b.com/2")] },

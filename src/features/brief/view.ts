@@ -1,5 +1,7 @@
 import type { Radar, SourceType, StoryType } from "@/generated/prisma/enums";
 import { formatCount, timeAgo } from "@/lib/format";
+import { readStoryCard, type StoryCard } from "@/server/ai/schemas";
+import { TODAY_HOURS } from "@/server/ranking/brief";
 import { VOTE_THRESHOLDS } from "@/server/ranking/maturation";
 
 // Ce que le brief affiche, tiré des histoires et de leurs articles. Des fonctions pures :
@@ -8,7 +10,7 @@ import { VOTE_THRESHOLDS } from "@/server/ranking/maturation";
 export type BriefPeriod = "today" | "week";
 
 export const PERIODS: Record<BriefPeriod, { label: string; hours: number; param?: string }> = {
-  today: { label: "Aujourd\u2019hui", hours: 24 },
+  today: { label: "Aujourd\u2019hui", hours: TODAY_HOURS },
   week: { label: "Cette semaine", hours: 7 * 24, param: "semaine" },
 };
 
@@ -52,6 +54,8 @@ export type BriefStory = {
   radar: Radar;
   type: StoryType | null;
   firstSeenAt: Date;
+  /** La carte écrite par l'IA (Story.card), à vérifier avant de l'afficher. */
+  card?: unknown;
   items: BriefItem[];
 };
 
@@ -61,6 +65,8 @@ export type StoryView = {
   /** Le lien de la source la plus sûre. */
   url: string;
   excerpt: string | null;
+  /** La carte de l'IA ; sans elle, l'extrait de la source tient lieu de résumé. */
+  card: StoryCard | null;
   radar: (typeof RADARS)[number];
   type: { label: string; warning: boolean } | null;
   age: string;
@@ -121,6 +127,7 @@ export function toStoryView(story: BriefStory, now: Date): StoryView {
     url: sorted[0]?.url ?? "#",
     // Le texte d'un post HN est parfois une liste de liens : ce n'est pas un résumé.
     excerpt: sorted.find((item) => item.excerpt && !/^https?:\/\//.test(item.excerpt))?.excerpt ?? null,
+    card: readStoryCard(story.card),
     radar,
     type: story.type ? { label: TYPE_LABELS[story.type], warning: story.type === "VULNERABILITY" } : null,
     age: timeAgo(story.firstSeenAt, now),

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import type { StoryView } from "../view";
 
 /**
- * Une histoire du brief. En attendant les cartes de l'IA (étape 2), l'extrait de la source
- * tient lieu de résumé, et le titre mène à la source.
+ * Une histoire du brief : sa carte (ce qui s'est passé, pourquoi ça compte, le contexte),
+ * ou l'extrait de la source tant qu'elle n'en a pas. Le titre mène à la source.
  */
 export function StoryCard({ story }: { story: StoryView }) {
   return (
@@ -30,7 +30,21 @@ export function StoryCard({ story }: { story: StoryView }) {
           {story.title}
         </a>
       </h2>
-      {story.excerpt && <p className="max-w-[70ch] text-[15px] leading-relaxed text-subtle">{story.excerpt}</p>}
+      {story.card ? (
+        <>
+          <p className="max-w-[70ch] text-[15px] leading-relaxed text-subtle">{story.card.passe}</p>
+          <p className="mt-2 max-w-[70ch] text-[15px] leading-relaxed text-subtle">
+            <b className="font-semibold text-white">Pourquoi ça compte.</b> {story.card.pourquoi}
+          </p>
+          {story.card.contexte && (
+            <p className="mt-3 max-w-[70ch] rounded-[10px] bg-white/4 px-3 py-2 text-[13px] text-subtle">
+              <span className="text-muted-foreground">Contexte :</span> {story.card.contexte}
+            </p>
+          )}
+        </>
+      ) : (
+        story.excerpt && <p className="max-w-[70ch] text-[15px] leading-relaxed text-subtle">{story.excerpt}</p>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <span className="flex-1 text-[13px] text-muted-foreground">{story.meta}</span>
         <a

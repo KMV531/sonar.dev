@@ -13,6 +13,8 @@ export const BRIEF_SIZES: Record<BriefSize, { min: number; max: number }> = {
   LARGE: { min: 20, max: 25 },
 };
 export const MIN_PER_RADAR = 2;
+/** « Aujourd'hui » : les dernières 24 h, glissantes. */
+export const TODAY_HOURS = 24;
 /** La note minimale de l'IA, sur 3 : en dessous, l'histoire ne vaut pas ton temps. */
 export const MIN_IMPORTANCE = 2;
 /**

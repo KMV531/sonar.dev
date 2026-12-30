@@ -210,7 +210,7 @@ Histoires (lot de 10)
 </div>
 <div>
 <h2>Ce qu'elle rend, puis la carte</h2>
-<p>Une ligne par histoire, validée par un schéma. Puis, pour les seules histoires retenues, <code>gpt-oss-120b</code> écrit la carte.</p>
+<p>Une ligne par histoire, validée par un schéma. Puis, pour les seules histoires retenues, <code>gpt-oss-120b</code> écrit la carte, 5 par appel, à partir du titre et des extraits seulement : sans extrait, elle dit ce que le titre annonce, sans rien inventer.</p>
 <pre>[
   {"id": "h1", "importance": 3, "nouveaute": "neuf",
    "fond": "solide", "type": "faille", "radar": "web",
@@ -226,7 +226,7 @@ carte de h1 :
 {"passe": "Une faille permet d'exécuter du code à distance…",
  "pourquoi": "PHP fait tourner une grande partie du web…",
  "contexte": "PHP est le langage côté serveur de WordPress…"}</pre>
-<p class="small" style="margin-top:12px">Coût mesuré le 30 décembre : un lot de 10 coûte environ 4 300 tokens. Une centaine d'histoires mûrissent chaque jour, soit une dizaine de lots et environ 50 000 tokens sur <code>gpt-oss-20b</code>, sur un quota de 100 requêtes et 200 000 tokens par jour. Et 12 à 15 cartes d'environ 1 500 tokens, soit environ 20 000 tokens sur <code>gpt-oss-120b</code>, plus environ 1 000 tokens, une seule fois, pour chaque sujet inconnu que tu ajoutes.</p>
+<p class="small" style="margin-top:12px">Coût mesuré le 30 décembre : un lot de 10 coûte environ 4 300 tokens. Une centaine d'histoires mûrissent chaque jour, soit une dizaine de lots et environ 50 000 tokens sur <code>gpt-oss-20b</code>, sur un quota de 100 requêtes et 200 000 tokens par jour. Et une vingtaine de cartes par jour, à environ 350 tokens chacune, soit 4 appels et moins de 10 000 tokens sur <code>gpt-oss-120b</code>, plus environ 1 000 tokens, une seule fois, pour chaque sujet inconnu que tu ajoutes.</p>
 </div>
 </div></section>
 
