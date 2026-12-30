@@ -93,3 +93,28 @@ export function readStoryCard(value: unknown): StoryCard | null {
   const result = storyCardSchema.safeParse(value);
   return result.success ? result.data : null;
 }
+
+/** Le détail d'une histoire (gpt-oss-120b), écrit à sa première ouverture. */
+export const detailsSchema = z.object({
+  resume: z.string(),
+  faits: z.array(z.object({ texte: z.string(), sources: z.array(z.number()) })),
+  pourquoi: z.string(),
+  glossaire: z.array(z.object({ terme: z.string(), definition: z.string() })),
+});
+
+/** Le détail tel que gardé dans Story.details, avec les sources dans l'ordre de leurs numéros. */
+export const storyDetailsSchema = z.object({
+  resume: z.string().min(1),
+  faits: z.array(z.object({ texte: z.string().min(1), sources: z.array(z.number().int().min(1)) })),
+  pourquoi: z.string().min(1),
+  glossaire: z.array(z.object({ terme: z.string().min(1), definition: z.string().min(1) })),
+  sources: z.array(z.object({ url: z.string(), titre: z.string(), nom: z.string() })),
+  ecritLe: z.string(),
+});
+
+export type StoryDetails = z.infer<typeof storyDetailsSchema>;
+
+export function readStoryDetails(value: unknown): StoryDetails | null {
+  const result = storyDetailsSchema.safeParse(value);
+  return result.success ? result.data : null;
+}

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AppHeader } from "@/components/app-header";
 import { GlassPanel } from "@/components/glass-panel";
-import { SonarLogo } from "@/components/sonar-logo";
-import { SessionRefresh, SignOutButton } from "@/features/auth/components/session-controls";
+import { SessionRefresh } from "@/features/auth/components/session-controls";
 import { PeriodTabs, RadarFilter } from "@/features/brief/components/brief-controls";
 import { CollectionStatus } from "@/features/brief/components/collection-status";
 import { StoryCard } from "@/features/brief/components/story-card";
@@ -13,24 +13,13 @@ import { briefHref, PERIODS, readBriefParams } from "@/features/brief/view";
 import { formatCount, plural } from "@/lib/format";
 import { getCurrentUser } from "@/server/session";
 
-// Le brief brut (étape 1.4) : les histoires notées par rank-items, choisies selon les
-// règles du diagramme 2. Les cartes de l'IA, tes sujets et « Depuis ta dernière visite »
-// arrivent aux étapes 2 et 3.
+// Le brief : les histoires notées par l'IA, choisies selon les règles du diagramme 2, avec
+// leurs cartes. Tes sujets et « Depuis ta dernière visite » arrivent à l'étape 3.
 
 export default function BriefPage({ searchParams }: PageProps<"/">) {
   return (
     <div className="mx-auto flex w-full max-w-295 flex-1 flex-col px-5 pb-12">
-      <header className="flex flex-wrap items-center gap-4 pt-3.5 pb-5.5">
-        <Link href="/" aria-label="sonar, le brief" className="text-foreground hover:text-foreground">
-          <SonarLogo />
-        </Link>
-        <nav aria-label="Navigation" className="ml-auto flex items-center gap-1">
-          <span aria-current="page" className="inline-flex min-h-10 items-center rounded-[10px] bg-white/8 px-3 text-sm text-white">
-            Brief
-          </span>
-          <SignOutButton />
-        </nav>
-      </header>
+      <AppHeader current="brief" />
 
       <Suspense fallback={<BriefSkeleton />}>
         <Brief searchParams={searchParams} />

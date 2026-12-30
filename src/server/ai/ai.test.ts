@@ -2,12 +2,14 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { toStoryCard } from "@/server/stories/cards";
+import { cleanCitations, sourceLabel } from "@/server/stories/details";
 import { notesAreDue } from "@/server/stories/notes";
 
 import { chatJson, GroqRateLimitError, GroqResponseError, MODELS } from "./groq";
 import { cardsPrompt } from "./prompts/card";
+import { detailsPrompt } from "./prompts/details";
 import { NOTES_BATCH_SIZE, notesPrompt } from "./prompts/score";
-import { type AiNote, notesSchema, readStoryCard, toStoryNote } from "./schemas";
+import { type AiNote, notesSchema, readStoryCard, readStoryDetails, toStoryNote } from "./schemas";
 
 const note: AiNote = {
   id: "h1",
@@ -144,5 +146,48 @@ describe("les cartes", () => {
     expect(readStoryCard({ passe: "A.", pourquoi: "B.", contexte: null })).toEqual({ passe: "A.", pourquoi: "B.", contexte: null });
     expect(readStoryCard(null)).toBeNull();
     expect(readStoryCard({ miseDeCote: "2026-12-30T19:00:00.000Z" })).toBeNull();
+  });
+});
+
+describe("le détail", () => {
+  test("detailsPrompt numérote les sources et omet un texte absent", () => {
+    const prompt = detailsPrompt("Un bug de glibc", [
+      { n: 1, name: "Lobsters", title: "A glibc bug", text: "Le texte." },
+      { n: 2, name: "Hacker News", title: "A glibc bug", text: null },
+    ]);
+    expect(prompt.system).toContain("N'utilise que les numéros reçus");
+    expect(prompt.user).toContain("Histoire : Un bug de glibc");
+    expect(prompt.user).toMatch(/Rends la fiche en français\.$/);
+    const list = JSON.parse(prompt.user.slice(prompt.user.indexOf("["), prompt.user.lastIndexOf("]") + 1));
+    expect(list).toEqual([
+      { n: 1, source: "Lobsters", titre: "A glibc bug", texte: "Le texte." },
+      { n: 2, source: "Hacker News", titre: "A glibc bug" },
+    ]);
+  });
+
+  test("cleanCitations ne garde que les numéros qui existent, une fois, dans l'ordre", () => {
+    expect(cleanCitations([3, 1, 1, 9, 0, 2.5], 3)).toEqual([1, 3]);
+  });
+
+  test("sourceLabel : le site d'un article relayé, le nom d'une source officielle", () => {
+    const hn = { name: "Hacker News · IA", type: "HACKERNEWS" as const };
+    const lobsters = { name: "Lobsters", type: "LOBSTERS" as const };
+    expect(sourceLabel("https://www.wakefield.co/research/glibc", [hn, lobsters])).toBe("wakefield.co · via Hacker News, Lobsters");
+    expect(sourceLabel("https://news.ycombinator.com/item?id=1", [hn])).toBe("Hacker News");
+    expect(sourceLabel("https://nextjs.org/blog/next-17", [{ name: "Next.js", type: "RSS" }, hn])).toBe("Next.js");
+  });
+
+  test("readStoryDetails : un détail complet, sinon null", () => {
+    const details = {
+      resume: "R.",
+      faits: [{ texte: "F.", sources: [1] }],
+      pourquoi: "P.",
+      glossaire: [],
+      sources: [{ url: "https://a.dev", titre: "T", nom: "a.dev" }],
+      ecritLe: "2026-12-30T19:00:00.000Z",
+    };
+    expect(readStoryDetails(details)).toEqual(details);
+    expect(readStoryDetails({ ...details, resume: "" })).toBeNull();
+    expect(readStoryDetails(null)).toBeNull();
   });
 });

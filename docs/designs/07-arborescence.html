@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, inngest, server</h1>
 <p><code>src/app</code> répond quand tu attends, <code>src/inngest</code> travaille sans toi, et <code>src/server</code> est partagé entre les deux. Tout tourne sur Vercel : Inngest appelle les fonctions de fond par la route <code>/api/inngest</code>. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.6 du 30 décembre 2026 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.7 du 30 décembre 2026 : plus de route <code>/api/summary</code>, la page d'une histoire écrit elle-même son détail, en flux derrière un <code>&lt;Suspense&gt;</code>. Version 0.6 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>routes Vercel : pages, API, server actions</span>
 <span><i style="background:#4ff0b8"></i>fonctions de fond, lancées par Inngest</span>
@@ -172,7 +172,7 @@ const T=[
 [3,'(app)/','v','tout ce qui a la barre du haut'],
 [4,'layout.tsx','v','barre du haut, palette ⌘K'],
 [4,'page.tsx','v','le brief'],
-[4,'histoires/[id]/page.tsx','v','une histoire en pleine page : lien, push'],
+[4,'histoires/[id]/page.tsx','v','une histoire en pleine page, son détail écrit à la première ouverture'],
 [4,'@panel/','v','emplacement du panneau latéral'],
 [5,'(.)histoires/[id]/page.tsx','v','une histoire en panneau, ouverte depuis le brief'],
 [5,'default.tsx','v','vide quand aucune histoire n’est ouverte'],
@@ -180,7 +180,6 @@ const T=[
 [4,'reglages/page.tsx','v','tes sujets, alertes, radars, brief, état du service'],
 [3,'api/','v',''],
 [4,'search/route.ts','v','palette ⌘K : plein texte dans Postgres, sans IA'],
-[4,'summary/[storyId]/route.ts','v','détail d’une histoire, à la demande, en flux'],
 [4,'auth/[...all]/route.ts','v','Better Auth'],
 [4,'inngest/route.ts','t','la porte d’entrée d’Inngest : il y lance les fonctions de fond'],
 [3,'manifest.ts','v','manifeste PWA'],
@@ -197,7 +196,7 @@ const T=[
 [3,'push/','v','abonnement en server action, bouton d’activation'],
 [2,'components/','v',''],
 [3,'ui/','v','composants shadcn, ajoutés par sa CLI'],
-[3,'glass-panel.tsx, chip.tsx…','v','briques visuelles communes'],
+[3,'glass-panel.tsx, chip.tsx, app-header.tsx…','v','briques visuelles communes'],
 [2,'server/','s','import "server-only" : jamais dans le navigateur'],
 [3,'db.ts','s','client Prisma avec l’adaptateur Neon'],
 [3,'auth.ts','s','Better Auth : e-mail, mot de passe, codes ; ALLOWED_EMAIL seulement'],
@@ -212,6 +211,7 @@ const T=[
 [4,'notes.ts','s','le lot de 10 envoyé à Groq, quand il est temps'],
 [4,'brief.ts','s','marque le brief du jour en IN_BRIEF'],
 [4,'cards.ts','s','les cartes qui manquent, 5 par appel'],
+[4,'details.ts','s','le détail d’une histoire : articles relus, puis Groq, puis gardé'],
 [3,'ai/','s',''],
 [4,'groq.ts','s','le seul fichier qui parle à Groq'],
 [4,'prompts/','s','score, card, details, topic'],
@@ -223,6 +223,7 @@ const T=[
 [4,'radars.ts','s','les 34 sources de Web, Mobile et IA'],
 [4,'rss.ts, community.ts, github.ts','s','RSS, Atom, arXiv ; HN, Lobsters, dev.to ; versions et failles GitHub'],
 [4,'canonical-url.ts','s','URL canonique, pour dédoublonner'],
+[4,'article.ts','s','le texte d’un article, pour le détail (jamais gardé)'],
 [3,'ranking/','s','l’entonnoir, en fonctions pures et testées'],
 [4,'noise.ts','s','le filtre de base : alphabet, emplois, demandes d’aide'],
 [4,'topics.ts','s','repère ce qui touche tes sujets : alias, contexte'],

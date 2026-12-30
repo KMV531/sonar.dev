@@ -68,7 +68,7 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Architecture de sonar.dev</h1>
 <p>Vercel affiche et, piloté par Inngest, travaille en arrière-plan. Neon garde tout et Groq lit à ta place. Tout tourne sur des offres gratuites, sans carte bancaire : un quota atteint met le service en pause, il ne génère jamais de facture.</p>
-<p class="small">Diagramme 1, version 0.5 du 28 décembre 2026 : Inngest remplace Trigger.dev, qui demandait une carte bancaire pour déployer. Les tâches de fond tournent maintenant sur Vercel. Version 0.4 : ⌘K cherche dans ta base au lieu de poser une question à l'IA, et tes sujets remplacent ta stack et tes sites. En vert : ce qui tourne sans toi.</p>
+<p class="small">Diagramme 1, version 0.6 du 30 décembre 2026 : le détail d'une histoire s'écrit dans sa page, à partir des articles relus à la première ouverture. Version 0.5 du 28 décembre 2026 : Inngest remplace Trigger.dev, qui demandait une carte bancaire pour déployer. Les tâches de fond tournent maintenant sur Vercel. Version 0.4 : ⌘K cherche dans ta base au lieu de poser une question à l'IA, et tes sujets remplacent ta stack et tes sites. En vert : ce qui tourne sans toi.</p>
 <figure>
 <div class="dia">
 <svg id="arch" viewBox="0 0 1040 575" role="img" aria-label="Carte du système : ton appareil parle à Vercel ; Vercel lit et écrit dans Neon, demande à Groq le détail d'une histoire, et prévient Inngest ; Inngest lance les fonctions de fond sur Vercel, qui collectent les sources, fait noter et écrire les cartes par Groq, prépare les nouveaux sujets, écrit dans Neon et envoie les alertes push jusqu'à ton appareil.">
@@ -94,8 +94,8 @@ td:first-child{font-weight:600}
 <rect x="30" y="200" width="290" height="220" rx="12" class="zone"/>
 <text x="46" y="223" class="s">Vercel Hobby, Next 16</text>
 <rect x="46" y="236" width="258" height="46" rx="8" class="box"/>
-<text x="60" y="256" class="b m">/api/search, /api/summary</text>
-<text x="60" y="273" class="s">⌘K sans IA, détail en flux</text>
+<text x="60" y="256" class="b m">/api/search, /histoires/[id]</text>
+<text x="60" y="273" class="s">⌘K sans IA, détail à l'ouverture</text>
 <rect x="46" y="292" width="258" height="46" rx="8" class="box"/>
 <text x="60" y="312" class="b">Server actions</text>
 <text x="60" y="329" class="s">retours, carnet, sujets, push</text>
@@ -155,7 +155,7 @@ td:first-child{font-weight:600}
 <tr><td>Brief, lecteur, carnet</td><td>Vercel, pages RSC</td><td>Ta visite</td></tr>
 <tr><td>Garder, Pas pour moi, réglages, tes sujets</td><td>Vercel, server actions</td><td>Ton clic</td></tr>
 <tr><td>Palette ⌘K</td><td>Vercel, <code>/api/search</code> : recherche plein texte dans Neon, sans IA</td><td>Ta frappe</td></tr>
-<tr><td>Détail d'une histoire</td><td>Vercel, <code>/api/summary</code>, puis gardé en base</td><td>L'ouverture de l'histoire</td></tr>
+<tr><td>Détail d'une histoire</td><td>Vercel, la page <code>/histoires/[id]</code> : l'article relu (jamais gardé), le détail écrit par l'IA en flux, puis gardé en base</td><td>La première ouverture de l'histoire</td></tr>
 <tr><td>Abonnement push</td><td>Vercel, server action</td><td>Ton accord dans le navigateur</td></tr>
 <tr><td><code>collect-sources</code></td><td>Fonction Inngest, un seul passage pour toutes les sources à rafraîchir</td><td>Cron, toutes les 30 min</td></tr>
 <tr><td><code>rank-items</code></td><td>Fonction Inngest, débit limité</td><td>La fin de <code>collect-sources</code></td></tr>
