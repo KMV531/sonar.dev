@@ -67,7 +67,11 @@ function bestItem(items: StoryItem[]): StoryItem {
   )[0];
 }
 
-export function rankStory(items: StoryItem[], state: StoryState, now: Date): RankedStory {
+/**
+ * `timeless` : le score sans la fraîcheur, pour classer une période entière (« Cette
+ * semaine », « Depuis ta dernière visite ») sans écraser ce qui date de quelques jours.
+ */
+export function rankStory(items: StoryItem[], state: StoryState, now: Date, { timeless = false } = {}): RankedStory {
   if (items.length === 0) throw new Error("Une histoire sans article ne se range pas.");
   const byDate = [...items].sort((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime());
   const firstSeenAt = byDate[0].publishedAt;
@@ -86,7 +90,7 @@ export function rankStory(items: StoryItem[], state: StoryState, now: Date): Ran
   const score = storyScore({
     importance: importanceOf({ type, title, importance: state.importance, novelty: state.novelty, depth: state.depth }),
     trust: Math.max(...items.map((item) => item.source.trust)),
-    freshness: freshness((now.getTime() - firstSeenAt.getTime()) / HOUR_MS, halfLifeOf(type)),
+    freshness: timeless ? 1 : freshness((now.getTime() - firstSeenAt.getTime()) / HOUR_MS, halfLifeOf(type)),
     votes: votesTerm(points),
     sources: sourcesTerm(sourcesCount),
     // Tes sujets arrivent à l'étape 3.

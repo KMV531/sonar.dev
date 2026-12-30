@@ -6,7 +6,7 @@ Next.js 16 (PWA) sur Vercel, tâches de fond avec Inngest, Postgres sur Neon, IA
 
 ## Où en est le projet
 
-La conception est faite et l'étape 0, le socle, est en cours : le thème sombre est en place. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
+Les étapes 0 et 1 sont faites : la collecte tourne toutes les 30 minutes, les articles sont triés en histoires, et le brief brut s'affiche sur `/`. Prochaine étape : l'IA, pour noter les histoires et écrire leurs cartes. Tout est expliqué dans [`docs/README.md`](docs/README.md) :
 
 - le vocabulaire et les décisions ;
 - les 7 diagrammes de conception ;

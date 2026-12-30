@@ -1,0 +1,129 @@
+import type { Radar, SourceType, StoryType } from "@/generated/prisma/enums";
+import { formatCount, timeAgo } from "@/lib/format";
+import { VOTE_THRESHOLDS } from "@/server/ranking/maturation";
+
+// Ce que le brief affiche, tiré des histoires et de leurs articles. Des fonctions pures :
+// la page ne fait que les appeler.
+
+export type BriefPeriod = "today" | "week";
+
+export const PERIODS: Record<BriefPeriod, { label: string; hours: number; param?: string }> = {
+  today: { label: "Aujourd\u2019hui", hours: 24 },
+  week: { label: "Cette semaine", hours: 7 * 24, param: "semaine" },
+};
+
+export const RADARS: { id: Radar; label: string; param: string; dot: string }[] = [
+  { id: "WEB", label: "Web", param: "web", dot: "bg-radar-web" },
+  { id: "MOBILE", label: "Mobile", param: "mobile", dot: "bg-radar-mobile" },
+  { id: "AI", label: "IA", param: "ia", dot: "bg-radar-ia" },
+];
+
+const TYPE_LABELS: Record<StoryType, string> = {
+  VULNERABILITY: "Faille",
+  MAJOR_RELEASE: "Version majeure",
+  RELEASE: "Version",
+  ANNOUNCEMENT: "Annonce",
+  NEW_MODEL: "Nouveau modèle",
+  REWRITE: "Réécriture",
+  POLICY: "Règle",
+  TOOL: "Outil",
+  ANALYSIS: "Analyse",
+  TUTORIAL: "Tuto",
+  DISCUSSION: "Discussion",
+};
+
+/** Le nom d'une plateforme de discussions, quelle que soit la recherche qui l'a trouvée. */
+const PLATFORMS: Partial<Record<SourceType, { name: string; unit: [string, string] }>> = {
+  HACKERNEWS: { name: "Hacker News", unit: ["point", "points"] },
+  LOBSTERS: { name: "Lobsters", unit: ["point", "points"] },
+  DEVTO: { name: "dev.to", unit: ["réaction", "réactions"] },
+};
+
+export type BriefItem = {
+  url: string;
+  excerpt: string | null;
+  points: number | null;
+  source: { name: string; type: SourceType; trust: number };
+};
+
+export type BriefStory = {
+  id: string;
+  title: string;
+  radar: Radar;
+  type: StoryType | null;
+  firstSeenAt: Date;
+  items: BriefItem[];
+};
+
+export type StoryView = {
+  id: string;
+  title: string;
+  /** Le lien de la source la plus sûre. */
+  url: string;
+  excerpt: string | null;
+  radar: (typeof RADARS)[number];
+  type: { label: string; warning: boolean } | null;
+  age: string;
+  /** « Hacker News, Lobsters · 412 points sur Hacker News ». */
+  meta: string;
+};
+
+/** La période et le radar demandés dans l'URL, avec des valeurs par défaut sûres. */
+export function readBriefParams(params: Record<string, string | string[] | undefined>) {
+  const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+  const period: BriefPeriod = first(params.vue) === PERIODS.week.param ? "week" : "today";
+  const radar = RADARS.find((r) => r.param === first(params.radar))?.id ?? null;
+  return { period, radar, showAll: first(params.tout) === "1" };
+}
+
+/** L'adresse d'une vue du brief : `/`, `/?vue=semaine&radar=ia`… */
+export function briefHref({ period, radar, showAll }: { period: BriefPeriod; radar?: Radar | null; showAll?: boolean }): string {
+  const query = new URLSearchParams();
+  const periodParam = PERIODS[period].param;
+  if (periodParam) query.set("vue", periodParam);
+  const radarParam = RADARS.find((r) => r.id === radar)?.param;
+  if (radarParam) query.set("radar", radarParam);
+  if (showAll) query.set("tout", "1");
+  const search = query.toString();
+  return search ? `/?${search}` : "/";
+}
+
+function byTrust(items: BriefItem[]): BriefItem[] {
+  return [...items].sort((a, b) => b.source.trust - a.source.trust || (b.points ?? 0) - (a.points ?? 0));
+}
+
+function metaOf(items: BriefItem[]): string {
+  const names = [...new Set(items.map((item) => PLATFORMS[item.source.type]?.name ?? item.source.name))];
+  // Les votes ne s'affichent qu'à partir du seuil de maturation : « 1 point » n'apprend rien.
+  const voted = items
+    .filter((item) => {
+      const threshold = VOTE_THRESHOLDS[item.source.type];
+      return threshold !== undefined && (item.points ?? 0) >= threshold;
+    })
+    .sort((a, b) => (b.points ?? 0) - (a.points ?? 0))[0];
+  let votes = "";
+  if (voted) {
+    const platform = PLATFORMS[voted.source.type];
+    const points = voted.points ?? 0;
+    const unit = platform ? platform.unit[points > 1 ? 1 : 0] : "votes";
+    // « sur Hacker News » seulement quand d'autres sources sont citées à côté.
+    votes = `${formatCount(points)} ${unit}${platform && names.length > 1 ? ` sur ${platform.name}` : ""}`;
+  }
+  return [names.join(", "), votes].filter(Boolean).join(" · ");
+}
+
+export function toStoryView(story: BriefStory, now: Date): StoryView {
+  const sorted = byTrust(story.items);
+  const radar = RADARS.find((r) => r.id === story.radar) ?? RADARS[0];
+  return {
+    id: story.id,
+    title: story.title,
+    url: sorted[0]?.url ?? "#",
+    // Le texte d'un post HN est parfois une liste de liens : ce n'est pas un résumé.
+    excerpt: sorted.find((item) => item.excerpt && !/^https?:\/\//.test(item.excerpt))?.excerpt ?? null,
+    radar,
+    type: story.type ? { label: TYPE_LABELS[story.type], warning: story.type === "VULNERABILITY" } : null,
+    age: timeAgo(story.firstSeenAt, now),
+    meta: metaOf(story.items),
+  };
+}
