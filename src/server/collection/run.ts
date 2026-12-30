@@ -5,9 +5,10 @@ import { noiseReason } from "@/server/ranking/noise";
 import { type FetchContext, type FetchOutcome, fetchSource } from "@/server/sources";
 
 import { keepRecent, storeItems } from "./store";
-import { syncRadarSources } from "./sync";
+import { syncSources } from "./sync";
 
-// Un passage de collecte : toutes les sources des radars, quelques-unes à la fois.
+// Un passage de collecte : toutes les sources des radars et de tes sujets, quelques-unes à
+// la fois.
 // Une source qui échoue n'arrête pas les autres : elle sera retentée au passage suivant.
 
 /** Sources interrogées en même temps : assez pour finir vite, sans saturer le réseau. */
@@ -42,13 +43,13 @@ async function inBatches<T, R>(values: T[], size: number, run: (value: T) => Pro
 }
 
 export async function collectSources({ db, githubToken, now = new Date(), fetcher = fetchSource }: Options) {
-  const sources = await syncRadarSources(db);
+  const sources = await syncSources(db);
 
   return inBatches(sources, CONCURRENCY, async (source): Promise<SourceReport> => {
     const started = Date.now();
     const report = { name: source.name, fetched: 0, noise: 0, inserted: 0, pointsUpdated: 0 };
     try {
-      const outcome = await fetcher(source, { etag: source.etag, githubToken, now });
+      const outcome = await fetcher(source, { etag: source.etag, githubToken, now, name: source.name });
       if (outcome.status === "not-modified") {
         await db.source.update({
           where: { id: source.id },

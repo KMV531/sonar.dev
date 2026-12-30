@@ -60,7 +60,7 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Dix tables, l'histoire au centre</h1>
 <p>Une <code>Story</code> regroupe les articles qui parlent de la même chose, et porte la note de l'IA, son score et sa carte. <code>Topic</code>, ce sont tes sujets : une techno, une stack ou un thème comme MCP. <code>StoryTopic</code> dit quelle histoire touche quels sujets.</p>
-<p class="small">Diagramme 4, version 0.6 du 30 décembre 2026 : <code>Story</code> garde aussi le radar lu par l'IA, les technos citées et la date de sa note. Version 0.5 : une URL est unique par source, et non plus dans toute la table, pour que la même URL vue sur HN et dans un flux forme une histoire à deux sources ; <code>Source</code> garde son nom, sa dernière erreur et sa dernière collecte. Version 0.4 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>, et <code>RateLimit</code> qui compte les tentatives de connexion) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
+<p class="small">Diagramme 4, version 0.7 du 30 décembre 2026 : <code>Topic</code> garde ses sources dédiées (radar, dépôt, paquets, flux), et <code>StoryTopic</code> peut venir d'une de ces sources (<code>SOURCE</code>). Version 0.6 : <code>Story</code> garde aussi le radar lu par l'IA, les technos citées et la date de sa note. Version 0.5 : une URL est unique par source, et non plus dans toute la table, pour que la même URL vue sur HN et dans un flux forme une histoire à deux sources ; <code>Source</code> garde son nom, sa dernière erreur et sa dernière collecte. Version 0.4 : tes sujets remplacent ta stack et tes sites, et la table <code>Question</code> disparaît avec la réponse IA de ⌘K. En vert : les deux tables pivots. Les tables de Better Auth (<code>Session</code>, <code>Account</code>, <code>Verification</code>, et <code>RateLimit</code> qui compte les tentatives de connexion) vivent à côté de <code>User</code> et ne sont pas dessinées.</p>
 <figure>
 <div class="dia" id="erd"></div>
 <figcaption>Les chiffres aux bouts des traits sont les cardinalités : une histoire regroupe n articles, touche n de tes sujets, et a au plus une ligne de retours par utilisateur. Un point d'interrogation marque un champ facultatif. <code>DailyStat</code> n'a pas de lien : il compte, c'est tout.</figcaption>
@@ -75,9 +75,9 @@ td:first-child{font-weight:600}
 <p>Depuis les sondes, huit tables ont disparu et quatre sont apparues : on passe de 14 à 10.</p>
 <ul class="changes">
 <li><b>Plus de sondes.</b> <code>Probe</code>, <code>ProbeSource</code>, <code>ProbeStory</code>, <code>Proposal</code>, <code>Digest</code>, <code>SearchQuery</code>, <code>MetricDaily</code> et <code>Summary</code> disparaissent. Les trois radars ne sont qu'une valeur (<code>radar</code>) sur <code>Source</code> et <code>Story</code>.</li>
-<li><b><code>Topic</code>, ce sont tes sujets.</b> Une techno, une stack ou un thème, ajouté au premier lancement, dans les réglages ou avec ⌘K. Il n'y a plus de «&nbsp;site&nbsp;» à part : si ton site tourne sur WordPress, tu suis WordPress et PHP. Ses alias et mots de contexte servent à le reconnaître sans se tromper : «&nbsp;MCP&nbsp;» le protocole n'est pas une certification Microsoft. Ils viennent du catalogue, ou de Groq pour un sujet inconnu ; <code>preparedAt</code> reste vide tant que ce n'est pas fait.</li>
+<li><b><code>Topic</code>, ce sont tes sujets.</b> Une techno, une stack ou un thème, ajouté au premier lancement, dans les réglages ou avec ⌘K. Il n'y a plus de «&nbsp;site&nbsp;» à part : si ton site tourne sur WordPress, tu suis WordPress et PHP. Ses alias et mots de contexte servent à le reconnaître sans se tromper : «&nbsp;MCP&nbsp;» le protocole n'est pas une certification Microsoft. Ils viennent du catalogue, ou de Groq pour un sujet inconnu ; <code>preparedAt</code> reste vide tant que ce n'est pas fait. Son dépôt (<code>repo</code>), ses paquets (<code>packages</code>, «&nbsp;npm:next&nbsp;») et son flux (<code>feed</code>) donnent ses sources dédiées, recalculées à chaque collecte : les lignes <code>Source</code> qui portent son <code>topicId</code>.</li>
 <li><b>La note de l'IA est sur <code>Story</code>.</b> Il n'y a qu'un lecteur, toi : pas besoin d'une note par sonde.</li>
-<li><b><code>StoryTopic</code> relie une histoire à tes sujets.</b> C'est ce qui affiche «&nbsp;Tes sujets : PHP, WordPress&nbsp;» et ce qui déclenche les alertes.</li>
+<li><b><code>StoryTopic</code> relie une histoire à tes sujets.</b> C'est ce qui affiche «&nbsp;Tes sujets : PHP, WordPress&nbsp;» et ce qui déclenche les alertes. Un article d'une source officielle d'un sujet (ses versions, ses failles, son flux) suffit à créer le lien.</li>
 <li><b><code>UserStory</code> garde tes retours et ton carnet</b> : l'histoire gardée, la raison d'un «&nbsp;Pas pour moi&nbsp;», ta note.</li>
 <li><b>La carte et le détail sont deux champs Json de <code>Story</code></b> : la carte est écrite pour le brief, le détail à la première ouverture.</li>
 <li><b>Plus de table <code>Question</code>.</b> ⌘K ne pose plus de question à l'IA : il cherche dans <code>Story</code> (titre, carte) et <code>UserStory</code> (tes notes) avec la recherche plein texte de Postgres. Un index plein texte sur ces champs suffit.</li>
@@ -94,13 +94,13 @@ td:first-child{font-weight:600}
 <tr><td><code>radar</code></td><td>WEB, MOBILE, AI</td></tr>
 <tr><td><code>User.briefSize</code></td><td>SHORT, NORMAL, LARGE</td></tr>
 <tr><td><code>User.readingLevel</code></td><td>SIMPLE, NORMAL</td></tr>
-<tr><td><code>Source.type</code></td><td>RSS, GITHUB_RELEASES, GITHUB_ADVISORIES (failles), HACKERNEWS, LOBSTERS, DEVTO, ARXIV ; REDDIT et OSV prévus, sans collecteur pour l'instant</td></tr>
+<tr><td><code>Source.type</code></td><td>RSS, GITHUB_RELEASES, GITHUB_ADVISORIES (failles), HACKERNEWS, LOBSTERS, DEVTO, ARXIV, OSV (failles d'un paquet de tes sujets) ; REDDIT prévu, sans collecteur</td></tr>
 <tr><td><code>Source.kind</code></td><td>OFFICIAL, COMMUNITY, BLOG : confiance de départ 1, 0,7 et 0,5</td></tr>
 <tr><td><code>Story.type</code></td><td>VULNERABILITY, MAJOR_RELEASE, RELEASE, ANNOUNCEMENT, NEW_MODEL, REWRITE, POLICY, TOOL, ANALYSIS, TUTORIAL, DISCUSSION</td></tr>
 <tr><td><code>Story.novelty</code></td><td>NEW, REPEAT</td></tr>
 <tr><td><code>Story.depth</code></td><td>SOLID, LIGHT, MARKETING</td></tr>
 <tr><td><code>Story.stage</code></td><td>MATURING (attend ses votes), SCORED, IN_BRIEF</td></tr>
-<tr><td><code>StoryTopic.matchedBy</code></td><td>RULES (alias trouvé), AI (techno citée par l'IA)</td></tr>
+<tr><td><code>StoryTopic.matchedBy</code></td><td>SOURCE (article d'une source dédiée au sujet), RULES (alias trouvé), AI (techno citée par l'IA)</td></tr>
 <tr><td><code>UserStory.status</code></td><td>SEEN, KEPT, DISMISSED</td></tr>
 <tr><td><code>UserStory.reason</code></td><td>ALREADY_KNEW, NOT_INTERESTING, TOO_TECHNICAL, MARKETING</td></tr>
 <tr><td><code>Alert.type</code></td><td>VULNERABILITY, MAJOR_RELEASE, BIG_NEWS</td></tr>
@@ -139,7 +139,7 @@ const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a
 const C=[20,240,460,680],R=[30,274,518],BW=180;
 const E=[
 ['PushSubscription',1,0,[['id',''],['userId',''],['endpoint','unique'],['p256dh',''],['auth','']]],
-['Topic',2,0,[['id',''],['userId',''],['name',''],['aliases','String[]'],['contextTerms','String[]'],['preparedAt','?'],['createdAt','']],1],
+['Topic',2,0,[['id',''],['userId',''],['name',''],['aliases','String[]'],['contextTerms','String[]'],['radar','enum'],['repo, feed','?'],['packages','String[]'],['preparedAt','?']],1],
 ['Source',3,0,[['id',''],['name',''],['radar','enum'],['type+identifier','unique'],['kind','enum'],['trust','0,3 à 1'],['topicId','?'],['etag','?'],['errorCount','Int'],['lastError','?'],['lastFetchedAt','?']]],
 ['DailyStat',0,0,[['date','unique'],['collected','Int'],['stories','Int'],['inBrief','Int'],['alerts','Int']]],
 ['Alert',0,1,[['id',''],['userId',''],['storyId',''],['type','enum'],['sentAt',''],['openedAt','?']]],
@@ -151,10 +151,10 @@ const E=[
 ];
 const L=[
 ['M330,274V160',[[336,266,'1'],[336,178,'n']]],
-['M398,274L478,196',[[406,266,'1'],[486,212,'n']]],
+['M398,274L478,232',[[406,266,'1'],[486,250,'n']]],
 ['M240,330H200',[[232,324,'1','end'],[208,324,'n']]],
 ['M330,440V518',[[336,456,'1'],[336,512,'n']]],
-['M550,196V274',[[556,212,'1'],[556,268,'n']]],
+['M550,232V274',[[556,248,'1'],[556,268,'n']]],
 ['M640,80H680',[[644,74,'0..1'],[676,96,'n','end']]],
 ['M770,268V300',[[776,284,'1'],[776,298,'n']]],
 ['M550,350V518',[[556,366,'n'],[556,512,'1']]],

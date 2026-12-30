@@ -62,4 +62,12 @@ describe("matchTopics", () => {
     expect(touches("Claude", "Sabotage report", ["Claude Opus"])).toBe("AI");
     expect(touches("PHP", "Unrelated", ["Python"])).toBeNull();
   });
+
+  test("un article d'une source officielle du sujet le touche, même sans son nom", () => {
+    const vue = compiled("Vue.js");
+    expect(matchTopics({ texts: ["core v3.5.48"], technos: [], sourceTopicIds: ["Vue.js"] }, [vue])).toEqual([
+      { topicId: "Vue.js", matchedBy: "SOURCE" },
+    ]);
+    expect(matchTopics({ texts: ["core v3.5.48"], technos: [], sourceTopicIds: ["React"] }, [vue])).toEqual([]);
+  });
 });

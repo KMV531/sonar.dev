@@ -40,6 +40,7 @@ enum SourceType {
   LOBSTERS
   DEVTO
   ARXIV
+  /// Les failles d'un paquet, par l'API OSV : « npm:next ».
   OSV
 }
 
@@ -84,6 +85,7 @@ enum StoryStage {
 enum MatchedBy {
   RULES /// un alias trouvé dans le texte
   AI /// une techno citée par l'IA
+  SOURCE /// un article d'une source dédiée au sujet : ses versions, ses failles, son flux
 }
 
 enum UserStoryStatus {
@@ -150,6 +152,14 @@ model Topic {
   aliases      String[]
   /// Les mots qui confirment que c'est bien lui : « MCP » le protocole, pas la certification.
   contextTerms String[]
+  /// Le radar de ses sources dédiées.
+  radar        Radar     @default(WEB)
+  /// Son dépôt officiel, « owner/repo », vérifié avec l'API GitHub : ses versions.
+  repo         String?
+  /// Ses paquets, « écosystème:nom » comme « npm:next », vérifiés dans leur registre : ses failles (OSV).
+  packages     String[]  @default([])
+  /// Un flux officiel, quand le sujet n'a pas de dépôt utile (PostgreSQL). Catalogue seulement.
+  feed         String?
   /// Vide tant que le sujet n'est pas préparé (catalogue ou Groq, puis vérification).
   preparedAt   DateTime?
   createdAt    DateTime  @default(now())
@@ -186,7 +196,8 @@ model Source {
   trust         Float
   /// Le nom affiché dans le brief : « Hacker News », « PHP »…
   name          String
-  /// Rempli si la source a été ajoutée pour un de tes sujets (son dépôt officiel).
+  /// Rempli si la source a été ajoutée pour un de tes sujets : son dépôt, ses paquets, son
+  /// flux, sa recherche Hacker News. Elle n'est collectée que tant que tu suis le sujet.
   topicId       String?
   etag          String?
   /// Échecs d'affilée. À 5, la source est marquée en panne dans Réglages.

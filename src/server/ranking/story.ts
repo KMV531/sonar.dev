@@ -52,7 +52,7 @@ function outletOf(source: StoryItem["source"]): string {
 
 /** Le type qu'on peut déduire sans l'IA : une faille, une version. */
 function typeFromSources(items: StoryItem[], title: string): StoryType | null {
-  if (items.some((item) => item.source.type === "GITHUB_ADVISORIES")) return "VULNERABILITY";
+  if (items.some((item) => item.source.type === "GITHUB_ADVISORIES" || item.source.type === "OSV")) return "VULNERABILITY";
   if (items.some((item) => item.source.type === "GITHUB_RELEASES")) {
     return releaseLevel(title) === "major" ? "MAJOR_RELEASE" : "RELEASE";
   }

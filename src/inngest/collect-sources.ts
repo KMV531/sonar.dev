@@ -9,7 +9,8 @@ import { rankItemsFunction } from "./rank-items";
 // Vercel, elle écrirait dans la même base : on la lance à la main (bouton « Invoke »).
 const schedule = process.env.VERCEL_ENV === "production" ? [{ cron: "TZ=UTC */30 * * * *" }] : [];
 
-// Toutes les 30 minutes : les nouveautés des trois radars (diagramme 5).
+// Toutes les 30 minutes : les nouveautés des trois radars et des sources dédiées à tes
+// sujets (diagramme 5). Une source nouvelle est lue sur 7 jours : c'est le rattrapage.
 export const collectSourcesFunction = inngest.createFunction(
   {
     id: "collect-sources",

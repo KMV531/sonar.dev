@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
 
-import { fetchGithubAdvisories, fetchGithubReleases } from "./github";
+import { fetchGithubAdvisories, fetchGithubReleases, isMainRelease } from "./github";
 import { fetchSource, RADAR_SOURCES, TRUST_BY_KIND } from "./index";
 
 const json = (data: unknown, headers: Record<string, string> = {}) =>
@@ -62,6 +62,53 @@ describe("fetchGithubReleases", () => {
         points: null,
       },
     ]);
+  });
+
+  test("le titre commence par le nom de la source, et 50 versions sont lues", async () => {
+    const vue = (tag: string) => release(tag, { html_url: `https://github.com/vuejs/core/releases/tag/${tag}` });
+    const fetchMock = vi.fn().mockResolvedValue(json([vue("v3.5.48"), vue("compiler-sfc@3.5.48")]));
+    const outcome = await fetchGithubReleases("vuejs/core", { githubToken: "github_pat_test", name: "Vue.js", fetch: fetchMock });
+    if (outcome.status !== "ok") throw new Error("attendu ok");
+    expect(outcome.items.map((i) => i.title)).toEqual(["Vue.js v3.5.48"]);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.github.com/repos/vuejs/core/releases?per_page=50");
+  });
+
+  test("seulement les versions du projet lui-même, pas de ses petits paquets", () => {
+    for (const [tag, repo] of [
+      ["v16.5.3", "vercel/next.js"],
+      ["1.101.0", "rust-lang/rust"],
+      ["svelte@5.64.0", "sveltejs/svelte"],
+      ["astro@7.5.5", "withastro/astro"],
+      ["bun-v1.5.0", "oven-sh/bun"],
+      ["php-8.6.1", "php/php-src"],
+      ["go1.27.5", "golang/go"],
+      ["swift-6.4.4-RELEASE", "swiftlang/swift"],
+      ["2026-07-28", "modelcontextprotocol/modelcontextprotocol"],
+    ]) {
+      expect(isMainRelease(tag, repo), tag).toBe(true);
+    }
+    for (const [tag, repo] of [
+      ["@astrojs/runtime@0.1.7", "withastro/astro"],
+      ["plugin-legacy@8.2.7", "vitejs/vite"],
+      ["vscode-typescript/v1.1.0", "microsoft/TypeScript"],
+      ["vsix-22.3.0", "angular/angular"],
+      ["@hono/aws-lambda@1.0.5", "honojs/hono"],
+      ["jest-expo@59.0.3", "expo/expo"],
+    ]) {
+      expect(isMainRelease(tag, repo), tag).toBe(false);
+    }
+  });
+
+  test("les préversions de Python et de PostgreSQL sont écartées", async () => {
+    const atom = `<feed xmlns="http://www.w3.org/2005/Atom">
+      <entry><title>t</title><link rel="alternate" href="https://github.com/python/cpython/releases/tag/v3.16.0a3"/><updated>2026-12-20T10:00:00Z</updated></entry>
+      <entry><title>t</title><link rel="alternate" href="https://github.com/python/cpython/releases/tag/v3.15.0rc1"/><updated>2026-12-19T10:00:00Z</updated></entry>
+      <entry><title>t</title><link rel="alternate" href="https://github.com/python/cpython/releases/tag/v3.15.3"/><updated>2026-12-18T10:00:00Z</updated></entry>
+    </feed>`;
+    const fetchMock = vi.fn().mockResolvedValueOnce(json([])).mockResolvedValueOnce(new Response(atom));
+    const outcome = await fetchGithubReleases("python/cpython", { githubToken: "github_pat_test", name: "Python", fetch: fetchMock });
+    if (outcome.status !== "ok") throw new Error("attendu ok");
+    expect(outcome.items.map((i) => i.title)).toEqual(["Python v3.15.3"]);
   });
 
   test("refuse de partir sans jeton", async () => {

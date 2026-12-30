@@ -71,8 +71,8 @@ td:first-child{font-weight:600}
 <header class="band top">
 <div class="wrap">
 <h1>Toutes les 30 minutes, quatre tâches à la suite</h1>
-<p><code>collect-sources</code> ramène les nouveautés des trois radars, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure environ une minute, presque tout en attente réseau.</p>
-<p class="small">Diagramme 5, version 0.5 du 30 décembre 2026 : le filtre de base passe dans la collecte, et le rattachement à une histoire dans <code>rank-items</code>, lancé par la collecte. Version 0.4 : les tâches deviennent des fonctions Inngest. Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
+<p><code>collect-sources</code> ramène les nouveautés des trois radars et de tes sujets, <code>rank-items</code> les trie, les fait noter par Groq et choisit ton brief, <code>write-cards</code> écrit les cartes des histoires retenues, et <code>send-alerts</code> ne te dérange que si ça touche tes sujets. Un passage dure environ une minute, presque tout en attente réseau.</p>
+<p class="small">Diagramme 5, version 0.6 du 30 décembre 2026 : tes sujets ont leurs sources dédiées dans la collecte, et il n'y a plus de <code>backfill</code> : une source nouvelle est lue sur 7 jours. Version 0.5 : le filtre de base passe dans la collecte, et le rattachement à une histoire dans <code>rank-items</code>, lancé par la collecte. Version 0.4 : les tâches deviennent des fonctions Inngest. Version 0.3 : «&nbsp;tes projets&nbsp;» devient «&nbsp;tes sujets&nbsp;», et un sujet ajouté est préparé avant son rattrapage. En vert : ce qui finit par arriver jusqu'à toi.</p>
 <figure>
 <div class="dia" id="seq"></div>
 <figcaption>Un passage complet. Les traits pleins sont des appels, les pointillés des réponses, les boucles des calculs faits sur place. Chaque bande de fond correspond à une fonction Inngest, lancée par la précédente.</figcaption>
@@ -97,7 +97,8 @@ td:first-child{font-weight:600}
 <li><b>Le brief du jour, ce sont 10 à 15 histoires</b> (selon ton réglage), choisies à chaque visite parmi les histoires notées : celles qui touchent tes sujets d'abord, puis au moins 2 par radar actif, puis les meilleurs scores. <code>rank-items</code> marque aussi celles du jour en <code>IN_BRIEF</code>, pour que <code>write-cards</code> sache quelles cartes écrire ; ce marquage reste, et une histoire qui sort du brief garde sa carte. Une histoire gardée reste dans ton carnet, même si elle sort du brief.</li>
 <li><b>Les cartes ne sont écrites que pour les histoires retenues.</b> Les centaines d'autres n'ont jamais de texte généré : c'est ce qui tient le quota de Groq.</li>
 <li><b>Une alerte par histoire, jamais deux.</b> Et seulement si elle touche tes sujets : faille ou version majeure. Les grosses annonces du domaine ne déclenchent un push que si tu l'as activé.</li>
-<li><b>Le premier lancement lance <code>backfill</code></b> : la même chaîne sur les 7 derniers jours, sans aucun push. Ajouter un sujet relance <code>backfill</code> pour lui seul : il prépare d'abord le sujet (catalogue, sinon un appel à Groq vérifié par GitHub et OSV), puis rattrape ses 7 derniers jours. Le détail est dans le diagramme 6.</li>
+<li><b>Tes sujets ont leurs propres sources.</b> Les versions de leur dépôt officiel, les failles de leurs paquets (par OSV : une vague de failles publiées le même jour donne un seul article), leur flux officiel s'ils en ont un, et une recherche Hacker News sur leur nom. Elles sont déduites de tes sujets à chaque passage : retirer un sujet les arrête. Un article d'une source officielle touche le sujet sans autre preuve.</li>
+<li><b>Pas de rattrapage à part.</b> Une source nouvelle est lue sur 7 jours, la fenêtre de la collecte : au premier lancement comme pour un sujet ajouté, le passage suivant rattrape la semaine, sans push. Ajouter un sujet n'appelle aucune fonction : sa server action le prépare (catalogue, sinon un appel à Groq vérifié par GitHub et le registre du paquet), et le tri relie déjà toute la semaine à tes sujets. Le détail est dans le diagramme 6.</li>
 </ul>
 </div>
 <div>
@@ -110,7 +111,8 @@ td:first-child{font-weight:600}
 <tr><td>Une source renvoie n'importe quoi</td><td>Même traitement, et l'erreur est gardée pour que tu voies laquelle.</td></tr>
 <tr><td>Groq répond 429, quota atteint</td><td>Si Groq demande d'attendre moins d'une minute, Inngest attend puis réessaie ; sinon le lot repart au passage suivant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
 <tr><td>Le JSON de Groq est mal formé</td><td>Le lot est relancé une fois, puis mis de côté.</td></tr>
-<tr><td>Groq ne sait rien d'un nouveau sujet</td><td>Le sujet est gardé avec son seul nom comme alias, sans dépôt : il suit les actus. Tu peux compléter ses alias dans Réglages.</td></tr>
+<tr><td>Groq ne sait rien d'un nouveau sujet</td><td>Le sujet est gardé avec son seul nom comme alias, sans dépôt : il suit les actus. Pareil si le quota de Groq est atteint au moment de l'ajout (une attente de 10 s au plus est faite d'abord). Tu peux compléter ses alias dans Réglages.</td></tr>
+<tr><td>Groq propose un dépôt ou un paquet qui n'existe pas</td><td>Il est écarté. Le dépôt doit exister sur GitHub, ne pas être archivé, avoir au moins 100 étoiles et porter le nom du sujet ; un paquet doit exister dans son registre et porter le même nom. Réglages dit ce qui a été écarté.</td></tr>
 <tr><td>Une carte n'a pas pu être écrite</td><td>L'histoire s'affiche quand même, avec son titre et l'extrait de la source. La carte est retentée au passage suivant ; après deux réponses illisibles, elle est abandonnée pour ne plus coûter de quota.</td></tr>
 <tr><td>Neon est en veille</td><td>Il se réveille à la première requête, en général en moins d'une seconde.</td></tr>
 <tr><td>Le quota Inngest est atteint (50 000 exécutions)</td><td>Les fonctions s'arrêtent jusqu'au mois suivant. Le brief affiche l'heure de la dernière collecte pour que tu le voies.</td></tr>
@@ -128,9 +130,9 @@ td:first-child{font-weight:600}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tx=(x,y,s,c,a)=>`<text x="${x}" y="${y}" class="${c||''}" text-anchor="${a||'start'}">${esc(s)}</text>`;
 
-const P=[['Inngest','4 fonctions',1],['Neon','Postgres'],['Sources','3 radars'],['Groq','gpt-oss-20b et 120b'],['Service push','du navigateur'],['Toi','PWA installée']];
+const P=[['Inngest','4 fonctions',1],['Neon','Postgres'],['Sources','radars et tes sujets'],['Groq','gpt-oss-20b et 120b'],['Service push','du navigateur'],['Toi','PWA installée']];
 const M=[
-[0,1,'sources à rafraîchir ?'],
+[0,1,'sources des radars et de tes sujets ?'],
 [1,0,'liste + ETag de chacune',1],
 [0,2,'GET en parallèle, If-None-Match'],
 [2,0,'304 ou nouveaux éléments',1],
@@ -140,7 +142,7 @@ const M=[
 [0,1,'Item (URL unique par source), votes'],
 [0,0,'lance rank-items',0,1],
 [0,1,'articles en attente, histoires des 72 h'],
-[0,0,'regroupement, alias de tes sujets'],
+[0,0,'regroupement, repérage de tes sujets'],
 [0,1,'Story, radar, liens StoryTopic'],
 [0,3,'lot de 10 histoires prêtes à noter'],
 [3,0,'importance, type, technos (JSON)',1],

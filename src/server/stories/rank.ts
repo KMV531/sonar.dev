@@ -109,7 +109,7 @@ export async function rescoreWeek(
           excerpt: true,
           publishedAt: true,
           points: true,
-          source: { select: { id: true, type: true, kind: true, radar: true, trust: true, identifier: true } },
+          source: { select: { id: true, type: true, kind: true, radar: true, trust: true, identifier: true, topicId: true } },
         },
       },
     },
@@ -119,7 +119,14 @@ export async function rescoreWeek(
     .filter((story) => story.items.length > 0)
     .map((story) => {
       const matches = matchTopics(
-        { texts: story.items.flatMap((item) => [item.title, item.excerpt ?? ""]), technos: story.technos },
+        {
+          texts: story.items.flatMap((item) => [item.title, item.excerpt ?? ""]),
+          technos: story.technos,
+          // Seulement les sources officielles du sujet : une recherche HN doit encore passer la règle.
+          sourceTopicIds: story.items.flatMap((item) =>
+            item.source.topicId && item.source.kind === "OFFICIAL" ? [item.source.topicId] : [],
+          ),
+        },
         topics,
       );
       const after = rankStory(story.items, story, now, { touchesTopic: matches.length > 0 });
@@ -177,7 +184,7 @@ async function syncTopicLinks(
   db: PrismaClient,
   ranked: { before: { id: string; topics: { topicId: string }[] }; matches: ReturnType<typeof matchTopics> }[],
 ): Promise<RankSummary["topicLinks"]> {
-  const toAdd: { storyId: string; topicId: string; matchedBy: "RULES" | "AI" }[] = [];
+  const toAdd: ({ storyId: string } & ReturnType<typeof matchTopics>[number])[] = [];
   const toRemove: { storyId: string; topicId: string }[] = [];
   for (const { before, matches } of ranked) {
     const existing = new Set(before.topics.map((link) => link.topicId));

@@ -21,6 +21,8 @@ export type FetchContext = {
   /** L'ETag du passage précédent : le serveur répond 304 si rien n'a changé. */
   etag?: string | null;
   githubToken?: string;
+  /** Le nom affiché de la source, pour titrer ce qui n'a pas de titre : « Vue.js v3.5.48 ». */
+  name?: string;
   /** Remplaçable dans les tests. */
   fetch?: typeof fetch;
   now?: Date;
@@ -28,7 +30,7 @@ export type FetchContext = {
 
 export type Fetcher = (identifier: string, context: FetchContext) => Promise<FetchOutcome>;
 
-/** Une source des radars, telle que déclarée dans radars.ts. */
+/** Une source des radars (radars.ts), ou dédiée à un de tes sujets (server/topics/sources.ts). */
 export type SourceDefinition = {
   type: SourceType;
   /** L'URL du flux, « owner/repo », la requête… selon le type. */
@@ -37,4 +39,6 @@ export type SourceDefinition = {
   name: string;
   radar: Radar;
   kind: SourceKind;
+  /** Le sujet qui l'a fait ajouter. Vide pour une source des radars. */
+  topicId?: string | null;
 };
