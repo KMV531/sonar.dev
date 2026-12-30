@@ -235,12 +235,19 @@ model Story {
   sourcesCount Int        @default(1)
   stage        StoryStage @default(MATURING)
 
-  // Remplis par la notation (étape 2) : vides tant que l'histoire mûrit.
+  // Remplis par la notation de l'IA (étape 2) : vides tant que l'histoire mûrit, puis
+  // jusqu'au prochain lot envoyé à Groq.
   type       StoryType?
-  /// De 0 à 3.
+  /// De 0 à 3. Le brief ne prend que 2 et 3.
   importance Int?
   novelty    Novelty?
   depth      Depth?
+  /// Le radar lu par l'IA : il l'emporte sur celui des flux généralistes (la une de HN…).
+  aiRadar    Radar?
+  /// Les technos citées, d'après l'IA : tes sujets s'en serviront (étape 3).
+  technos    String[]   @default([])
+  /// Quand l'IA l'a notée, ou mise de côté après deux réponses illisibles.
+  scoredAt   DateTime?
   /// De 0 à 1, la formule du diagramme 2.
   score      Float?
 

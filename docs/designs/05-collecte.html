@@ -108,7 +108,7 @@ td:first-child{font-weight:600}
 <tbody>
 <tr><td>Une source ne répond pas</td><td><code>errorCount</code> +1, nouvel essai au passage suivant. Après 5 échecs d'affilée, la source est marquée en panne dans Réglages.</td></tr>
 <tr><td>Une source renvoie n'importe quoi</td><td>Même traitement, et l'erreur est gardée pour que tu voies laquelle.</td></tr>
-<tr><td>Groq répond 429, quota atteint</td><td>Inngest réessaie avec un délai croissant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
+<tr><td>Groq répond 429, quota atteint</td><td>Si Groq demande d'attendre moins d'une minute, Inngest attend puis réessaie ; sinon le lot repart au passage suivant. Les histoires restent prêtes et sont notées plus tard.</td></tr>
 <tr><td>Le JSON de Groq est mal formé</td><td>Le lot est relancé une fois, puis mis de côté.</td></tr>
 <tr><td>Groq ne sait rien d'un nouveau sujet</td><td>Le sujet est gardé avec son seul nom comme alias, sans dépôt : il suit les actus. Tu peux compléter ses alias dans Réglages.</td></tr>
 <tr><td>Une carte n'a pas pu être écrite</td><td>L'histoire s'affiche quand même, avec son titre et l'extrait de la source. La carte est retentée au passage suivant.</td></tr>
@@ -142,7 +142,7 @@ const M=[
 [0,1,'articles en attente, histoires des 72 h'],
 [0,0,'regroupement, alias de tes sujets'],
 [0,1,'Story, radar, liens StoryTopic'],
-[0,3,'lot de 20 histoires prêtes à noter'],
+[0,3,'lot de 10 histoires prêtes à noter'],
 [3,0,'importance, type, technos (JSON)',1],
 [0,0,'maturation, score, sélection du brief'],
 [0,1,'scores, stage IN_BRIEF'],
@@ -163,7 +163,7 @@ if(f===t){b+=`<path class="${c}" d="M${x1},${y-8}H${x1+34}V${y+6}H${x1+3}" marke
 else{const g=x2>x1?-3:3;b+=`<path class="${c}" d="M${x1},${y}H${x2+g}" marker-end="${me}"/>`+tx((x1+x2)/2,y-7,s,tc,'middle');}
 });
 const el=document.getElementById('seq');
-if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence d'un passage : collect-sources demande à Neon les sources à rafraîchir, interroge les sources en parallèle avec leur ETag, rafraîchit les votes des discussions en maturation, écarte le bruit et enregistre les articles ; rank-items les rattache à une histoire, repère ce qui touche tes sujets, fait noter les histoires prêtes par Groq par lots de 20, calcule les scores et choisit le brief ; write-cards fait écrire les cartes des histoires retenues ; send-alerts envoie le push jusqu'à toi si une histoire touche tes sujets.")}">${b}</svg>`;
+if(el)el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc("Séquence d'un passage : collect-sources demande à Neon les sources à rafraîchir, interroge les sources en parallèle avec leur ETag, rafraîchit les votes des discussions en maturation, écarte le bruit et enregistre les articles ; rank-items les rattache à une histoire, repère ce qui touche tes sujets, fait noter les histoires prêtes par Groq par lots de 10, calcule les scores et choisit le brief ; write-cards fait écrire les cartes des histoires retenues ; send-alerts envoie le push jusqu'à toi si une histoire touche tes sujets.")}">${b}</svg>`;
 
 const s=document.getElementById('day');
 const draw=()=>{

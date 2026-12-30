@@ -14,6 +14,7 @@ const app = {
   RESEND_API_KEY: "re_test",
   EMAIL_FROM: "sonar <onboarding@resend.dev>",
   GITHUB_TOKEN: `github_pat_${"a".repeat(40)}`,
+  GROQ_API_KEY: "gsk_test",
 };
 
 function errorOf(run: () => unknown): string {
@@ -66,7 +67,7 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
 
   test("liste toutes les variables qui manquent d'un coup", () => {
     const message = errorOf(() => parseAppEnv(shared));
-    for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM", "GITHUB_TOKEN"]) {
+    for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM", "GITHUB_TOKEN", "GROQ_API_KEY"]) {
       expect(message).toContain(`${name} : manquante`);
     }
   });
@@ -74,6 +75,10 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
   test("accepte un jeton GitHub fine-grained ou classique", () => {
     expect(parseAppEnv(app).GITHUB_TOKEN).toMatch(/^github_pat_/);
     expect(parseAppEnv({ ...app, GITHUB_TOKEN: `ghp_${"a".repeat(36)}` }).GITHUB_TOKEN).toMatch(/^ghp_/);
+  });
+
+  test("refuse une clé Groq qui n'en est pas une", () => {
+    expect(() => parseAppEnv({ ...app, GROQ_API_KEY: "sk-openai" })).toThrow(/GROQ_API_KEY : doit commencer par gsk_/);
   });
 
   test("refuse un jeton GitHub absent ou qui n'en est pas un", () => {

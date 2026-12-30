@@ -13,6 +13,8 @@ export const BRIEF_SIZES: Record<BriefSize, { min: number; max: number }> = {
   LARGE: { min: 20, max: 25 },
 };
 export const MIN_PER_RADAR = 2;
+/** La note minimale de l'IA, sur 3 : en dessous, l'histoire ne vaut pas ton temps. */
+export const MIN_IMPORTANCE = 2;
 /**
  * Au-delà du minimum, une histoire n'entre qu'avec ce score : une actu fraîche bien votée
  * l'atteint, une vieille ou peu votée non.

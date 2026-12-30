@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Radar } from "@/generated/prisma/enums";
 import { getDb } from "@/server/db";
-import { selectBrief } from "@/server/ranking/brief";
+import { MIN_IMPORTANCE, selectBrief } from "@/server/ranking/brief";
 import { rankStory } from "@/server/ranking/story";
 
 import { type BriefPeriod, PERIODS, type StoryView, toStoryView } from "./view";
@@ -43,7 +43,8 @@ export async function getBrief({
   const [user, stories] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: userId }, select: { briefSize: true, radars: true } }),
     db.story.findMany({
-      where: { stage: { not: "MATURING" }, score: { not: null }, firstSeenAt: { gte: since } },
+      // Seulement ce que l'IA a noté 2 ou 3 : une histoire pas encore notée attend son lot.
+      where: { stage: { not: "MATURING" }, importance: { gte: MIN_IMPORTANCE }, score: { not: null }, firstSeenAt: { gte: since } },
       select: {
         id: true,
         title: true,
@@ -53,6 +54,7 @@ export async function getBrief({
         importance: true,
         novelty: true,
         depth: true,
+        aiRadar: true,
         score: true,
         firstSeenAt: true,
         items: {
@@ -101,24 +103,28 @@ export type CollectionStatus = {
   sources: number;
   down: string[];
   week: { items: number; stories: number; scored: number };
+  /** Histoires sorties de maturation qui attendent leur lot chez Groq. */
+  awaitingNotes: number;
 };
 
 /** L'état de la collecte, pour le voir d'un coup d'œil : la dernière, les pannes, la semaine. */
 export async function getCollectionStatus(now: Date): Promise<CollectionStatus> {
   const db = getDb();
   const weekAgo = new Date(now.getTime() - 7 * 24 * HOUR_MS);
-  const [last, sources, down, items, stories, scored] = await Promise.all([
+  const [last, sources, down, items, stories, scored, awaitingNotes] = await Promise.all([
     db.source.aggregate({ _max: { lastFetchedAt: true } }),
     db.source.count(),
     db.source.findMany({ where: { errorCount: { gte: DOWN_AFTER_ERRORS } }, select: { name: true }, orderBy: { name: "asc" } }),
     db.item.count({ where: { createdAt: { gte: weekAgo } } }),
     db.story.count({ where: { firstSeenAt: { gte: weekAgo } } }),
-    db.story.count({ where: { firstSeenAt: { gte: weekAgo }, stage: { not: "MATURING" } } }),
+    db.story.count({ where: { firstSeenAt: { gte: weekAgo }, importance: { not: null } } }),
+    db.story.count({ where: { firstSeenAt: { gte: weekAgo }, stage: { not: "MATURING" }, scoredAt: null } }),
   ]);
   return {
     lastCollectedAt: last._max.lastFetchedAt,
     sources,
     down: down.map((source) => source.name),
     week: { items, stories, scored },
+    awaitingNotes,
   };
 }

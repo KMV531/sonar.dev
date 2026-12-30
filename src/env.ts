@@ -40,6 +40,8 @@ const appSchema = sharedSchema.extend({
   GITHUB_TOKEN: z
     .string()
     .regex(/^(github_pat_|ghp_)\w{20,}$/, { error: "doit être un jeton GitHub (github_pat_… ou ghp_…)" }),
+  // Groq, offre gratuite : la note des histoires, puis leurs cartes (étape 2).
+  GROQ_API_KEY: z.string().startsWith("gsk_", { error: "doit commencer par gsk_" }),
 });
 
 export type Env = z.infer<typeof sharedSchema>;

@@ -19,6 +19,8 @@ export type StoryItem = {
 export type StoryState = {
   stage: StoryStage;
   type: StoryType | null;
+  /** Le radar lu par l'IA (étape 2), vide avant sa note. */
+  aiRadar: Radar | null;
   importance: number | null;
   novelty: Novelty | null;
   depth: Depth | null;
@@ -76,7 +78,8 @@ export function rankStory(items: StoryItem[], state: StoryState, now: Date, { ti
   const byDate = [...items].sort((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime());
   const firstSeenAt = byDate[0].publishedAt;
   const title = bestItem(items).title;
-  const radar = (byDate.find((item) => !isGeneralist(item.source)) ?? byDate[0]).source.radar;
+  // Une source spécialisée dit le radar ; sinon l'IA, qui a lu l'histoire ; sinon le flux.
+  const radar = byDate.find((item) => !isGeneralist(item.source))?.source.radar ?? state.aiRadar ?? byDate[0].source.radar;
   const sourcesCount = new Set(items.map((item) => outletOf(item.source))).size;
   const type = typeFromSources(items, title) ?? state.type;
 
