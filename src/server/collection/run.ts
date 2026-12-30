@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { PrismaClient, Source } from "@/generated/prisma/client";
+import { noiseReason } from "@/server/ranking/noise";
 import { type FetchContext, type FetchOutcome, fetchSource } from "@/server/sources";
 
 import { keepRecent, storeItems } from "./store";
@@ -17,6 +18,8 @@ export type SourceReport = {
   name: string;
   status: "ok" | "not-modified" | "error";
   fetched: number;
+  /** Écartés par le filtre de base : offres d'emploi, demandes d'aide, autre alphabet… */
+  noise: number;
   inserted: number;
   pointsUpdated: number;
   error?: string;
@@ -43,7 +46,7 @@ export async function collectSources({ db, githubToken, now = new Date(), fetche
 
   return inBatches(sources, CONCURRENCY, async (source): Promise<SourceReport> => {
     const started = Date.now();
-    const report = { name: source.name, fetched: 0, inserted: 0, pointsUpdated: 0 };
+    const report = { name: source.name, fetched: 0, noise: 0, inserted: 0, pointsUpdated: 0 };
     try {
       const outcome = await fetcher(source, { etag: source.etag, githubToken, now });
       if (outcome.status === "not-modified") {
@@ -54,12 +57,20 @@ export async function collectSources({ db, githubToken, now = new Date(), fetche
         return { ...report, status: "not-modified", ms: Date.now() - started };
       }
       const recent = keepRecent(outcome.items, now);
-      const stats = await storeItems(db, source.id, recent);
+      const kept = recent.filter((item) => !noiseReason(item, source.kind));
+      const stats = await storeItems(db, source.id, kept);
       await db.source.update({
         where: { id: source.id },
         data: { etag: outcome.etag, lastFetchedAt: now, errorCount: 0, lastError: null },
       });
-      return { ...report, ...stats, fetched: recent.length, status: "ok", ms: Date.now() - started };
+      return {
+        ...report,
+        ...stats,
+        fetched: recent.length,
+        noise: recent.length - kept.length,
+        status: "ok",
+        ms: Date.now() - started,
+      };
     } catch (error) {
       const message = (error instanceof Error ? error.message : String(error)).slice(0, MAX_ERROR_LENGTH);
       await db.source.update({

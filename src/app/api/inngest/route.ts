@@ -2,6 +2,7 @@ import { serve } from "inngest/next";
 
 import { inngest } from "@/inngest/client";
 import { collectSourcesFunction } from "@/inngest/collect-sources";
+import { rankItemsFunction } from "@/inngest/rank-items";
 
 // La porte d'entrée d'Inngest : il y lit la liste des fonctions (GET, PUT) et les lance
 // (POST). Chaque appel est signé avec INNGEST_SIGNING_KEY, le SDK refuse les autres.
@@ -14,5 +15,5 @@ export const maxDuration = 300;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [collectSourcesFunction],
+  functions: [collectSourcesFunction, rankItemsFunction],
 });

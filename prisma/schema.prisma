@@ -209,7 +209,9 @@ model Item {
   sourceId    String
   /// Vide tant que rank-items ne l'a pas rangé dans une histoire.
   storyId     String?
-  url         String   @unique
+  /// Unique par source : la même URL vue sur Hacker News et dans un flux RSS donne deux
+  /// articles, que rank-items range dans la même histoire (deux sources, des votes).
+  url         String
   title       String
   excerpt     String?
   publishedAt DateTime
@@ -219,7 +221,8 @@ model Item {
   source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   story  Story? @relation(fields: [storyId], references: [id], onDelete: SetNull)
 
-  @@index([sourceId])
+  @@unique([sourceId, url])
+  @@index([url])
   @@index([storyId])
 }
 

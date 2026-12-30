@@ -178,7 +178,7 @@ td:first-child{font-weight:600}
 </ul>
 <h2>À vérifier avant de coder</h2>
 <ul class="risk">
-<li><b>Les fonctions de fond sur Vercel Hobby</b>Chacune doit finir en 300 s, et le CPU actif est plafonné à 4 h par mois : un dépassement met le compte en pause 30 jours. Une collecte prend environ 13 s, presque tout en attente réseau. Vérifié le 28 décembre en local avec l'Inngest Dev Server ; reste à le voir au premier déploiement.</li>
+<li><b>Les fonctions de fond sur Vercel Hobby</b>Chacune doit finir en 300 s, et le CPU actif est plafonné à 4 h par mois : un dépassement met le compte en pause 30 jours. Une collecte prend environ une minute en production, presque tout en attente réseau : les recherches HN, faites un terme après l'autre, en prennent la moitié. Mesuré le 30 décembre.</li>
 <li><b>Tes vrais quotas Groq</b>Les chiffres publiés sont des exemples ; ceux de ton compte sont dans la console Groq.</li>
 <li><b>Les push sur iPhone</b>Ils ne marchent que si la PWA est installée sur l'écran d'accueil.</li>
 <li><b>Vercel Hobby, usage perso</b>L'offre gratuite est réservée à un usage personnel et non commercial. Si l'outil devient celui d'une entreprise, il faudra en reparler.</li>
@@ -192,7 +192,7 @@ td:first-child{font-weight:600}
 <table class="stack">
 <thead><tr><th>Service</th><th>Offre gratuite</th><th>Notre usage prévu</th><th>Garde-fou</th></tr></thead>
 <tbody>
-<tr><td>Vercel Hobby</td><td>Fonctions de 300 s max ; par mois, 4 h de CPU actif, 360 Go-heures de mémoire et 1 million d'appels</td><td>Les pages, les routes et les fonctions Inngest : environ 1 500 collectes par mois, d'une dizaine de secondes chacune</td><td>Rien de plus long que 300 s. Un quota dépassé met le compte en pause 30 jours : à surveiller dans l'onglet Usage</td></tr>
+<tr><td>Vercel Hobby</td><td>Fonctions de 300 s max ; par mois, 4 h de CPU actif, 360 Go-heures de mémoire et 1 million d'appels</td><td>Les pages, les routes et les fonctions Inngest : environ 1 500 collectes par mois, d'une minute chacune, plus le tri (quelques secondes)</td><td>Rien de plus long que 300 s. Un quota dépassé met le compte en pause 30 jours : à surveiller dans l'onglet Usage</td></tr>
 <tr><td>Inngest Free</td><td>50 000 exécutions par mois (un passage compte 1, plus 1 par étape), 5 étapes en parallèle</td><td>2 planifications (collecte et nuit), collecte groupée en un passage : moins de 10 000 exécutions par mois avec le tri et les cartes</td><td>Quota atteint : tout se met en pause jusqu'au mois suivant, sans facture. Une planification qui échoue 20 fois de suite se met en pause</td></tr>
 <tr><td>Neon Free</td><td>100 CU-heures par mois, 1 Go, mise en veille après 5 min</td><td>Environ 30 CU-heures avec une collecte toutes les 30 min</td><td>Extraits seulement, purge des articles ignorés à 90 jours</td></tr>
 <tr><td>Groq Free</td><td>Pour gpt-oss-120b, environ 30 requêtes/min, 1 000/jour, 8 000 tokens/min, 200 000 tokens/jour</td><td>Notes par lots de 20 sur 20b. Sur 120b : environ 15 cartes par jour, les détails ouverts et les sujets inconnus que tu ajoutes</td><td>File à débit limité, reprise automatique après une erreur 429</td></tr>

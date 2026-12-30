@@ -22,8 +22,9 @@ export function keepRecent(items: RawItem[], now: Date, maxAgeDays = MAX_AGE_DAY
 export type StoreStats = { inserted: number; pointsUpdated: number };
 
 /**
- * Enregistre les nouveaux articles d'une source (l'URL unique empêche les doublons, même
- * entre sources), et met à jour les votes de ceux qu'on connaît déjà : la maturation en a besoin.
+ * Enregistre les nouveaux articles d'une source (une URL ne revient pas deux fois dans la
+ * même source), et met à jour les votes de ceux qu'on connaît déjà : la maturation en a
+ * besoin. La même URL dans une autre source est un autre article, de la même histoire.
  */
 export async function storeItems(db: PrismaClient, sourceId: string, items: RawItem[]): Promise<StoreStats> {
   if (items.length === 0) return { inserted: 0, pointsUpdated: 0 };
@@ -48,7 +49,7 @@ export async function storeItems(db: PrismaClient, sourceId: string, items: RawI
       UPDATE "Item" AS i
       SET points = v.points
       FROM unnest(${voted.map((item) => item.url)}::text[], ${voted.map((item) => item.points)}::int[]) AS v(url, points)
-      WHERE i.url = v.url AND i.points IS DISTINCT FROM v.points`;
+      WHERE i."sourceId" = ${sourceId} AND i.url = v.url AND i.points IS DISTINCT FROM v.points`;
   }
   return { inserted, pointsUpdated };
 }

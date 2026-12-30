@@ -36,21 +36,33 @@ function hnItem(hit: HnHit): RawItem | null {
 }
 
 /**
+ * Les titres qui contiennent un des termes en entier, au pluriel près. Algolia, lui, est
+ * tolérant (préfixes, fautes de frappe) : « iOS » ramenait « macOS », « OS/2 » ou « Cucode »,
+ * soit 270 articles hors sujet sur 276 en une semaine.
+ */
+export function titleMatcher(terms: string[]): RegExp {
+  const alternatives = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"));
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives.join("|")})s?(?![\\p{L}\\p{N}])`, "iu");
+}
+
+/**
  * identifier = « front_page » (la page d'accueil), ou « search:LLM|GPT|… » : chaque terme
  * est cherché dans les titres des 48 dernières heures, et les résultats sont fusionnés.
  */
 export const fetchHackerNews: Fetcher = async (identifier, context) => {
   let urls: string[];
+  let matcher: RegExp | null = null;
   if (identifier === "front_page") {
     urls = [`${HN_API}/search?tags=front_page&hitsPerPage=50`];
   } else if (identifier.startsWith("search:")) {
     const since = Math.floor((context.now ?? new Date()).getTime() / 1000) - HN_SEARCH_WINDOW_HOURS * 3600;
-    urls = identifier
+    const terms = identifier
       .slice("search:".length)
       .split("|")
       .map((term) => term.trim())
-      .filter(Boolean)
-      .map(
+      .filter(Boolean);
+    matcher = titleMatcher(terms);
+    urls = terms.map(
         (term) =>
           `${HN_API}/search_by_date?` +
           new URLSearchParams({
@@ -76,7 +88,8 @@ export const fetchHackerNews: Fetcher = async (identifier, context) => {
     if (fetched.status !== "ok") continue;
     for (const hit of fetched.data.hits ?? []) {
       const item = hnItem(hit);
-      if (item && !seen.has(item.url)) seen.set(item.url, item);
+      if (!item || seen.has(item.url) || (matcher && !matcher.test(item.title))) continue;
+      seen.set(item.url, item);
     }
   }
   return { status: "ok", items: [...seen.values()], etag: null };
