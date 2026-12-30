@@ -52,12 +52,14 @@ describe("les paramètres de l'URL", () => {
     expect(readBriefParams({})).toEqual({ period: "today", radar: null, showAll: false });
     expect(readBriefParams({ vue: "n'importe", radar: "tv" })).toEqual({ period: "today", radar: null, showAll: false });
     expect(readBriefParams({ vue: "semaine", radar: "ia", tout: "1" })).toEqual({ period: "week", radar: "AI", showAll: true });
+    expect(readBriefParams({ radar: "sujets" }).radar).toBe("TOPICS");
   });
 
   test("briefHref fait l'aller-retour", () => {
     expect(briefHref({ period: "today" })).toBe("/");
     const href = briefHref({ period: "week", radar: "MOBILE", showAll: true });
     expect(href).toBe("/?vue=semaine&radar=mobile&tout=1");
+    expect(briefHref({ period: "today", radar: "TOPICS" })).toBe("/?radar=sujets");
     expect(readBriefParams(Object.fromEntries(new URL(href, "http://x").searchParams))).toEqual({
       period: "week",
       radar: "MOBILE",
@@ -102,6 +104,22 @@ describe("toStoryView", () => {
     );
     expect(view.meta).toBe("Lobsters · 12 points");
     expect(view.type).toEqual({ label: "Faille", warning: true });
+  });
+
+  test("tes sujets touchés, triés", () => {
+    const view = toStoryView(
+      {
+        id: "s5",
+        title: "x",
+        radar: "WEB",
+        type: null,
+        firstSeenAt: now,
+        topics: [{ topic: { name: "WordPress" } }, { topic: { name: "PHP" } }],
+        items: [item("PHP", "RSS", 1, null)],
+      },
+      now,
+    );
+    expect(view.topics).toEqual(["PHP", "WordPress"]);
   });
 
   test("la carte de l'IA, si elle est complète", () => {

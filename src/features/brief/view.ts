@@ -41,6 +41,10 @@ const PLATFORMS: Partial<Record<SourceType, { name: string; unit: [string, strin
   DEVTO: { name: "dev.to", unit: ["réaction", "réactions"] },
 };
 
+/** Le filtre du brief : un radar, ou ce qui touche tes sujets. */
+export type BriefFilter = Radar | "TOPICS";
+const TOPICS_PARAM = "sujets";
+
 export type BriefItem = {
   url: string;
   excerpt: string | null;
@@ -56,6 +60,8 @@ export type BriefStory = {
   firstSeenAt: Date;
   /** La carte écrite par l'IA (Story.card), à vérifier avant de l'afficher. */
   card?: unknown;
+  /** Tes sujets que l'histoire touche. */
+  topics?: { topic: { name: string } }[];
   items: BriefItem[];
 };
 
@@ -68,6 +74,8 @@ export type StoryView = {
   /** La carte de l'IA ; sans elle, l'extrait de la source tient lieu de résumé. */
   card: StoryCard | null;
   radar: (typeof RADARS)[number];
+  /** Les noms de tes sujets touchés, pour « Tes sujets : PHP, WordPress ». */
+  topics: string[];
   type: { label: string; warning: boolean } | null;
   age: string;
   /** « Hacker News, Lobsters · 412 points sur Hacker News ». */
@@ -78,16 +86,17 @@ export type StoryView = {
 export function readBriefParams(params: Record<string, string | string[] | undefined>) {
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   const period: BriefPeriod = first(params.vue) === PERIODS.week.param ? "week" : "today";
-  const radar = RADARS.find((r) => r.param === first(params.radar))?.id ?? null;
+  const wanted = first(params.radar);
+  const radar: BriefFilter | null = wanted === TOPICS_PARAM ? "TOPICS" : (RADARS.find((r) => r.param === wanted)?.id ?? null);
   return { period, radar, showAll: first(params.tout) === "1" };
 }
 
 /** L'adresse d'une vue du brief : `/`, `/?vue=semaine&radar=ia`… */
-export function briefHref({ period, radar, showAll }: { period: BriefPeriod; radar?: Radar | null; showAll?: boolean }): string {
+export function briefHref({ period, radar, showAll }: { period: BriefPeriod; radar?: BriefFilter | null; showAll?: boolean }): string {
   const query = new URLSearchParams();
   const periodParam = PERIODS[period].param;
   if (periodParam) query.set("vue", periodParam);
-  const radarParam = RADARS.find((r) => r.id === radar)?.param;
+  const radarParam = radar === "TOPICS" ? TOPICS_PARAM : RADARS.find((r) => r.id === radar)?.param;
   if (radarParam) query.set("radar", radarParam);
   if (showAll) query.set("tout", "1");
   const search = query.toString();
@@ -129,6 +138,7 @@ export function toStoryView(story: BriefStory, now: Date): StoryView {
     excerpt: sorted.find((item) => item.excerpt && !/^https?:\/\//.test(item.excerpt))?.excerpt ?? null,
     card: readStoryCard(story.card),
     radar,
+    topics: (story.topics ?? []).map((link) => link.topic.name).sort((a, b) => a.localeCompare(b)),
     type: story.type ? { label: TYPE_LABELS[story.type], warning: story.type === "VULNERABILITY" } : null,
     age: timeAgo(story.firstSeenAt, now),
     meta: metaOf(story.items),

@@ -21,10 +21,15 @@ export async function markTodaysBrief(db: PrismaClient, now: Date): Promise<{ se
       score: { not: null },
       firstSeenAt: { gte: new Date(now.getTime() - TODAY_HOURS * HOUR_MS) },
     },
-    select: { id: true, radar: true, score: true },
+    select: { id: true, radar: true, score: true, topics: { select: { topicId: true }, take: 1 } },
   });
   const selected = selectBrief(
-    candidates.map((story) => ({ id: story.id, radar: story.radar, score: story.score ?? 0 })),
+    candidates.map((story) => ({
+      id: story.id,
+      radar: story.radar,
+      score: story.score ?? 0,
+      touchesTopic: story.topics.length > 0,
+    })),
     { size: user.briefSize, radars: user.radars },
   );
   const { count } = await db.story.updateMany({

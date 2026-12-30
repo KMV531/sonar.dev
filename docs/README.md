@@ -101,7 +101,7 @@ Chaque diagramme indique en haut sa version et sa date. Les chiffres qu'on y tro
 | Point | Proposition actuelle |
 |---|---|
 | Taille du brief | Normal : 10 à 15 histoires par jour (court et large disponibles) |
-| Sujets de départ | Next.js, TypeScript, React, PostgreSQL, Vercel, WordPress, PHP, MCP |
+| Sujets de départ | Next.js, TypeScript, React, PostgreSQL, Vercel, WordPress, PHP, MCP (validés le 30 décembre 2026) |
 | Équilibre | Au moins 2 histoires par radar, tes sujets au plus la moitié du brief |
 | Heures calmes | Pas de push entre 22 h et 8 h, sauf une faille critique si « même la nuit » est activé (il l'est au départ) |
 | Tâche de nuit | À 3 h : compteurs et purge |

@@ -46,6 +46,7 @@ async function Story({ params }: Pick<PageProps<"/histoires/[id]">, "params">) {
           {story.radar.label}
         </Chip>
         {story.type && <Chip tone={story.type.warning ? "warning" : "default"}>{story.type.label}</Chip>}
+        {story.topics.length > 0 && <Chip tone="accent">Tes sujets : {story.topics.join(", ")}</Chip>}
         <span className="text-[13px] text-muted-foreground">{story.age}</span>
       </div>
       <h1 className="mt-3 font-heading text-[30px] leading-[1.2] font-bold tracking-[-0.015em] text-white">{story.title}</h1>

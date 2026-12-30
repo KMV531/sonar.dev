@@ -16,6 +16,7 @@ export async function getStory(id: string, now: Date): Promise<StoryView | null>
       type: true,
       firstSeenAt: true,
       card: true,
+      topics: { select: { topic: { select: { name: true } } } },
       items: { select: { url: true, excerpt: true, points: true, source: { select: { name: true, type: true, trust: true } } } },
     },
   });

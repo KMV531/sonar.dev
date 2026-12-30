@@ -12,7 +12,7 @@ import type { StoryView } from "../view";
  * ou l'extrait de la source tant qu'elle n'en a pas. Le titre et « Tout lire » mènent à sa
  * page, où l'original est à un clic.
  */
-export function StoryCard({ story }: { story: StoryView }) {
+export function StoryCard({ story, hasTopics }: { story: StoryView; hasTopics: boolean }) {
   return (
     <GlassPanel as="article" className="px-5.5 py-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -21,6 +21,11 @@ export function StoryCard({ story }: { story: StoryView }) {
           {story.radar.label}
         </Chip>
         {story.type && <Chip tone={story.type.warning ? "warning" : "default"}>{story.type.label}</Chip>}
+        {story.topics.length > 0 ? (
+          <Chip tone="accent">Tes sujets : {story.topics.join(", ")}</Chip>
+        ) : (
+          hasTopics && <Chip tone="muted">Culture générale</Chip>
+        )}
         <span className="ml-auto text-[13px] text-muted-foreground">{story.age}</span>
       </div>
       <h2 className="mt-3 mb-2">

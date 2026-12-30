@@ -5,7 +5,7 @@ import { GlassPanel } from "@/components/glass-panel";
 import type { Radar } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 
-import { type BriefPeriod, briefHref, PERIODS, RADARS } from "../view";
+import { type BriefFilter, type BriefPeriod, briefHref, PERIODS, RADARS } from "../view";
 
 // La période et le radar sont dans l'URL : un lien par choix, comme les onglets de la
 // maquette, sans JavaScript côté navigateur.
@@ -35,15 +35,23 @@ export function RadarFilter({
   radar,
   showAll,
   counts,
+  topicsCount,
+  hasTopics,
   total,
 }: {
   period: BriefPeriod;
-  radar: Radar | null;
+  radar: BriefFilter | null;
   showAll: boolean;
   counts: Record<Radar, number>;
+  topicsCount: number;
+  hasTopics: boolean;
   total: number;
 }) {
-  const options = [{ id: null, label: "Tout", count: total }, ...RADARS.map((r) => ({ id: r.id, label: r.label, count: counts[r.id] }))];
+  const options: { id: BriefFilter | null; label: string; count: number }[] = [
+    { id: null, label: "Tout", count: total },
+    ...RADARS.map((r) => ({ id: r.id, label: r.label, count: counts[r.id] })),
+    ...(hasTopics ? [{ id: "TOPICS" as const, label: "Tes sujets", count: topicsCount }] : []),
+  ];
   return (
     <nav aria-label="Filtrer par radar" className="flex flex-wrap gap-1.5">
       {options.map((option) => (
