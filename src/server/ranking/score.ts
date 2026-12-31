@@ -41,6 +41,15 @@ export function releaseLevel(title: string): "major" | "minor" | "patch" | null 
   return "patch";
 }
 
+/**
+ * Une préversion d'après le titre de son annonce : « Node.js 27.0.0-alpha.0 (Alpha) »,
+ * « PostgreSQL 19 Beta 1 Released! », « Python 3.15.0rc1 ». Des mots entiers, pour ne pas
+ * prendre « Alphabet » pour une alpha. Les tags GitHub ont leur propre filtre (github.ts).
+ */
+export function isPrereleaseTitle(title: string): boolean {
+  return /\b(?:alpha|beta|canary|nightly|preview|rc|release candidate)\b|\d(?:a|b|rc)\d+\b/i.test(title);
+}
+
 export type ImportanceInput = {
   type: StoryType | null;
   title: string;

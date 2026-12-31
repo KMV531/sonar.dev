@@ -139,6 +139,9 @@ model User {
   quietHours         Boolean @default(true)
   /// …sauf une faille critique, si ce réglage est activé.
   criticalAtNight    Boolean @default(true)
+  /// Ton fuseau horaire (« Europe/Paris »), lu par le navigateur quand tu actives les
+  /// notifications : les heures calmes se comptent chez toi, pas à l'heure de Vercel.
+  timeZone           String?
 
   topics            Topic[]
   userStories       UserStory[]
@@ -177,6 +180,9 @@ model Topic {
   @@unique([userId, name])
 }
 
+/// Un appareil qui reçoit tes alertes : l'adresse de son service de push (Google, Apple,
+/// Mozilla, Microsoft) et ses clés de chiffrement. Supprimé quand le service répond qu'il
+/// n'existe plus (404, 410).
 model PushSubscription {
   id        String   @id @default(cuid())
   userId    String

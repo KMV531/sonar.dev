@@ -22,8 +22,8 @@ export const collectSourcesFunction = inngest.createFunction(
     // Une source en panne ne fait pas échouer le passage : run.ts la note et continue.
     // Un échec ici vient de Neon, deux nouveaux essais suffisent.
     retries: 2,
-    // La collecte, puis l'attente du tri (qui attend lui-même les cartes).
-    timeouts: { finish: "8m" },
+    // La collecte, puis l'attente du tri (qui attend lui-même les cartes et les alertes).
+    timeouts: { finish: "9m" },
   },
   async ({ event, step, logger }) => {
     // Dans une étape : quand rank-items aura fini, Inngest relancera cette fonction, et la
@@ -53,7 +53,7 @@ export const collectSourcesFunction = inngest.createFunction(
     // Puis le tri. Lancé par Inngest lui-même : pas besoin de clé d'événement. S'il
     // échoue, la collecte reste réussie, et le passage suivant rangera ce qui attend.
     try {
-      const ranking = await step.invoke("rank-items", { function: rankItemsFunction, data: {}, timeout: "6m" });
+      const ranking = await step.invoke("rank-items", { function: rankItemsFunction, data: {}, timeout: "7m" });
       return { ...summary, ranking };
     } catch (error) {
       logger.warn(`Tri en échec : ${error instanceof Error ? error.message : String(error)}`);

@@ -15,6 +15,8 @@ const app = {
   EMAIL_FROM: "sonar <onboarding@resend.dev>",
   GITHUB_TOKEN: `github_pat_${"a".repeat(40)}`,
   GROQ_API_KEY: "gsk_test",
+  VAPID_PUBLIC_KEY: `B${"a".repeat(86)}`,
+  VAPID_PRIVATE_KEY: "b".repeat(43),
 };
 
 function errorOf(run: () => unknown): string {
@@ -67,7 +69,17 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
 
   test("liste toutes les variables qui manquent d'un coup", () => {
     const message = errorOf(() => parseAppEnv(shared));
-    for (const name of ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "ALLOWED_EMAIL", "RESEND_API_KEY", "EMAIL_FROM", "GITHUB_TOKEN", "GROQ_API_KEY"]) {
+    for (const name of [
+      "BETTER_AUTH_SECRET",
+      "BETTER_AUTH_URL",
+      "ALLOWED_EMAIL",
+      "RESEND_API_KEY",
+      "EMAIL_FROM",
+      "GITHUB_TOKEN",
+      "GROQ_API_KEY",
+      "VAPID_PUBLIC_KEY",
+      "VAPID_PRIVATE_KEY",
+    ]) {
       expect(message).toContain(`${name} : manquante`);
     }
   });
@@ -79,6 +91,20 @@ describe("parseAppEnv (l'app sur Vercel)", () => {
 
   test("refuse une clé Groq qui n'en est pas une", () => {
     expect(() => parseAppEnv({ ...app, GROQ_API_KEY: "sk-openai" })).toThrow(/GROQ_API_KEY : doit commencer par gsk_/);
+  });
+
+  test("refuse des clés VAPID inversées ou tronquées, sans recopier leur valeur", () => {
+    const swapped = errorOf(() =>
+      parseAppEnv({ ...app, VAPID_PUBLIC_KEY: app.VAPID_PRIVATE_KEY, VAPID_PRIVATE_KEY: app.VAPID_PUBLIC_KEY }),
+    );
+    expect(swapped).toMatch(/VAPID_PUBLIC_KEY : doit être/);
+    expect(swapped).toMatch(/VAPID_PRIVATE_KEY : doit être/);
+    expect(swapped).not.toContain(app.VAPID_PRIVATE_KEY);
+    expect(() => parseAppEnv({ ...app, VAPID_PUBLIC_KEY: app.VAPID_PUBLIC_KEY.slice(0, 60) })).toThrow(/VAPID_PUBLIC_KEY/);
+  });
+
+  test("accepte des clés VAPID collées avec un espace en trop", () => {
+    expect(parseAppEnv({ ...app, VAPID_PRIVATE_KEY: ` ${app.VAPID_PRIVATE_KEY}\n` }).VAPID_PRIVATE_KEY).toBe(app.VAPID_PRIVATE_KEY);
   });
 
   test("refuse un jeton GitHub absent ou qui n'en est pas un", () => {
