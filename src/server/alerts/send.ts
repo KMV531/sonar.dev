@@ -3,12 +3,12 @@ import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import { deliver, type Send, type Vapid } from "./push";
-import { ALERT_WINDOW_HOURS, notificationsFor, planAlerts } from "./rules";
+import { ALERT_WINDOW_HOURS, BIG_NEWS_TYPES, notificationsFor, planAlerts } from "./rules";
 
-// send-alerts (étape 4.2), après chaque tri : pour chaque compte qui a un appareil abonné,
-// les failles et versions majeures des dernières 24 h qui touchent ses sujets et n'ont pas
-// encore eu d'alerte. Une alerte n'est notée qu'une fois livrée à au moins un appareil :
-// sinon elle repart au passage suivant.
+// send-alerts (étapes 4.2 et 4.3), après chaque tri : pour chaque compte qui a un appareil
+// abonné, les failles et versions majeures des dernières 24 h qui touchent ses sujets, et
+// les grosses annonces de ses radars s'il les veut, sans alerte encore. Une alerte n'est
+// notée qu'une fois livrée à au moins un appareil : sinon elle repart au passage suivant.
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -37,9 +37,11 @@ export async function sendAlerts(
       id: true,
       alertVulnerability: true,
       alertMajorRelease: true,
+      alertBigNews: true,
       quietHours: true,
       criticalAtNight: true,
       timeZone: true,
+      radars: true,
       pushSubscriptions: { select: { id: true, endpoint: true, p256dh: true, auth: true } },
     },
   });
@@ -47,13 +49,15 @@ export async function sendAlerts(
   for (const { pushSubscriptions: devices, ...user } of users) {
     summary.devices += devices.length;
     const mine = { topic: { userId: user.id } };
+    const onTopics = { type: { in: ["VULNERABILITY" as const, "MAJOR_RELEASE" as const] }, topics: { some: mine } };
+    const bigNews = { importance: 3, type: { in: [...BIG_NEWS_TYPES] }, radar: { in: user.radars } };
     const [stories, recent] = await Promise.all([
       db.story.findMany({
         where: {
-          firstSeenAt: { gte: new Date(now.getTime() - ALERT_WINDOW_HOURS * HOUR_MS) },
-          type: { in: ["VULNERABILITY", "MAJOR_RELEASE"] },
-          topics: { some: mine },
+          // Pas dans le futur : une source qui date mal ses articles n'alerte pas d'avance.
+          firstSeenAt: { gte: new Date(now.getTime() - ALERT_WINDOW_HOURS * HOUR_MS), lte: now },
           alerts: { none: { userId: user.id } },
+          OR: user.alertBigNews ? [onTopics, bigNews] : [onTopics],
         },
         select: {
           id: true,
@@ -61,8 +65,13 @@ export async function sendAlerts(
           type: true,
           firstSeenAt: true,
           card: true,
+          radar: true,
+          importance: true,
+          novelty: true,
+          depth: true,
+          sourcesCount: true,
           topics: { where: mine, select: { topic: { select: { id: true, name: true } } } },
-          items: { select: { excerpt: true, source: { select: { kind: true } } } },
+          items: { select: { excerpt: true, points: true, source: { select: { kind: true } } } },
         },
       }),
       // Deux fenêtres : une version annoncée hier par son dépôt ne revient pas par son blog.
@@ -77,7 +86,7 @@ export async function sendAlerts(
       stories.map((story) => ({
         ...story,
         topics: story.topics.map((link) => link.topic),
-        items: story.items.map((item) => ({ excerpt: item.excerpt, sourceKind: item.source.kind })),
+        items: story.items.map((item) => ({ excerpt: item.excerpt, points: item.points, sourceKind: item.source.kind })),
       })),
       user,
       now,
@@ -89,7 +98,7 @@ export async function sendAlerts(
 
     let delivered = false;
     for (const device of devices) {
-      for (const message of notificationsFor(plan.send)) {
+      for (const message of notificationsFor(plan.send, now)) {
         const result = await deliver(device, message, vapid, { send });
         if (result.status === "sent") {
           delivered = true;

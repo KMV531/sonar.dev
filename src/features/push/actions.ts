@@ -2,7 +2,7 @@
 
 import { getAppEnv } from "@/env";
 import { deliver, vapidFrom } from "@/server/alerts/push";
-import { TEST_MESSAGE } from "@/server/alerts/rules";
+import { testMessage } from "@/server/alerts/rules";
 import { subscriptionInput } from "@/server/alerts/subscription";
 import { getDb } from "@/server/db";
 import { verifySession } from "@/server/session";
@@ -52,7 +52,7 @@ export async function sendTestPushAction(endpoint: string): Promise<PushResult> 
   });
   if (!device) return { tone: "error", message: "Cet appareil n\u2019est plus abonné : réactive les notifications." };
   // Gardé 5 minutes seulement : un test qui arrive une heure plus tard ne prouve rien.
-  const result = await deliver(device, TEST_MESSAGE, vapidFrom(getAppEnv()), { ttl: 300 });
+  const result = await deliver(device, testMessage(new Date()), vapidFrom(getAppEnv()), { ttl: 300 });
   if (result.status === "sent") return { tone: "ok", message: "Test envoyé : la notification arrive dans quelques secondes." };
   if (result.status === "gone") {
     await db.pushSubscription.deleteMany({ where: { id: device.id } });
