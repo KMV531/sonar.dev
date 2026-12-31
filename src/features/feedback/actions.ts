@@ -23,8 +23,9 @@ async function save(id: unknown, feedback: Feedback): Promise<FeedbackResult> {
   return found ? { tone: "ok" } : { tone: "error", message: "Cette histoire n\u2019existe plus." };
 }
 
+/** Garder, ou retirer du carnet : la note et la date restent, pour « Annuler ». */
 export async function keepStoryAction(id: string, keep: boolean): Promise<FeedbackResult> {
-  return save(id, keep === true ? { status: "KEPT" } : null);
+  return save(id, keep === true ? { status: "KEPT" } : { status: "SEEN" });
 }
 
 export async function dismissStoryAction(id: string, why: string | null): Promise<FeedbackResult> {
