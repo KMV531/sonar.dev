@@ -1,4 +1,5 @@
-import type { Radar, SourceType, StoryType } from "@/generated/prisma/enums";
+import { type FeedbackState, feedbackStateOf } from "@/features/feedback/view";
+import type { DismissReason, Radar, SourceType, StoryType, UserStoryStatus } from "@/generated/prisma/enums";
 import { formatCount, timeAgo } from "@/lib/format";
 import { readStoryCard, type StoryCard } from "@/server/ai/schemas";
 import { TODAY_HOURS } from "@/server/ranking/brief";
@@ -73,6 +74,8 @@ export type BriefStory = {
   card?: unknown;
   /** Tes sujets que l'histoire touche. */
   topics?: { topic: { name: string } }[];
+  /** Ton retour sur elle, s'il y en a un. */
+  userStories?: { status: UserStoryStatus; reason: DismissReason | null }[];
   items: BriefItem[];
 };
 
@@ -91,6 +94,8 @@ export type StoryView = {
   age: string;
   /** « Hacker News, Lobsters · 412 points sur Hacker News ». */
   meta: string;
+  /** Ton retour : gardée, ou « Pas pour moi » avec sa raison. */
+  feedback: FeedbackState;
 };
 
 /**
@@ -169,5 +174,6 @@ export function toStoryView(story: BriefStory, now: Date): StoryView {
     type: story.type ? { label: TYPE_LABELS[story.type], warning: story.type === "VULNERABILITY" } : null,
     age: timeAgo(story.firstSeenAt, now),
     meta: metaOf(story.items),
+    feedback: feedbackStateOf(story.userStories?.[0]),
   };
 }

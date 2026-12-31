@@ -8,14 +8,15 @@ import { GlassPanel } from "@/components/glass-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { SessionRefresh } from "@/features/auth/components/session-controls";
 import { VisitTracker } from "@/features/brief/components/visit-tracker";
+import { StoryFeedback } from "@/features/feedback/components/story-feedback";
 import { StoryDetails } from "@/features/stories/components/story-details";
 import { getStory } from "@/features/stories/queries";
 import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/server/session";
 
 // Une histoire en pleine page (étape 2.3), comme l'écran Lecteur de la maquette. Son
-// détail s'écrit à la première ouverture. « Pour toi », Garder et Pas pour moi arriveront
-// avec tes sujets et tes retours (étapes 3 et 5).
+// détail s'écrit à la première ouverture. En bas : Garder, Pas pour moi (étape 5.1) et
+// l'original.
 
 export const metadata = { title: "Une histoire" };
 
@@ -31,8 +32,8 @@ export default function StoryPage({ params }: PageProps<"/histoires/[id]">) {
 }
 
 async function Story({ params }: Pick<PageProps<"/histoires/[id]">, "params">) {
-  const [{ id }] = await Promise.all([params, getCurrentUser()]);
-  const story = await getStory(id, new Date());
+  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
+  const story = await getStory(id, user.id, new Date());
   if (!story) notFound();
 
   return (
@@ -57,7 +58,7 @@ async function Story({ params }: Pick<PageProps<"/histoires/[id]">, "params">) {
         <StoryDetails storyId={story.id} card={story.card} />
       </Suspense>
 
-      <div className="mt-6 flex flex-wrap gap-2.5 border-t border-white/8 pt-4.5">
+      <StoryFeedback storyId={story.id} initial={story.feedback}>
         <a
           href={story.url}
           target="_blank"
@@ -66,7 +67,7 @@ async function Story({ params }: Pick<PageProps<"/histoires/[id]">, "params">) {
         >
           Lire l&apos;original ↗<span className="sr-only"> (nouvel onglet)</span>
         </a>
-      </div>
+      </StoryFeedback>
       <SessionRefresh />
       <VisitTracker />
     </GlassPanel>
