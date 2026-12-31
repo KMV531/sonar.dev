@@ -78,3 +78,31 @@ export function relatesTo(candidate: string, names: string[]): boolean {
     });
   });
 }
+
+/**
+ * Ce qu'il faut garder, ajouter et retirer pour que tes sujets soient exactement ceux
+ * choisis (le premier lancement). Un nom choisi correspond à un sujet suivi par son nom ou un
+ * de ses alias, sans tenir compte de la casse ni de la ponctuation. `canonical` donne le nom
+ * du catalogue (« postgres » → PostgreSQL).
+ */
+export function planTopicSet(
+  current: { id: string; name: string; aliases: string[] }[],
+  wanted: string[],
+  canonical: (name: string) => string = (name) => name,
+): { keep: string[]; add: string[]; remove: { id: string; name: string }[] } {
+  const keep = new Set<string>();
+  const add: string[] = [];
+  for (const raw of wanted) {
+    const name = canonical(raw.replace(/\s+/g, " ").trim());
+    const key = normalizeName(name);
+    if (!key) continue;
+    const followed = current.find((topic) => [topic.name, ...topic.aliases].some((alias) => normalizeName(alias) === key));
+    if (followed) keep.add(followed.id);
+    else if (!add.some((other) => normalizeName(other) === key)) add.push(name);
+  }
+  return {
+    keep: [...keep],
+    add,
+    remove: current.filter((topic) => !keep.has(topic.id)).map(({ id, name }) => ({ id, name })),
+  };
+}

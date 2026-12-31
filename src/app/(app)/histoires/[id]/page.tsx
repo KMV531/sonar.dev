@@ -7,6 +7,7 @@ import { Chip } from "@/components/chip";
 import { GlassPanel } from "@/components/glass-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { SessionRefresh } from "@/features/auth/components/session-controls";
+import { VisitTracker } from "@/features/brief/components/visit-tracker";
 import { StoryDetails } from "@/features/stories/components/story-details";
 import { getStory } from "@/features/stories/queries";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,7 @@ async function Story({ params }: Pick<PageProps<"/histoires/[id]">, "params">) {
         </a>
       </div>
       <SessionRefresh />
+      <VisitTracker />
     </GlassPanel>
   );
 }

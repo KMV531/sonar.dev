@@ -87,8 +87,8 @@ td.nw{white-space:nowrap}
 <tr><td>Exporter le carnet</td><td>Un fichier Markdown, mois par mois. Pratique pour présenter ta veille.</td></tr>
 <tr><td>Retrouver avec ⌘K</td><td>Une histoire ou une note du carnet, par recherche plein texte dans Postgres. Sans IA, donc sans token.</td></tr>
 <tr><td>Ajouter ou retirer un sujet</td><td>Une techno, une stack ou un thème (MCP), depuis les réglages ou ⌘K. Un sujet du catalogue est prêt tout de suite ; un sujet inconnu coûte un appel à Groq, vérifié par GitHub et le registre de son paquet. Ce qui le touche remonte en haut du brief, et ses 7 derniers jours arrivent au passage suivant de la collecte.</td></tr>
-<tr><td>Premier lancement</td><td>Radars, sujets, alertes. Le passage suivant de la collecte lit les 7 derniers jours des sources de tes sujets : jamais d'écran vide.</td></tr>
-<tr><td>Choisir alertes et taille du brief</td><td>Quand te déranger, y compris pour une faille critique la nuit, et combien d'histoires par jour.</td></tr>
+<tr><td>Premier lancement</td><td>Radars, sujets, taille du brief, sur <code>/bienvenue</code> ; les alertes s'y ajouteront avec les notifications. Le brief y renvoie tant que ce n'est pas fait. Le passage suivant de la collecte lit les 7 derniers jours des sources de tes sujets : jamais d'écran vide.</td></tr>
+<tr><td>Choisir alertes et taille du brief</td><td>Dans Réglages : les radars et la taille du brief (étape 3.3), puis quand te déranger, y compris pour une faille critique la nuit (étape 4).</td></tr>
 <tr><td>Activer les notifications</td><td>Le navigateur te demande ton accord, puis l'abonnement est gardé.</td></tr>
 </tbody>
 </table>
@@ -129,7 +129,7 @@ const LG=[
 ['Découvrir',[['brief','Lire le brief : jour, semaine, ton absence',''],['filter','Filtrer par radar ou par tes sujets',''],['open','Ouvrir une histoire','Groq']]],
 ['Réagir',[['keep','Garder dans le carnet',''],['dismiss','Pas pour moi, avec une raison',''],['note','Ajouter une note dans le carnet',''],['export','Exporter le carnet en Markdown','']]],
 ['Chercher',[['find','Retrouver une histoire ou une note, ⌘K','']]],
-['Régler',[['topics','Ajouter ou retirer un sujet','Groq'],['onboard','Premier lancement : radars, sujets',''],['alerts','Choisir les alertes et la taille du brief',''],['push','Activer les notifications push','Push']]]
+['Régler',[['topics','Ajouter ou retirer un sujet','Groq'],['onboard','Premier lancement : radars, sujets, brief',''],['alerts','Choisir les alertes et la taille du brief',''],['push','Activer les notifications push','Push']]]
 ];
 const RG=[
 ['Collecter et trier, toutes les 30 min',[['collect','Collecter : radars et tes sujets','Sources'],['noise','Filtrer le bruit : emplois, aide',''],['mature','Laisser mûrir les discussions',''],['group','Regrouper les doublons en histoires',''],['score','Noter l\u2019importance par lots','Groq'],['match','Repérer ce qui touche tes sujets',''],['pick','Choisir les histoires du brief','']]],

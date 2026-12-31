@@ -28,7 +28,7 @@ export type RankSummary = {
   rescored: number;
   matured: number;
   /** Liens avec tes sujets ajoutés et retirés (une histoire peut toucher un sujet de plus). */
-  topicLinks: { added: number; removed: number };
+  topicLinks: { added: number; removed: number; updated: number };
 };
 
 async function clusterPending(db: PrismaClient): Promise<Pick<RankSummary, "pending" | "noise" | "created">> {
@@ -102,7 +102,7 @@ export async function rescoreWeek(
       aiRadar: true,
       technos: true,
       score: true,
-      topics: { select: { topicId: true } },
+      topics: { select: { topicId: true, matchedBy: true } },
       items: {
         select: {
           title: true,
@@ -179,22 +179,39 @@ export async function rescoreWeek(
   };
 }
 
-/** Met les liens histoire–sujet en accord avec le repérage du passage. */
-async function syncTopicLinks(
-  db: PrismaClient,
-  ranked: { before: { id: string; topics: { topicId: string }[] }; matches: ReturnType<typeof matchTopics> }[],
-): Promise<RankSummary["topicLinks"]> {
-  const toAdd: ({ storyId: string } & ReturnType<typeof matchTopics>[number])[] = [];
-  const toRemove: { storyId: string; topicId: string }[] = [];
+type Link = { storyId: string } & ReturnType<typeof matchTopics>[number];
+
+/**
+ * Ce qu'il faut ajouter, retirer et corriger pour que les liens histoire–sujet suivent le
+ * repérage du passage. Un lien dont la raison change (sa source dédiée est partie, mais le
+ * titre nomme encore le sujet) est corrigé, pas recréé. Fonction pure.
+ */
+export function planTopicLinks(
+  ranked: { before: { id: string; topics: { topicId: string; matchedBy: Link["matchedBy"] }[] }; matches: ReturnType<typeof matchTopics> }[],
+): { add: Link[]; remove: { storyId: string; topicId: string }[]; update: Link[] } {
+  const plan: ReturnType<typeof planTopicLinks> = { add: [], remove: [], update: [] };
   for (const { before, matches } of ranked) {
-    const existing = new Set(before.topics.map((link) => link.topicId));
+    const existing = new Map(before.topics.map((link) => [link.topicId, link.matchedBy]));
     const found = new Set(matches.map((match) => match.topicId));
-    for (const match of matches) if (!existing.has(match.topicId)) toAdd.push({ storyId: before.id, ...match });
-    for (const topicId of existing) if (!found.has(topicId)) toRemove.push({ storyId: before.id, topicId });
+    for (const match of matches) {
+      const was = existing.get(match.topicId);
+      if (was === undefined) plan.add.push({ storyId: before.id, ...match });
+      else if (was !== match.matchedBy) plan.update.push({ storyId: before.id, ...match });
+    }
+    for (const topicId of existing.keys()) if (!found.has(topicId)) plan.remove.push({ storyId: before.id, topicId });
   }
-  if (toAdd.length > 0) await db.storyTopic.createMany({ data: toAdd, skipDuplicates: true });
-  if (toRemove.length > 0) await db.storyTopic.deleteMany({ where: { OR: toRemove } });
-  return { added: toAdd.length, removed: toRemove.length };
+  return plan;
+}
+
+/** Met les liens histoire–sujet en accord avec le repérage du passage. */
+async function syncTopicLinks(db: PrismaClient, ranked: Parameters<typeof planTopicLinks>[0]): Promise<RankSummary["topicLinks"]> {
+  const plan = planTopicLinks(ranked);
+  if (plan.add.length > 0) await db.storyTopic.createMany({ data: plan.add, skipDuplicates: true });
+  if (plan.remove.length > 0) await db.storyTopic.deleteMany({ where: { OR: plan.remove } });
+  for (const { storyId, topicId, matchedBy } of plan.update) {
+    await db.storyTopic.update({ where: { storyId_topicId: { storyId, topicId } }, data: { matchedBy } });
+  }
+  return { added: plan.add.length, removed: plan.remove.length, updated: plan.update.length };
 }
 
 /** Range les articles en attente, puis recalcule les histoires de la semaine. */

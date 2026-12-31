@@ -1,47 +1,75 @@
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { AppHeader } from "@/components/app-header";
 import { GlassPanel } from "@/components/glass-panel";
+import type { Radar } from "@/generated/prisma/enums";
 import { SessionRefresh } from "@/features/auth/components/session-controls";
+import { VisitTracker } from "@/features/brief/components/visit-tracker";
+import { getBriefSettings } from "@/features/brief/queries";
+import { BriefSizeSettings, RadarSettings } from "@/features/settings/components/brief-settings";
 import { TopicsSettingsPanel } from "@/features/topics/components/topics-settings";
 import { getTopicsSettings } from "@/features/topics/queries";
+import { RADAR_SOURCES } from "@/server/sources/radars";
 import { getCurrentUser } from "@/server/session";
 
-// Réglages, comme l'écran de la maquette. L'étape 3.2 y met « Tes sujets » ; les radars et
-// la taille du brief arrivent au 3.3, les alertes avec les notifications (étape 4).
+// Réglages, comme l'écran de la maquette : tes sujets, les radars, la taille du brief. Les
+// alertes arrivent avec les notifications (étape 4).
 
 export const metadata = { title: "Réglages" };
+
+const sourceCounts = RADAR_SOURCES.reduce<Record<Radar, number>>(
+  (counts, source) => ({ ...counts, [source.radar]: counts[source.radar] + 1 }),
+  { WEB: 0, MOBILE: 0, AI: 0 },
+);
+
+function Section({ id, title, hint, children }: { id: string; title: string; hint: string; children: React.ReactNode }) {
+  return (
+    <GlassPanel as="section" aria-labelledby={id} className="p-5.5">
+      <h2 id={id} className="font-heading text-lg leading-tight font-semibold text-heading">
+        {title}
+      </h2>
+      <p className="mt-1.5 mb-3.5 text-[13px] text-muted-foreground">{hint}</p>
+      {children}
+    </GlassPanel>
+  );
+}
 
 export default function SettingsPage() {
   return (
     <div className="mx-auto flex w-full max-w-295 flex-1 flex-col px-5 pb-12">
       <AppHeader current="settings" />
       <h1 className="mb-5.5 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.02em] text-heading">Réglages</h1>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4.5">
-        <GlassPanel as="section" aria-labelledby="topics-title" className="p-5.5">
-          <h2 id="topics-title" className="font-heading text-lg leading-tight font-semibold text-heading">
-            Tes sujets
-          </h2>
-          <p className="mt-1.5 mb-3.5 text-[13px] text-muted-foreground">
-            Une techno, une stack ou un thème. Ce qui les touche remonte en haut du brief.
-          </p>
-          <Suspense fallback={<div className="h-40" aria-hidden="true" />}>
-            <Topics />
-          </Suspense>
-        </GlassPanel>
-      </div>
+      <Suspense fallback={<div className="h-80" aria-hidden="true" />}>
+        <Settings />
+      </Suspense>
     </div>
   );
 }
 
 // Lit la session et la base au moment de la requête, derrière le <Suspense>.
-async function Topics() {
+async function Settings() {
   const user = await getCurrentUser();
-  const settings = await getTopicsSettings(user.id, new Date());
+  const [topics, brief] = await Promise.all([getTopicsSettings(user.id, new Date()), getBriefSettings(user.id)]);
   return (
-    <>
-      <TopicsSettingsPanel settings={settings} />
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4.5">
+      <Section id="topics-title" title="Tes sujets" hint="Une techno, une stack ou un thème. Ce qui les touche remonte en haut du brief.">
+        <TopicsSettingsPanel settings={topics} />
+      </Section>
+      <div className="flex flex-col gap-4.5">
+        <Section id="radars-title" title="Radars" hint="Les domaines que sonar surveille pour ta culture générale.">
+          <RadarSettings radars={brief.radars} sourceCounts={sourceCounts} />
+        </Section>
+        <Section id="brief-title" title="Ton brief" hint="Combien d'histoires par jour, au maximum.">
+          <BriefSizeSettings size={brief.briefSize} />
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Résumés en français, quelle que soit la langue de la source.{" "}
+            <Link href="/bienvenue">Revoir le premier lancement</Link>
+          </p>
+        </Section>
+      </div>
       <SessionRefresh />
-    </>
+      <VisitTracker />
+    </div>
   );
 }
