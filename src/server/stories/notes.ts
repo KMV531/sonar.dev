@@ -4,7 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { chatJson, GroqResponseError, type GroqUsage, MODELS } from "@/server/ai/groq";
 import { NOTES_BATCH_SIZE, notesPrompt } from "@/server/ai/prompts/score";
 import { notesSchema, toStoryNote } from "@/server/ai/schemas";
-import { releaseLevel } from "@/server/ranking/score";
+import { isPrereleaseTitle, releaseLevel } from "@/server/ranking/score";
 
 import { ACTIVE_DAYS, rescoreWeek } from "./rank";
 
@@ -110,9 +110,14 @@ export async function noteNextBatch(db: PrismaClient, { apiKey, now, fetch }: Op
     const id = keys.get(note.id);
     if (!id) return [];
     const mapped = toStoryNote(note);
-    // « Majeure » seulement si le premier numéro change : le titre le dit mieux que l'IA.
-    const level = releaseLevel(titles.get(id) ?? "");
-    if (mapped.type === "MAJOR_RELEASE" && (level === "minor" || level === "patch")) mapped.type = "RELEASE";
+    // « Majeure » seulement si le premier numéro change, et jamais pour une préversion
+    // (« Node.js 27.0.0-alpha.0 ») : le titre le dit mieux que l'IA. Une majeure déclenche
+    // une alerte (étape 4.2).
+    const title = titles.get(id) ?? "";
+    const level = releaseLevel(title);
+    if (mapped.type === "MAJOR_RELEASE" && (level === "minor" || level === "patch" || isPrereleaseTitle(title))) {
+      mapped.type = "RELEASE";
+    }
     return [{ id, ...mapped }];
   });
   await db.$transaction(

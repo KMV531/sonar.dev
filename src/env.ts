@@ -42,6 +42,16 @@ const appSchema = sharedSchema.extend({
     .regex(/^(github_pat_|ghp_)\w{20,}$/, { error: "doit être un jeton GitHub (github_pat_… ou ghp_…)" }),
   // Groq, offre gratuite : la note des histoires, puis leurs cartes (étape 2).
   GROQ_API_KEY: z.string().startsWith("gsk_", { error: "doit commencer par gsk_" }),
+  // Les notifications (étape 4.2) : la paire de clés VAPID qui signe chaque push. La
+  // publique est donnée au navigateur, la privée ne quitte jamais le serveur.
+  VAPID_PUBLIC_KEY: z
+    .string()
+    .trim()
+    .regex(/^B[\w-]{86}$/, { error: "doit être la clé publique VAPID (87 caractères, commence par B)" }),
+  VAPID_PRIVATE_KEY: z
+    .string()
+    .trim()
+    .regex(/^[\w-]{43}$/, { error: "doit être la clé privée VAPID (43 caractères)" }),
 });
 
 export type Env = z.infer<typeof sharedSchema>;
