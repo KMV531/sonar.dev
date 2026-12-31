@@ -79,7 +79,7 @@ td:first-child{font-weight:600}
 <div class="wrap">
 <h1>Ajouter un sujet, et ⌘K sans IA</h1>
 <p>Tes sujets, c'est ce que tu veux suivre de près : une techno (Next.js), une stack, ou un thème (MCP, agents IA). Tu en ajoutes un depuis les réglages ou avec ⌘K. sonar le prépare une seule fois, et le passage suivant de la collecte rattrape ses 7 derniers jours. ⌘K sert aussi à retrouver une histoire ou une note, sans appeler l'IA.</p>
-<p class="small">Diagramme 6, version 0.5 du 30 décembre 2026 : plus de fonction <code>backfill</code>. La server action prépare le sujet tout de suite, et le passage suivant de la collecte lit ses sources dédiées sur 7 jours. Version 0.4 : backfill devient une fonction Inngest, lancée par un événement. Version 0.3 : ⌘K ne pose plus de question à l'IA, puisque Google fait ça mieux et que ça coûtait des tokens. Il retrouve, et il ajoute un sujet. En vert : ce qui continue après que tu as fermé l'appli.</p>
+<p class="small">Diagramme 6, version 0.6 du 31 décembre 2026 : la palette existe (étape 5.3). Chaque mot tapé doit commencer un mot du texte : «&nbsp;rus&nbsp;» trouve Rust, pas «&nbsp;trust&nbsp;». Version 0.5 du 30 décembre 2026 : plus de fonction <code>backfill</code>. La server action prépare le sujet tout de suite, et le passage suivant de la collecte lit ses sources dédiées sur 7 jours. Version 0.4 : backfill devient une fonction Inngest, lancée par un événement. Version 0.3 : ⌘K ne pose plus de question à l'IA, puisque Google fait ça mieux et que ça coûtait des tokens. Il retrouve, et il ajoute un sujet. En vert : ce qui continue après que tu as fermé l'appli.</p>
 <figure>
 <div class="dia" id="seq"></div>
 <figcaption>Chaque bande de fond est un point d'entrée du code : une route Vercel, une server action, puis le passage suivant de la collecte, lancé par Inngest dans la demi-heure. La plupart des recherches s'arrêtent à la première bande. Groq n'apparaît que pour un sujet absent du catalogue.</figcaption>
@@ -111,7 +111,7 @@ td:first-child{font-weight:600}
 <div>
 <h2>Les règles</h2>
 <ul class="rules">
-<li><b>⌘K n'appelle jamais l'IA.</b> Il cherche dans tes histoires (titre, carte) et dans ton carnet (titre, tes notes) avec la recherche plein texte de Postgres. Zéro token, et une réponse en quelques millisecondes.</li>
+<li><b>⌘K n'appelle jamais l'IA.</b> Il cherche dans tes histoires notées 2 ou 3 (titre, carte, technos) et dans ton carnet (tes notes), directement dans Postgres : chaque mot tapé doit commencer un mot du texte, accents et majuscules ignorés, et les titres qui le contiennent passent d'abord. Une histoire «&nbsp;Pas pour moi&nbsp;» n'y revient pas. Zéro token, environ 120 ms.</li>
 <li><b>Il ne cherche que dans ce que sonar a déjà vu</b> : 90 jours d'histoires, et ton carnet pour toujours. Pour comprendre une notion générale, Google ou un chat IA font mieux, et c'est assumé.</li>
 <li><b>«&nbsp;Suivre&nbsp;» apparaît quand ce que tu tapes n'est pas encore un sujet.</b> Si c'en est déjà un, la palette le dit et renvoie aux réglages.</li>
 <li><b>Un sujet connu ne coûte rien.</b> Next.js, PHP, Laravel, MCP… viennent d'un catalogue écrit à la main : alias, mots de contexte, dépôt officiel, paquet à surveiller pour les failles.</li>
