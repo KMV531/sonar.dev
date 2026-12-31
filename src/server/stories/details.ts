@@ -4,6 +4,7 @@ import type { PrismaClient, SourceType } from "@/generated/prisma/client";
 import { chatJson, GroqRateLimitError, GroqResponseError, MODELS } from "@/server/ai/groq";
 import { detailsPrompt } from "@/server/ai/prompts/details";
 import { detailsSchema, readStoryDetails, type StoryDetails } from "@/server/ai/schemas";
+import { tooTechnicalTitles } from "@/server/feedback/feedback";
 import { fetchArticleText } from "@/server/sources/article";
 
 // Le détail d'une histoire (étape 2.3), écrit à sa première ouverture puis gardé en base :
@@ -88,11 +89,12 @@ export async function getOrWriteDetails(db: PrismaClient, storyId: string, { api
     text: texts[index] ?? (item.excerpt && !/^https?:\/\//.test(item.excerpt) ? item.excerpt : null),
   }));
 
+  const tooTechnical = await tooTechnicalTitles(db);
   const ask = () =>
     chatJson({
       apiKey,
       model: MODELS.writing,
-      ...detailsPrompt(story.title, sources),
+      ...detailsPrompt(story.title, sources, tooTechnical),
       schema: detailsSchema,
       schemaName: "detail",
       reasoningEffort: "medium",

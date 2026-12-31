@@ -1,6 +1,8 @@
 // Le prompt de notation (diagramme 2) : gpt-oss-20b lit le titre, l'extrait et la source de
-// chaque histoire, par lots, et dit si un développeur doit le savoir. Les exemples tirés
-// de tes retours arriveront avec « Garder » et « Pas pour moi » (étape 5).
+// chaque histoire, par lots, et dit si un développeur doit le savoir. Tes derniers retours
+// (« Garder », « Pas pour moi ») lui sont donnés en exemples (étape 5.1).
+
+import type { Verdict } from "@/server/feedback/rules";
 
 /**
  * Histoires par appel. Mesuré le 30 décembre avec le raisonnement « medium » : un lot de 20
@@ -38,9 +40,21 @@ Pour chaque histoire, rends :
 - technos : les technos, langages, frameworks, produits ou protocoles cités par leur nom, tels qu'on les écrit (« Next.js », « PostgreSQL », « MCP »), au plus 5, vide s'il n'y en a pas. Pas de mots génériques comme « sécurité », « performance », « API » ou « code ».
 - raison : une phrase en français, 15 mots au plus.
 
+Ses derniers retours, s'il y en a, disent ce qu'il veut. Pour une histoire du même genre :
+- « gardé » : elle compte pour lui, ne la note pas plus bas ;
+- « déjà su » : il le savait, c'est une redite pour lui ;
+- « pas intéressant » ou « pas pour moi » : note-la un cran plus bas ;
+- « marketing » : son fond est « marketing » ;
+- « trop technique » : ne change rien à la note, seule l'écriture changera.
+Un retour vaut pour un genre d'histoire proche, pas pour tout ce qui partage un mot.
+
 Rends une note pour chaque id reçu, avec le même id.`;
 
-export function notesPrompt(stories: StoryToNote[], topics: string[]): { system: string; user: string } {
+export function notesPrompt(
+  stories: StoryToNote[],
+  topics: string[],
+  examples: { title: string; verdict: Verdict }[] = [],
+): { system: string; user: string } {
   const topicsLine = topics.length > 0 ? `\nSes sujets : ${topics.join(", ")}.` : "";
   const list = stories.map((story) => ({
     id: story.key,
@@ -48,8 +62,12 @@ export function notesPrompt(stories: StoryToNote[], topics: string[]): { system:
     extrait: story.excerpt ? story.excerpt.slice(0, EXCERPT_CHARS) : "",
     source: story.source,
   }));
+  const feedback =
+    examples.length > 0
+      ? `Ses derniers retours :\n${JSON.stringify(examples.map((example) => ({ titre: example.title, retour: example.verdict })))}\n\n`
+      : "";
   return {
     system: SYSTEM.replace("{{topics}}", topicsLine),
-    user: `Histoires (lot de ${list.length}) :\n${JSON.stringify(list)}`,
+    user: `${feedback}Histoires (lot de ${list.length}) :\n${JSON.stringify(list)}`,
   };
 }

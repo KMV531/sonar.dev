@@ -70,7 +70,14 @@ export async function getBrief({
     db.topic.count({ where: { userId } }),
     db.story.findMany({
       // Seulement ce que l'IA a noté 2 ou 3 : une histoire pas encore notée attend son lot.
-      where: { stage: { not: "MATURING" }, importance: { gte: MIN_IMPORTANCE }, score: { not: null }, firstSeenAt: { gte: since } },
+      // Une histoire « Pas pour moi » ne revient pas.
+      where: {
+        stage: { not: "MATURING" },
+        importance: { gte: MIN_IMPORTANCE },
+        score: { not: null },
+        firstSeenAt: { gte: since },
+        userStories: { none: { userId, status: "DISMISSED" } },
+      },
       select: {
         id: true,
         title: true,
@@ -85,6 +92,7 @@ export async function getBrief({
         firstSeenAt: true,
         card: true,
         topics: { select: { topic: { select: { name: true } } } },
+        userStories: { where: { userId }, select: { status: true, reason: true } },
         items: {
           select: {
             url: true,

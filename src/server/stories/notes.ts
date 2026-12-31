@@ -4,6 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { chatJson, GroqResponseError, type GroqUsage, MODELS } from "@/server/ai/groq";
 import { NOTES_BATCH_SIZE, notesPrompt } from "@/server/ai/prompts/score";
 import { notesSchema, toStoryNote } from "@/server/ai/schemas";
+import { noteExamples } from "@/server/feedback/feedback";
 import { isPrereleaseTitle, releaseLevel } from "@/server/ranking/score";
 
 import { ACTIVE_DAYS, rescoreWeek } from "./rank";
@@ -49,7 +50,7 @@ export async function noteNextBatch(db: PrismaClient, { apiKey, now, fetch }: Op
   ]);
   if (!notesAreDue(pending, last._max.scoredAt, now)) return { status: "idle", pending, noted: 0 };
 
-  const [batch, topics] = await Promise.all([
+  const [batch, topics, examples] = await Promise.all([
     db.story.findMany({
       where: waiting,
       orderBy: { score: { sort: "desc", nulls: "last" } },
@@ -61,6 +62,7 @@ export async function noteNextBatch(db: PrismaClient, { apiKey, now, fetch }: Op
       },
     }),
     db.topic.findMany({ select: { name: true }, orderBy: { name: "asc" } }),
+    noteExamples(db),
   ]);
 
   // Des clés courtes (h1, h2…) plutôt que les identifiants : moins de tokens.
@@ -76,6 +78,7 @@ export async function noteNextBatch(db: PrismaClient, { apiKey, now, fetch }: Op
       };
     }),
     topics.map((topic) => topic.name),
+    examples,
   );
 
   // Raisonnement « medium » : mesuré le 30 décembre, il note plus juste que « low » (moins

@@ -33,10 +33,11 @@ Règles :
 - Pour « contexte », n'explique qu'un terme général ou un acteur connu. Un nom que seul l'article définit (une faille baptisée, un produit inconnu) : mets null plutôt que de deviner.
 - Phrases simples et précises, sans superlatifs ni ton promotionnel, sans markdown.
 - Garde les noms propres et les termes techniques tels quels (« Next.js », « CVE », « root »).
+- S'il a trouvé des histoires trop techniques, écris plus simplement celles qui en sont proches (même techno, même domaine) : explique chaque terme technique en mots simples, et donne un contexte plutôt que null.
 
 Rends une carte pour chaque id reçu, avec le même id.`;
 
-export function cardsPrompt(stories: StoryToWrite[]): { system: string; user: string } {
+export function cardsPrompt(stories: StoryToWrite[], tooTechnical: string[] = []): { system: string; user: string } {
   const list = stories.map((story) => ({
     id: story.key,
     titre: story.title,
@@ -47,5 +48,6 @@ export function cardsPrompt(stories: StoryToWrite[]): { system: string; user: st
       extrait: source.excerpt ? source.excerpt.slice(0, EXCERPT_CHARS) : undefined,
     })),
   }));
-  return { system: SYSTEM, user: `Histoires (${list.length}) :\n${JSON.stringify(list)}` };
+  const simpler = tooTechnical.length > 0 ? `Il a trouvé trop techniques : ${JSON.stringify(tooTechnical)}\n\n` : "";
+  return { system: SYSTEM, user: `${simpler}Histoires (${list.length}) :\n${JSON.stringify(list)}` };
 }

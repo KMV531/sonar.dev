@@ -23,9 +23,10 @@ Règles :
 - Les faits, le résumé et « pourquoi » ne viennent que des textes fournis : n'invente aucun chiffre, nom, date ni détail. Si les textes sont minces, écris moins de faits plutôt que d'en deviner.
 - Cite par leur numéro les sources qui donnent chaque fait. N'utilise que les numéros reçus.
 - Le glossaire peut s'appuyer sur des connaissances générales, mais seulement pour définir un terme, jamais pour ajouter un fait sur l'histoire. Un nom que seul l'article définit : laisse-le de côté.
-- Phrases simples et précises, sans superlatifs ni ton promotionnel, sans markdown.`;
+- Phrases simples et précises, sans superlatifs ni ton promotionnel, sans markdown.
+- S'il a trouvé des histoires trop techniques et que celle-ci en est proche (même techno, même domaine) : écris plus simplement, explique chaque terme technique, et mets-les dans le glossaire.`;
 
-export function detailsPrompt(title: string, sources: SourceToCite[]): { system: string; user: string } {
+export function detailsPrompt(title: string, sources: SourceToCite[], tooTechnical: string[] = []): { system: string; user: string } {
   const list = sources.map((source) => ({
     n: source.n,
     source: source.name,
@@ -34,6 +35,6 @@ export function detailsPrompt(title: string, sources: SourceToCite[]): { system:
   }));
   return {
     system: SYSTEM,
-    user: `Histoire : ${title}\n\nSources :\n${JSON.stringify(list)}\n\nRends la fiche en français.`,
+    user: `${tooTechnical.length > 0 ? `Il a trouvé trop techniques : ${JSON.stringify(tooTechnical)}\n\n` : ""}Histoire : ${title}\n\nSources :\n${JSON.stringify(list)}\n\nRends la fiche en français.`,
   };
 }

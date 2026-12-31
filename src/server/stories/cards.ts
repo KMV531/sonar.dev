@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { chatJson, GroqResponseError, type GroqUsage, MODELS } from "@/server/ai/groq";
 import { CARDS_PER_CALL, cardsPrompt } from "@/server/ai/prompts/card";
 import { cardsSchema, type StoryCard } from "@/server/ai/schemas";
+import { tooTechnicalTitles } from "@/server/feedback/feedback";
 
 // Les cartes du brief (diagramme 2, étape 2.2) : pour les histoires marquées IN_BRIEF qui
 // n'en ont pas encore, les meilleures d'abord, quelques-unes par appel. Les centaines
@@ -53,6 +54,7 @@ export async function writeNextCards(db: PrismaClient, { apiKey, now, fetch }: O
   if (batch.length === 0) return { status: "idle", pending, written: 0 };
 
   const keys = new Map(batch.map((story, index) => [`h${index + 1}`, story.id]));
+  const tooTechnical = await tooTechnicalTitles(db);
   const prompt = cardsPrompt(
     batch.map((story, index) => ({
       key: `h${index + 1}`,
@@ -67,6 +69,7 @@ export async function writeNextCards(db: PrismaClient, { apiKey, now, fetch }: O
           excerpt: item.excerpt && !/^https?:\/\//.test(item.excerpt) ? item.excerpt : null,
         })),
     })),
+    tooTechnical,
   );
 
   const ask = () =>
