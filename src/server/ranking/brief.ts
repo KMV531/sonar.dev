@@ -5,6 +5,7 @@ import type { BriefSize, Radar } from "@/generated/prisma/enums";
 //   2. au moins 2 par radar actif, si le radar en a ;
 //   3. le reste par score, jusqu'au minimum de ton réglage, puis jusqu'au maximum tant
 //      que le score reste bon.
+// Un radar coupé ne retire que la culture générale : ce qui touche tes sujets reste.
 
 /** Court, normal, large : le nombre d'histoires de ton réglage. */
 export const BRIEF_SIZES: Record<BriefSize, { min: number; max: number }> = {
@@ -22,16 +23,23 @@ export const MIN_IMPORTANCE = 2;
  * l'atteint, une vieille ou peu votée non.
  */
 export const EXTRA_SCORE = 0.4;
+/** « Depuis ta dernière visite » : 15 histoires, quelle que soit la taille de ton brief. */
+export const CATCH_UP_SIZE = 15;
 
 export type BriefCandidate = { id: string; radar: Radar; score: number; touchesTopic?: boolean };
 
-/** Les histoires du brief, de la meilleure à la moins bonne. */
+/** Visible avec tes radars : un radar suivi, ou un de tes sujets, quel que soit son radar. */
+export function isVisible(story: Pick<BriefCandidate, "radar" | "touchesTopic">, radars: Radar[]): boolean {
+  return radars.includes(story.radar) || !!story.touchesTopic;
+}
+
+/** Les histoires du brief, de la meilleure à la moins bonne. `limits` remplace ton réglage. */
 export function selectBrief<T extends BriefCandidate>(
   candidates: T[],
-  settings: { size: BriefSize; radars: Radar[] },
+  settings: { size: BriefSize; radars: Radar[]; limits?: { min: number; max: number } },
 ): T[] {
-  const { min, max } = BRIEF_SIZES[settings.size];
-  const pool = candidates.filter((story) => settings.radars.includes(story.radar)).sort((a, b) => b.score - a.score);
+  const { min, max } = settings.limits ?? BRIEF_SIZES[settings.size];
+  const pool = candidates.filter((story) => isVisible(story, settings.radars)).sort((a, b) => b.score - a.score);
   const chosen = new Set<string>();
 
   for (const story of pool.filter((s) => s.touchesTopic).slice(0, Math.floor(max / 2))) chosen.add(story.id);

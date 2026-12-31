@@ -6,7 +6,7 @@ import { RADAR_SOURCES } from "@/server/sources";
 
 import { CATALOG, findInCatalog, SUGGESTED_TOPICS } from "./catalog";
 import { prepareTopic, verifyPackage, verifyRepo } from "./prepare";
-import { cleanTerms, pruneRedundantAliases, relatesTo, sameSubject } from "./rules";
+import { cleanTerms, planTopicSet, pruneRedundantAliases, relatesTo, sameSubject } from "./rules";
 import { allSourceDefinitions, hnTerms, type TopicForSources, topicSources } from "./sources";
 
 const asTopic = (name: string, id = name): TopicForSources => {
@@ -64,6 +64,27 @@ describe("le catalogue et ses sources dédiées", () => {
     expect(flutterRepo[0].topicId).toBeUndefined();
     expect(definitions.filter((d) => d.identifier === "search:Flutter|Dart")).toHaveLength(1);
     expect(definitions.slice(0, RADAR_SOURCES.length)).toEqual(RADAR_SOURCES);
+  });
+});
+
+describe("planTopicSet (le premier lancement)", () => {
+  const current = [
+    { id: "t-pg", name: "PostgreSQL", aliases: ["PostgreSQL", "Postgres"] },
+    { id: "t-wp", name: "WordPress", aliases: ["WordPress"] },
+    { id: "t-nest", name: "NestJS", aliases: ["NestJS", "Nest"] },
+  ];
+  const canonical = (name: string) => findInCatalog(name)?.name ?? name;
+
+  test("garde ce qui est choisi, ajoute le reste, retire ce qui n'est plus choisi", () => {
+    expect(planTopicSet(current, ["postgres", "nestjs", "Next.js", "LangChain", "next.js"], canonical)).toEqual({
+      keep: ["t-pg", "t-nest"],
+      add: ["Next.js", "LangChain"],
+      remove: [{ id: "t-wp", name: "WordPress" }],
+    });
+  });
+
+  test("rien de choisi : tout est retiré", () => {
+    expect(planTopicSet(current, ["  "], canonical).remove).toHaveLength(3);
   });
 });
 

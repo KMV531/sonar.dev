@@ -7,12 +7,23 @@ import { VOTE_THRESHOLDS } from "@/server/ranking/maturation";
 // Ce que le brief affiche, tiré des histoires et de leurs articles. Des fonctions pures :
 // la page ne fait que les appeler.
 
-export type BriefPeriod = "today" | "week";
+/** « Depuis ta dernière visite », « Aujourd'hui », « Cette semaine », dans l'ordre des onglets. */
+export type BriefPeriod = "since" | "today" | "week";
 
-export const PERIODS: Record<BriefPeriod, { label: string; hours: number; param?: string }> = {
-  today: { label: "Aujourd\u2019hui", hours: TODAY_HOURS },
+export const PERIODS: Record<BriefPeriod, { label: string; hours: number; param: string }> = {
+  // Sa durée dépend de ton absence : voir visit.ts.
+  since: { label: "Depuis ta visite", hours: 0, param: "depuis" },
+  today: { label: "Aujourd\u2019hui", hours: TODAY_HOURS, param: "jour" },
   week: { label: "Cette semaine", hours: 7 * 24, param: "semaine" },
 };
+
+/** L'onglet et le titre de la vue « Depuis » : « Depuis ta visite, 19 j ». */
+export function catchUpLabels(days: number): { tab: string; title: string } {
+  return {
+    tab: `Depuis ta visite, ${days}\u00a0j`,
+    title: `Depuis ta dernière visite, il y a ${days === 1 ? "1 jour" : `${days} jours`}`,
+  };
+}
 
 export const RADARS: { id: Radar; label: string; param: string; dot: string }[] = [
   { id: "WEB", label: "Web", param: "web", dot: "bg-radar-web" },
@@ -82,20 +93,36 @@ export type StoryView = {
   meta: string;
 };
 
-/** La période et le radar demandés dans l'URL, avec des valeurs par défaut sûres. */
-export function readBriefParams(params: Record<string, string | string[] | undefined>) {
+/**
+ * La période et le radar demandés dans l'URL, avec des valeurs par défaut sûres. Sans
+ * période, celle par défaut ; « depuis » seulement si l'onglet existe (absence d'un jour).
+ */
+export function readBriefParams(
+  params: Record<string, string | string[] | undefined>,
+  { defaultPeriod = "today", canCatchUp = false }: { defaultPeriod?: BriefPeriod; canCatchUp?: boolean } = {},
+) {
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-  const period: BriefPeriod = first(params.vue) === PERIODS.week.param ? "week" : "today";
+  const asked = (Object.keys(PERIODS) as BriefPeriod[]).find((id) => PERIODS[id].param === first(params.vue));
+  const period: BriefPeriod = asked === "since" && !canCatchUp ? "today" : (asked ?? defaultPeriod);
   const wanted = first(params.radar);
   const radar: BriefFilter | null = wanted === TOPICS_PARAM ? "TOPICS" : (RADARS.find((r) => r.param === wanted)?.id ?? null);
   return { period, radar, showAll: first(params.tout) === "1" };
 }
 
-/** L'adresse d'une vue du brief : `/`, `/?vue=semaine&radar=ia`… */
-export function briefHref({ period, radar, showAll }: { period: BriefPeriod; radar?: BriefFilter | null; showAll?: boolean }): string {
+/** L'adresse d'une vue du brief : `/` pour la vue par défaut, `/?vue=semaine&radar=ia`… */
+export function briefHref({
+  period,
+  radar,
+  showAll,
+  defaultPeriod = "today",
+}: {
+  period: BriefPeriod;
+  radar?: BriefFilter | null;
+  showAll?: boolean;
+  defaultPeriod?: BriefPeriod;
+}): string {
   const query = new URLSearchParams();
-  const periodParam = PERIODS[period].param;
-  if (periodParam) query.set("vue", periodParam);
+  if (period !== defaultPeriod) query.set("vue", PERIODS[period].param);
   const radarParam = radar === "TOPICS" ? TOPICS_PARAM : RADARS.find((r) => r.id === radar)?.param;
   if (radarParam) query.set("radar", radarParam);
   if (showAll) query.set("tout", "1");

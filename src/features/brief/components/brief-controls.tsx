@@ -5,25 +5,36 @@ import { GlassPanel } from "@/components/glass-panel";
 import type { Radar } from "@/generated/prisma/enums";
 import { cn } from "@/lib/utils";
 
-import { type BriefFilter, type BriefPeriod, briefHref, PERIODS, RADARS } from "../view";
+import { type BriefFilter, type BriefPeriod, briefHref, RADARS } from "../view";
 
 // La période et le radar sont dans l'URL : un lien par choix, comme les onglets de la
 // maquette, sans JavaScript côté navigateur.
 
-export function PeriodTabs({ period, showAll }: { period: BriefPeriod; showAll: boolean }) {
+/** Les onglets de période. « Depuis ta visite » n'y est qu'après plus d'un jour d'absence. */
+export function PeriodTabs({
+  period,
+  showAll,
+  tabs,
+  defaultPeriod,
+}: {
+  period: BriefPeriod;
+  showAll: boolean;
+  tabs: { id: BriefPeriod; label: string }[];
+  defaultPeriod: BriefPeriod;
+}) {
   return (
-    <GlassPanel as="nav" aria-label="Période" className="inline-flex gap-1 rounded-xl p-1">
-      {(Object.keys(PERIODS) as BriefPeriod[]).map((id) => (
+    <GlassPanel as="nav" aria-label="Période" className="inline-flex flex-wrap gap-1 rounded-xl p-1">
+      {tabs.map(({ id, label }) => (
         <Link
           key={id}
-          href={briefHref({ period: id, showAll })}
+          href={briefHref({ period: id, showAll, defaultPeriod })}
           aria-current={period === id ? "page" : undefined}
           className={cn(
             "inline-flex min-h-10 items-center rounded-[9px] px-3.5 text-sm font-medium text-muted-foreground hover:text-white",
             period === id && "bg-white/10 text-white",
           )}
         >
-          {PERIODS[id].label}
+          {label}
         </Link>
       ))}
     </GlassPanel>
@@ -38,8 +49,10 @@ export function RadarFilter({
   topicsCount,
   hasTopics,
   total,
+  defaultPeriod,
 }: {
   period: BriefPeriod;
+  defaultPeriod: BriefPeriod;
   radar: BriefFilter | null;
   showAll: boolean;
   counts: Record<Radar, number>;
@@ -57,7 +70,7 @@ export function RadarFilter({
       {options.map((option) => (
         <Link
           key={option.label}
-          href={briefHref({ period, radar: option.id, showAll })}
+          href={briefHref({ period, radar: option.id, showAll, defaultPeriod })}
           aria-current={radar === option.id ? "true" : undefined}
           className={chipClassName(
             radar === option.id ? "accent" : "default",

@@ -4,8 +4,8 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import type { TopicRule } from "@/server/ranking/topics";
 
 import { findInCatalog } from "./catalog";
-import type { PreparedTopic } from "./prepare";
-import { cleanTerms, normalizeName } from "./rules";
+import { type PreparedTopic, prepareTopic } from "./prepare";
+import { cleanTerms, normalizeName, planTopicSet } from "./rules";
 
 // Tes sujets en base. Ajouter, retirer ou modifier un sujet ne lance rien : le passage
 // suivant de la collecte lit ses sources dédiées sur 7 jours, et le tri relie déjà les
@@ -44,6 +44,39 @@ export async function createTopic(db: PrismaClient, userId: string, prepared: Pr
   });
   if (count === 0) return null;
   return db.topic.findUniqueOrThrow({ where: { userId_name: { userId, name: prepared.name } }, select: { id: true } });
+}
+
+/** Au plus, par premier lancement : chaque sujet inconnu coûte un appel à Groq (10 par minute). */
+export const MAX_NEW_UNKNOWN_TOPICS = 5;
+
+/**
+ * Tes sujets deviennent exactement ceux choisis : ceux qui y sont restent tels quels (avec
+ * tes alias), les nouveaux sont préparés (catalogue, sinon Groq), les autres sont retirés.
+ * Au-delà de 5 sujets inconnus d'un coup, le reste est laissé de côté et rendu.
+ */
+export async function setTopics(
+  db: PrismaClient,
+  userId: string,
+  wanted: string[],
+  options: { apiKey: string; githubToken: string; now: Date; fetch?: typeof fetch },
+): Promise<{ added: PreparedTopic[]; removed: string[]; skipped: string[] }> {
+  const current = await db.topic.findMany({ where: { userId }, select: { id: true, name: true, aliases: true } });
+  const plan = planTopicSet(current, wanted, (name) => findInCatalog(name)?.name ?? name);
+  const added: PreparedTopic[] = [];
+  const skipped: string[] = [];
+  let unknown = 0;
+  for (const name of plan.add) {
+    if (!findInCatalog(name) && ++unknown > MAX_NEW_UNKNOWN_TOPICS) {
+      skipped.push(name);
+      continue;
+    }
+    const prepared = await prepareTopic(name, options);
+    if (await createTopic(db, userId, prepared, options.now)) added.push(prepared);
+  }
+  if (plan.remove.length > 0) {
+    await db.topic.deleteMany({ where: { userId, id: { in: plan.remove.map((topic) => topic.id) } } });
+  }
+  return { added, removed: plan.remove.map((topic) => topic.name), skipped };
 }
 
 /** Ajoute des sujets du catalogue, sans doublon. Rend ceux qui n'y sont pas. */

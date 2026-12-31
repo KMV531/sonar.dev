@@ -120,11 +120,16 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  /// Pour la vue « Depuis ta dernière visite ».
-  lastSeenAt   DateTime?
-  briefSize    BriefSize    @default(NORMAL)
-  readingLevel ReadingLevel @default(NORMAL)
-  radars       Radar[]      @default([WEB, MOBILE, AI])
+  /// Ton dernier passage dans sonar, mis à jour au plus toutes les 5 minutes.
+  lastSeenAt      DateTime?
+  /// Ton dernier passage avant une pause d'au moins 2 h, c'est-à-dire la fin de ta visite
+  /// précédente : la vue « Depuis ta dernière visite » part de là.
+  previousVisitAt DateTime?
+  /// Le premier lancement (/bienvenue) est fait : radars, sujets, taille du brief.
+  onboardedAt     DateTime?
+  briefSize       BriefSize    @default(NORMAL)
+  readingLevel    ReadingLevel @default(NORMAL)
+  radars          Radar[]      @default([WEB, MOBILE, AI])
 
   // Les réglages des alertes, comme dans la maquette.
   alertVulnerability Boolean @default(true)

@@ -1,8 +1,8 @@
 import "server-only";
 
-import type { Radar } from "@/generated/prisma/enums";
+import type { BriefSize, Radar } from "@/generated/prisma/enums";
 import { getDb } from "@/server/db";
-import { MIN_IMPORTANCE, selectBrief } from "@/server/ranking/brief";
+import { CATCH_UP_SIZE, isVisible, MIN_IMPORTANCE, selectBrief } from "@/server/ranking/brief";
 import { rankStory } from "@/server/ranking/story";
 
 import { type BriefFilter, type BriefPeriod, PERIODS, type StoryView, toStoryView } from "./view";
@@ -26,25 +26,47 @@ export type Brief = {
   total: number;
   /** Les histoires notées de la période qui ne sont pas dans le brief. */
   others: number;
+  /** Pour la vue « Depuis » : ce que sonar a lu et noté pendant ton absence. */
+  absence: { items: number; scored: number } | null;
 };
+
+export type BriefSettings = {
+  briefSize: BriefSize;
+  radars: Radar[];
+  onboardedAt: Date | null;
+  lastSeenAt: Date | null;
+  previousVisitAt: Date | null;
+};
+
+/** Tes réglages du brief et tes visites : la page en a besoin avant de choisir la vue. */
+export async function getBriefSettings(userId: string): Promise<BriefSettings> {
+  return getDb().user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { briefSize: true, radars: true, onboardedAt: true, lastSeenAt: true, previousVisitAt: true },
+  });
+}
 
 export async function getBrief({
   userId,
+  settings,
   period,
+  catchUpSince,
   radar,
   showAll,
   now,
 }: {
   userId: string;
+  settings: Pick<BriefSettings, "briefSize" | "radars">;
   period: BriefPeriod;
+  /** Le début de la vue « Depuis » (visit.ts). */
+  catchUpSince: Date | null;
   radar: BriefFilter | null;
   showAll: boolean;
   now: Date;
 }): Promise<Brief> {
   const db = getDb();
-  const since = new Date(now.getTime() - PERIODS[period].hours * HOUR_MS);
-  const [user, topicTotal, stories] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: userId }, select: { briefSize: true, radars: true } }),
+  const since = period === "since" ? (catchUpSince ?? now) : new Date(now.getTime() - PERIODS[period].hours * HOUR_MS);
+  const [topicTotal, stories, absence] = await Promise.all([
     db.topic.count({ where: { userId } }),
     db.story.findMany({
       // Seulement ce que l'IA a noté 2 ou 3 : une histoire pas encore notée attend son lot.
@@ -75,10 +97,17 @@ export async function getBrief({
         },
       },
     }),
+    period === "since"
+      ? Promise.all([
+          db.item.count({ where: { createdAt: { gte: since } } }),
+          db.story.count({ where: { firstSeenAt: { gte: since }, importance: { not: null } } }),
+        ]).then(([items, scored]) => ({ items, scored }))
+      : null,
   ]);
 
-  // Aujourd'hui : le score de rank-items, fraîcheur comprise. Sur la semaine, la fraîcheur
-  // écraserait tout ce qui date de plus d'un jour : on classe sans elle (diagramme 2).
+  // Aujourd'hui : le score de rank-items, fraîcheur comprise. Sur la semaine et depuis ta
+  // visite, la fraîcheur écraserait tout ce qui date de plus d'un jour : on classe sans
+  // elle (diagramme 2).
   const candidates = stories
     .filter((story) => story.items.length > 0)
     .map((story) => {
@@ -94,10 +123,13 @@ export async function getBrief({
             : (rankStory(story.items, story, now, { timeless: true, touchesTopic }).score ?? 0),
       };
     });
-  const selected = selectBrief(candidates, { size: user.briefSize, radars: user.radars });
-  const list = showAll
-    ? candidates.filter((c) => user.radars.includes(c.radar)).sort((a, b) => b.score - a.score)
-    : selected;
+  const selected = selectBrief(candidates, {
+    size: settings.briefSize,
+    radars: settings.radars,
+    limits: period === "since" ? { min: CATCH_UP_SIZE, max: CATCH_UP_SIZE } : undefined,
+  });
+  const visible = candidates.filter((c) => isVisible(c, settings.radars));
+  const list = showAll ? [...visible].sort((a, b) => b.score - a.score) : selected;
 
   const countsByRadar: Record<Radar, number> = { WEB: 0, MOBILE: 0, AI: 0 };
   for (const entry of list) countsByRadar[entry.radar]++;
@@ -111,7 +143,8 @@ export async function getBrief({
     topicsCount: list.filter((entry) => entry.touchesTopic).length,
     hasTopics: topicTotal > 0,
     total: list.length,
-    others: candidates.filter((c) => user.radars.includes(c.radar)).length - selected.length,
+    others: visible.length - selected.length,
+    absence,
   };
 }
 

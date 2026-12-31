@@ -62,7 +62,7 @@ td.c{text-align:center;white-space:nowrap}
 <div class="wrap">
 <h1>Trois dossiers qui comptent&nbsp;: app, inngest, server</h1>
 <p><code>src/app</code> répond quand tu attends, <code>src/inngest</code> travaille sans toi, et <code>src/server</code> est partagé entre les deux. Tout tourne sur Vercel : Inngest appelle les fonctions de fond par la route <code>/api/inngest</code>. L'entonnoir, les sources et l'IA vivent dans <code>server</code> : une seule logique, appelée par l'interface comme par la collecte de fond.</p>
-<p class="small">Diagramme 7, version 0.8 du 30 décembre 2026 : plus de <code>inngest/backfill.ts</code> ; tes sujets se règlent dans <code>/reglages</code>, leur préparation et leurs sources dédiées vivent dans <code>server/topics/</code>, et les failles de leurs paquets dans <code>server/sources/osv.ts</code>. Version 0.7 : plus de route <code>/api/summary</code>, la page d'une histoire écrit elle-même son détail, en flux derrière un <code>&lt;Suspense&gt;</code>. Version 0.6 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
+<p class="small">Diagramme 7, version 0.9 du 31 décembre 2026 : <code>/bienvenue</code> existe, avec <code>features/onboarding/</code> ; les radars et la taille du brief se règlent depuis <code>features/settings/</code> ; tes visites sont notées par <code>features/brief/actions.ts</code> et calculées dans <code>visit.ts</code>. Version 0.8 du 30 décembre 2026 : plus de <code>inngest/backfill.ts</code> ; tes sujets se règlent dans <code>/reglages</code>, leur préparation et leurs sources dédiées vivent dans <code>server/topics/</code>, et les failles de leurs paquets dans <code>server/sources/osv.ts</code>. Version 0.7 : plus de route <code>/api/summary</code>, la page d'une histoire écrit elle-même son détail, en flux derrière un <code>&lt;Suspense&gt;</code>. Version 0.6 : le tri a son dossier <code>server/stories/</code> pour la base, à côté des fonctions pures de <code>server/ranking/</code>. Version 0.5 : <code>src/trigger</code> devient <code>src/inngest</code>, la collecte a son dossier <code>server/collection/</code>, et toutes les variables vont sur Vercel. Version 0.4 : connexion par e-mail, mot de passe et code au lieu de GitHub, et la session vérifiée par chaque page plutôt que par un layout. Version 0.3 : tes sujets, et ⌘K sans IA. Basé sur la doc de Next 16 présente dans <code>node_modules</code>, Inngest v4, Prisma 7 et shadcn.</p>
 <div class="legend" aria-label="Légende">
 <span><i style="background:#e4f3ef"></i>routes Vercel : pages, API, server actions</span>
 <span><i style="background:#4ff0b8"></i>fonctions de fond, lancées par Inngest</span>
@@ -97,7 +97,7 @@ td.c{text-align:center;white-space:nowrap}
 <tr><td><code>/histoires/[id]</code></td><td>Une histoire. Depuis le brief, elle s'ouvre en panneau latéral, grâce à une route interceptée. Depuis un push ou un lien, elle s'ouvre en pleine page.</td></tr>
 <tr><td><code>/carnet</code></td><td>Ce que tu as gardé, mois par mois</td></tr>
 <tr><td><code>/reglages</code></td><td>Tes sujets, les alertes, les radars, la taille du brief, l'état du service</td></tr>
-<tr><td><code>/bienvenue</code></td><td>Le premier lancement, en trois étapes</td></tr>
+<tr><td><code>/bienvenue</code></td><td>Le premier lancement, en trois étapes : radars, sujets, taille du brief. Ouvert aussi depuis Réglages</td></tr>
 <tr><td><code>/connexion</code></td><td>E-mail et mot de passe, et un code si l'adresse n'est pas encore confirmée</td></tr>
 <tr><td><code>/inscription</code></td><td>Créer ton compte, une seule fois : la page se ferme ensuite</td></tr>
 <tr><td><code>/mot-de-passe-oublie</code></td><td>Un code par e-mail, puis un nouveau mot de passe</td></tr>
@@ -168,7 +168,7 @@ const T=[
 [1,'src/','c',''],
 [2,'app/','v','des routes, rien d’autre'],
 [3,'(auth)/','v','connexion, inscription, mot de passe oublié'],
-[3,'(onboarding)/bienvenue/page.tsx','v','premier lancement : radars, sujets, alertes'],
+[3,'(onboarding)/bienvenue/page.tsx','v','premier lancement : radars, sujets, taille du brief'],
 [3,'(app)/','v','tout ce qui a la barre du haut'],
 [4,'layout.tsx','v','barre du haut, palette ⌘K'],
 [4,'page.tsx','v','le brief'],
@@ -187,12 +187,13 @@ const T=[
 [3,'globals.css','v','Tailwind 4, jetons du thème verre'],
 [2,'features/','v','un dossier par fonctionnalité'],
 [3,'auth/','v','formulaires de connexion, code par e-mail'],
-[3,'brief/','v','les vues, les filtres par radar, l’état de la collecte ; Garder et Pas pour moi ensuite'],
+[3,'brief/','v','les vues, les filtres par radar, l’état de la collecte, tes visites ; Garder et Pas pour moi ensuite'],
 [3,'stories/','v','une histoire : Pour toi, Pour comprendre, sources'],
 [3,'notebook/','v','le carnet, tes notes, l’export Markdown'],
 [3,'palette/','v','palette ⌘K : résultats, « Suivre »'],
 [3,'topics/','v','tes sujets dans Réglages : ajouter, retirer, modifier les alias'],
-[3,'onboarding/','v','les trois étapes du premier lancement'],
+[3,'onboarding/','v','les trois étapes du premier lancement, enregistrées d’un coup'],
+[3,'settings/','v','radars et taille du brief, partagés par Réglages et /bienvenue'],
 [3,'push/','v','abonnement en server action, bouton d’activation'],
 [2,'components/','v',''],
 [3,'ui/','v','composants shadcn, ajoutés par sa CLI'],
@@ -236,7 +237,6 @@ const T=[
 [4,'score.ts','s','la formule du diagramme 2'],
 [4,'story.ts','s','une histoire d’après ses articles : titre, radar, étape, score'],
 [4,'brief.ts','s','taille du brief, 2 par radar, tes sujets d’abord'],
-[4,'catch-up.ts','s','« depuis ta dernière visite »'],
 [3,'push/send.ts','s','web-push signé VAPID'],
 [2,'inngest/','t','fonctions de fond Inngest : elles orchestrent'],
 [3,'client.ts','t','le client : Dev Server en local, Inngest Cloud ailleurs'],

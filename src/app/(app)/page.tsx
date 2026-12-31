@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AppHeader } from "@/components/app-header";
@@ -8,13 +9,16 @@ import { PeriodTabs, RadarFilter } from "@/features/brief/components/brief-contr
 import { CollectionStatus } from "@/features/brief/components/collection-status";
 import { StoryCard } from "@/features/brief/components/story-card";
 import { TodayLabel } from "@/features/brief/components/today-label";
-import { getBrief, getCollectionStatus } from "@/features/brief/queries";
-import { briefHref, PERIODS, readBriefParams } from "@/features/brief/view";
+import { VisitTracker } from "@/features/brief/components/visit-tracker";
+import { getBrief, getBriefSettings, getCollectionStatus } from "@/features/brief/queries";
+import { type BriefPeriod, briefHref, catchUpLabels, PERIODS, readBriefParams } from "@/features/brief/view";
+import { catchUpStart, catchUpTab } from "@/features/brief/visit";
 import { formatCount, plural } from "@/lib/format";
 import { getCurrentUser } from "@/server/session";
 
 // Le brief : les histoires notées par l'IA, choisies selon les règles du diagramme 2 (tes
-// sujets d'abord), avec leurs cartes. « Depuis ta dernière visite » arrive au 3.3.
+// sujets d'abord), avec leurs cartes. Après plus d'un jour d'absence, la vue « Depuis ta
+// dernière visite » en garde les 15 meilleures ; elle s'ouvre d'elle-même après 3 jours.
 
 export default function BriefPage({ searchParams }: PageProps<"/">) {
   return (
@@ -32,19 +36,33 @@ export default function BriefPage({ searchParams }: PageProps<"/">) {
 // s'affiche sans l'attendre.
 async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
-  const { period, radar, showAll } = readBriefParams(params);
+  const settings = await getBriefSettings(user.id);
+  // Le premier lancement d'abord : radars, sujets, taille du brief.
+  if (!settings.onboardedAt) redirect("/bienvenue");
+
   const now = new Date();
+  const start = catchUpStart(settings, now);
+  const catchUp = catchUpTab(start, now);
+  const defaultPeriod: BriefPeriod = catchUp.isDefault ? "since" : "today";
+  const { period, radar, showAll } = readBriefParams(params, { defaultPeriod, canCatchUp: catchUp.visible });
   const [brief, status] = await Promise.all([
-    getBrief({ userId: user.id, period, radar, showAll, now }),
+    getBrief({ userId: user.id, settings, period, catchUpSince: start, radar, showAll, now }),
     getCollectionStatus(now),
   ]);
 
+  const labels = catchUpLabels(catchUp.days);
+  const tabs = [
+    ...(catchUp.visible ? [{ id: "since" as const, label: labels.tab }] : []),
+    { id: "today" as const, label: PERIODS.today.label },
+    { id: "week" as const, label: PERIODS.week.label },
+  ];
+  const onTopics = brief.hasTopics && brief.topicsCount > 0 ? `, dont ${plural(brief.topicsCount, "qui touche", "qui touchent")} tes sujets` : "";
   const summary =
     brief.total === 0
       ? "Rien de neuf pour l\u2019instant : les discussions attendent encore leurs votes."
       : showAll
         ? `${plural(brief.total, "histoire notée", "histoires notées")}, de la meilleure à la moins bonne.`
-        : `${plural(brief.total, "chose")} à savoir.`;
+        : `${plural(brief.total, "chose")} à savoir${onTopics}.`;
 
   return (
     <div className="flex flex-wrap items-start gap-7">
@@ -52,13 +70,13 @@ async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         <div>
           <TodayLabel />
           <h1 className="mt-1 mb-1.5 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.02em] text-heading">
-            {PERIODS[period].label}
+            {period === "since" ? labels.title : PERIODS[period].label}
           </h1>
           <p className="text-[17px] text-subtle">{summary}</p>
         </div>
 
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
-          <PeriodTabs period={period} showAll={showAll} />
+          <PeriodTabs period={period} showAll={showAll} tabs={tabs} defaultPeriod={defaultPeriod} />
           {brief.total > 0 && (
             <RadarFilter
               period={period}
@@ -68,6 +86,7 @@ async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               topicsCount={brief.topicsCount}
               hasTopics={brief.hasTopics}
               total={brief.total}
+              defaultPeriod={defaultPeriod}
             />
           )}
         </div>
@@ -84,7 +103,7 @@ async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
         {(showAll || brief.others > 0) && (
           <Link
-            href={briefHref({ period, radar, showAll: !showAll })}
+            href={briefHref({ period, radar, showAll: !showAll, defaultPeriod })}
             className="mt-1.5 self-center rounded-[10px] border border-input bg-white/4 px-3.5 py-2.5 text-sm font-medium text-foreground hover:bg-white/9 hover:text-white"
           >
             {showAll
@@ -97,9 +116,22 @@ async function Brief({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </main>
 
       <aside className="flex min-w-0 flex-[1_1_260px] flex-col gap-4">
+        {brief.absence && (
+          <GlassPanel as="section" aria-labelledby="absence-title" className="p-4.5">
+            <h2 id="absence-title" className="font-heading text-lg leading-tight font-semibold text-heading">
+              Pendant ton absence
+            </h2>
+            <p className="mt-2 text-sm text-subtle">
+              {plural(brief.absence.items, "article lu", "articles lus")} pour toi,{" "}
+              {plural(brief.absence.scored, "histoire notée", "histoires notées")} par l&apos;IA,{" "}
+              {plural(brief.total, "retenue", "retenues")} ici.
+            </p>
+          </GlassPanel>
+        )}
         <CollectionStatus status={status} now={now} />
       </aside>
       <SessionRefresh />
+      <VisitTracker />
     </div>
   );
 }
