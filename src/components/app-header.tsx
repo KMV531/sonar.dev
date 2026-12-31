@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const navLink = "inline-flex min-h-10 items-center rounded-[10px] text-sm text-subtle hover:bg-white/6 hover:text-white";
 
 /** La barre du haut des pages connectées : le logo, la navigation, la déconnexion. */
-export function AppHeader({ current }: { current?: "brief" | "settings" }) {
+export function AppHeader({ current }: { current?: "brief" | "notebook" | "settings" }) {
   return (
     <header className="flex flex-wrap items-center gap-4 pt-3.5 pb-5.5">
       <Link href="/" aria-label="sonar, le brief" className="text-foreground hover:text-foreground">
@@ -21,6 +21,13 @@ export function AppHeader({ current }: { current?: "brief" | "settings" }) {
           className={cn(navLink, "px-3", current === "brief" && "bg-white/8 text-white")}
         >
           Brief
+        </Link>
+        <Link
+          href="/carnet"
+          aria-current={current === "notebook" ? "page" : undefined}
+          className={cn(navLink, "px-3", current === "notebook" && "bg-white/8 text-white")}
+        >
+          Carnet
         </Link>
         <Link
           href="/reglages"

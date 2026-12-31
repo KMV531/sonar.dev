@@ -10,7 +10,11 @@ import { adjustsTrust, NOTE_EXAMPLES, SIMPLER_EXAMPLES, trustOf, type Verdict, v
 // partir de tous les retours qui la touchent, plutôt qu'augmentée pas à pas : « Annuler »
 // la remet exactement comme avant, même contre un plafond.
 
-export type Feedback = { status: "KEPT" } | { status: "DISMISSED"; reason: DismissReason | null } | null;
+/**
+ * KEPT : dans le carnet. SEEN : retirée du carnet, avec sa note et sa date gardées pour
+ * « Annuler ». DISMISSED : « Pas pour moi ». null : plus aucune trace.
+ */
+export type Feedback = { status: "KEPT" } | { status: "SEEN" } | { status: "DISMISSED"; reason: DismissReason | null } | null;
 
 /** Enregistre ton retour sur une histoire (null : l'efface). Faux si l'histoire n'existe pas. */
 export async function setFeedback(db: PrismaClient, userId: string, storyId: string, feedback: Feedback, now: Date): Promise<boolean> {
@@ -24,10 +28,12 @@ export async function setFeedback(db: PrismaClient, userId: string, storyId: str
     await db.userStory.deleteMany({ where: { userId, storyId } });
   } else {
     const current = await db.userStory.findUnique({ where: { userId_storyId: { userId, storyId } }, select: { keptAt: true } });
+    // keptAt n'est jamais effacé : gardée de nouveau, une histoire reprend sa date d'origine
+    // et sa place dans le carnet. Seul KEPT la montre dans le carnet.
     const data =
       feedback.status === "KEPT"
         ? { status: "KEPT" as const, reason: null, keptAt: current?.keptAt ?? now }
-        : { status: "DISMISSED" as const, reason: feedback.reason, keptAt: null };
+        : { status: feedback.status, reason: feedback.status === "DISMISSED" ? feedback.reason : null };
     await db.userStory.upsert({
       where: { userId_storyId: { userId, storyId } },
       create: { userId, storyId, ...data },
