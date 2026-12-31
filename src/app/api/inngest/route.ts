@@ -2,6 +2,7 @@ import { serve } from "inngest/next";
 
 import { inngest } from "@/inngest/client";
 import { collectSourcesFunction } from "@/inngest/collect-sources";
+import { nightlyFunction } from "@/inngest/nightly";
 import { rankItemsFunction } from "@/inngest/rank-items";
 import { sendAlertsFunction } from "@/inngest/send-alerts";
 import { writeCardsFunction } from "@/inngest/write-cards";
@@ -17,5 +18,5 @@ export const maxDuration = 300;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [collectSourcesFunction, rankItemsFunction, writeCardsFunction, sendAlertsFunction],
+  functions: [collectSourcesFunction, rankItemsFunction, writeCardsFunction, sendAlertsFunction, nightlyFunction],
 });
