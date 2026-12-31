@@ -10,12 +10,14 @@ import {
   type AlertSettings,
   alertTypeOf,
   canSendNow,
+  isBigNews,
   isCritical,
   isQuietTime,
   localHour,
   MAX_SEPARATE_ALERTS,
   notificationsFor,
   planAlerts,
+  testMessage,
 } from "./rules";
 import { isPushEndpoint, subscriptionInput } from "./subscription";
 
@@ -26,9 +28,11 @@ const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
 const settings: AlertSettings = {
   alertVulnerability: true,
   alertMajorRelease: true,
+  alertBigNews: false,
   quietHours: true,
   criticalAtNight: true,
   timeZone: "Europe/Paris",
+  radars: ["WEB", "MOBILE", "AI"],
 };
 
 const nextjs = { id: "t-next", name: "Next.js" };
@@ -41,8 +45,13 @@ function story(overrides: Partial<AlertCandidate> = {}): AlertCandidate {
     type: "VULNERABILITY",
     firstSeenAt: ago(1),
     card: null,
+    radar: "WEB",
+    importance: 2,
+    novelty: "NEW",
+    depth: "SOLID",
+    sourcesCount: 1,
     topics: [nextjs],
-    items: [{ excerpt: "Gravité haute. next (npm). Un en-tête permet de sauter le middleware.", sourceKind: "OFFICIAL" }],
+    items: [{ excerpt: "Gravité haute. next (npm). Un en-tête permet de sauter le middleware.", sourceKind: "OFFICIAL", points: null }],
     ...overrides,
   };
 }
@@ -63,10 +72,10 @@ describe("ce qui déclenche une alerte", () => {
     const arxiv = story({
       title: "Cross-Carrier Composition Attacks: A Novel Attack Surface in Pluggable MCP",
       topics: [{ id: "t-mcp", name: "MCP" }],
-      items: [{ excerpt: "We present a new class of attacks…", sourceKind: "BLOG" }],
+      items: [{ excerpt: "We present a new class of attacks…", sourceKind: "BLOG", points: null }],
     });
     expect(alertTypeOf(arxiv, settings)).toBeNull();
-    expect(alertTypeOf(story({ items: [{ excerpt: null, sourceKind: "COMMUNITY" }] }), settings)).toBeNull();
+    expect(alertTypeOf(story({ items: [{ excerpt: null, sourceKind: "COMMUNITY", points: null }] }), settings)).toBeNull();
   });
 
   test("jamais pour une préversion, même notée « version majeure »", () => {
@@ -97,10 +106,10 @@ describe("les préversions, d'après le titre de leur annonce", () => {
 
 describe("la gravité", () => {
   test("OSV écrit « Gravité critique », l'avis GitHub « Gravité critical », une vague « 1 de gravité critique »", () => {
-    expect(isCritical([{ excerpt: "Gravité critique. next (npm). …", sourceKind: "OFFICIAL" }])).toBe(true);
-    expect(isCritical([{ excerpt: "Gravité critical. next. …", sourceKind: "OFFICIAL" }])).toBe(true);
-    expect(isCritical([{ excerpt: "next (npm), 1 de gravité critique, 2 de gravité haute. …", sourceKind: "OFFICIAL" }])).toBe(true);
-    expect(isCritical([{ excerpt: "Gravité haute. next (npm).", sourceKind: "OFFICIAL" }, { excerpt: null, sourceKind: "COMMUNITY" }])).toBe(false);
+    expect(isCritical([{ excerpt: "Gravité critique. next (npm). …", sourceKind: "OFFICIAL", points: null }])).toBe(true);
+    expect(isCritical([{ excerpt: "Gravité critical. next. …", sourceKind: "OFFICIAL", points: null }])).toBe(true);
+    expect(isCritical([{ excerpt: "next (npm), 1 de gravité critique, 2 de gravité haute. …", sourceKind: "OFFICIAL", points: null }])).toBe(true);
+    expect(isCritical([{ excerpt: "Gravité haute. next (npm).", sourceKind: "OFFICIAL", points: null }, { excerpt: null, sourceKind: "COMMUNITY", points: null }])).toBe(false);
   });
 });
 
@@ -135,7 +144,7 @@ describe("les heures calmes", () => {
 describe("le plan d'un passage", () => {
   test("le message : le type et tes sujets, puis la carte en français, ou le titre de la source", () => {
     const card = { passe: "Un en-tête HTTP permettait de sauter le middleware de Next.js.", pourquoi: "…", contexte: null };
-    const [withCard] = planAlerts([story({ card, items: [{ excerpt: "Gravité critique.", sourceKind: "OFFICIAL" }] })], settings, now).send;
+    const [withCard] = planAlerts([story({ card, items: [{ excerpt: "Gravité critique.", sourceKind: "OFFICIAL", points: null }] })], settings, now).send;
     expect(withCard.message).toEqual({
       title: "Faille critique · Next.js",
       body: card.passe,
@@ -174,12 +183,92 @@ describe("le plan d'un passage", () => {
 
   test(`au-delà de ${MAX_SEPARATE_ALERTS}, une seule notification les regroupe et ouvre le brief`, () => {
     const three = planAlerts([1, 2, 3].map((n) => story({ id: `s${n}` })), settings, now).send;
-    expect(notificationsFor(three)).toHaveLength(3);
+    expect(notificationsFor(three, now)).toHaveLength(3);
     const five = planAlerts([1, 2, 3, 4, 5].map((n) => story({ id: `s${n}`, firstSeenAt: ago(n) })), settings, now).send;
-    const [grouped, ...rest] = notificationsFor(five);
+    const [grouped, ...rest] = notificationsFor(five, now);
     expect(rest).toEqual([]);
-    expect(grouped).toMatchObject({ title: "5 alertes sur tes sujets", url: "/", tag: "alertes", urgent: false });
+    expect(grouped).toMatchObject({ title: "5 alertes sur tes sujets", url: "/", tag: `alertes-${now.getTime()}`, urgent: false });
     expect(grouped.body.length).toBeLessThanOrEqual(180);
+  });
+
+  test("le regroupement et le test ont une étiquette neuve : ils sonnent même si le précédent est encore affiché", () => {
+    const later = new Date(now.getTime() + 60_000);
+    const five = planAlerts([1, 2, 3, 4, 5].map((n) => story({ id: `s${n}` })), settings, now).send;
+    expect(notificationsFor(five, now)[0].tag).not.toBe(notificationsFor(five, later)[0].tag);
+    expect(testMessage(now).tag).not.toBe(testMessage(later).tag);
+    // L'en-tête Topic du push n'accepte que 32 caractères.
+    expect(notificationsFor(five, now)[0].tag.length).toBeLessThanOrEqual(32);
+    expect(testMessage(now).tag.length).toBeLessThanOrEqual(32);
+  });
+});
+
+describe("les grosses annonces (étape 4.3)", () => {
+  // Relevés en base le 31/12 : les trois histoires de 14 jours qui passent la règle.
+  const marlin = story({
+    id: "marlin",
+    title: "Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B",
+    type: "NEW_MODEL",
+    radar: "AI",
+    importance: 3,
+    topics: [],
+    items: [{ excerpt: null, sourceKind: "COMMUNITY", points: 599 }],
+  });
+  const android = story({
+    id: "android",
+    title: "Securing Android's network connections for the quantum era",
+    type: "ANNOUNCEMENT",
+    radar: "MOBILE",
+    importance: 3,
+    sourcesCount: 2,
+    topics: [],
+    items: [
+      { excerpt: null, sourceKind: "OFFICIAL", points: null },
+      { excerpt: null, sourceKind: "COMMUNITY", points: 1 },
+    ],
+  });
+  const on = { ...settings, alertBigNews: true };
+
+  test("notée 3, nouvelle, un type d'annonce, et reprise ailleurs : deux sources ou 300 points", () => {
+    expect(isBigNews(marlin, on.radars)).toBe(true);
+    expect(isBigNews(android, on.radars)).toBe(true);
+    expect(alertTypeOf(marlin, on)).toBe("BIG_NEWS");
+  });
+
+  test("pas sans écho, pas une redite, pas du marketing, pas une note 2, pas une faille", () => {
+    const quiet = { ...marlin, items: [{ excerpt: null, sourceKind: "COMMUNITY" as const, points: 153 }] };
+    expect(isBigNews(quiet, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, novelty: "REPEAT" }, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, depth: "MARKETING" }, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, importance: 2 }, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, type: "VULNERABILITY" }, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, type: "TUTORIAL" }, on.radars)).toBe(false);
+    expect(isBigNews({ ...marlin, type: "MAJOR_RELEASE", title: "Gemini 5.0 beta" }, on.radars)).toBe(false);
+  });
+
+  test("seulement de tes radars, et seulement si tu l'as activée", () => {
+    expect(isBigNews(marlin, ["WEB", "MOBILE"])).toBe(false);
+    expect(alertTypeOf(marlin, settings)).toBeNull();
+  });
+
+  test("une faille de tes sujets reste une faille ; une majeure de tes sujets sans réglage devient une grosse annonce si elle en est une", () => {
+    expect(alertTypeOf(story({ importance: 3 }), on)).toBe("VULNERABILITY");
+    const laravel13 = story({
+      type: "MAJOR_RELEASE",
+      title: "Laravel 13 is out",
+      importance: 3,
+      sourcesCount: 3,
+      topics: [laravel],
+    });
+    expect(alertTypeOf(laravel13, on)).toBe("MAJOR_RELEASE");
+    expect(alertTypeOf(laravel13, { ...on, alertMajorRelease: false })).toBe("BIG_NEWS");
+  });
+
+  test("le message dit le radar ; la nuit, une grosse annonce attend 8 h ; un regroupement mixte ne parle pas que de tes sujets", () => {
+    const [alert] = planAlerts([marlin], on, now).send;
+    expect(alert.message).toMatchObject({ title: "Grosse annonce · IA", url: "/histoires/marlin", urgent: false });
+    expect(planAlerts([marlin], on, new Date("2026-12-30T02:00:00Z"))).toMatchObject({ send: [], waiting: 1 });
+    const mixed = planAlerts([marlin, android, story({ id: "a" }), story({ id: "b" })], on, now).send;
+    expect(notificationsFor(mixed, now)[0].title).toBe("4 alertes");
   });
 });
 

@@ -11,15 +11,16 @@ import { VisitTracker } from "@/features/brief/components/visit-tracker";
 import { getBriefSettings } from "@/features/brief/queries";
 import { InstallApp } from "@/features/push/components/install-app";
 import { PushSettings } from "@/features/push/components/push-settings";
+import { AlertSettingsPanel } from "@/features/settings/components/alert-settings";
 import { BriefSizeSettings, RadarSettings } from "@/features/settings/components/brief-settings";
+import { getAlertSettings } from "@/features/settings/queries";
 import { TopicsSettingsPanel } from "@/features/topics/components/topics-settings";
 import { getTopicsSettings } from "@/features/topics/queries";
 import { RADAR_SOURCES } from "@/server/sources/radars";
 import { getCurrentUser } from "@/server/session";
 
-// Réglages, comme l'écran de la maquette : tes sujets, les radars, la taille du brief,
-// l'installation de sonar comme une appli et ses notifications. Les interrupteurs des
-// alertes arrivent à l'étape 4.3.
+// Réglages, comme l'écran de la maquette : tes sujets, les alertes et les notifications de
+// cet appareil, les radars, la taille du brief, l'installation de sonar comme une appli.
 
 export const metadata = { title: "Réglages" };
 
@@ -55,13 +56,23 @@ export default function SettingsPage() {
 // Lit la session et la base au moment de la requête, derrière le <Suspense>.
 async function Settings() {
   const user = await getCurrentUser();
-  const [topics, brief] = await Promise.all([getTopicsSettings(user.id, new Date()), getBriefSettings(user.id)]);
+  const [topics, brief, alerts] = await Promise.all([
+    getTopicsSettings(user.id, new Date()),
+    getBriefSettings(user.id),
+    getAlertSettings(user.id),
+  ]);
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-4.5">
       <Section id="topics-title" title="Tes sujets" hint="Une techno, une stack ou un thème. Ce qui les touche remonte en haut du brief.">
         <TopicsSettingsPanel settings={topics} />
       </Section>
       <div className="flex flex-col gap-4.5">
+        <Section id="alerts-title" title="Alertes" hint="Le reste du temps, sonar attend que tu ouvres ton brief.">
+          <AlertSettingsPanel settings={alerts} />
+          <div className="mt-1.5 border-t border-white/7 pt-4">
+            <PushSettings publicKey={getAppEnv().VAPID_PUBLIC_KEY} />
+          </div>
+        </Section>
         <Section id="radars-title" title="Radars" hint="Les domaines que sonar surveille pour ta culture générale.">
           <RadarSettings radars={brief.radars} sourceCounts={sourceCounts} />
         </Section>
@@ -74,9 +85,6 @@ async function Settings() {
         </Section>
         <Section id="app-title" title="Application" hint="Installe sonar sur ton écran d'accueil : il s'ouvre en plein écran.">
           <InstallApp />
-        </Section>
-        <Section id="alerts-title" title="Alertes" hint="Ce qui ne peut pas attendre le brief, sur cet appareil.">
-          <PushSettings publicKey={getAppEnv().VAPID_PUBLIC_KEY} />
         </Section>
       </div>
       <SessionRefresh />

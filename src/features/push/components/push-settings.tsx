@@ -5,32 +5,21 @@ import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { deletePushSubscriptionAction, type PushResult, savePushSubscriptionAction, sendTestPushAction } from "../actions";
-import { applicationServerKey, currentSubscription, registerServiceWorker, supportsPush } from "../register";
+import { deletePushSubscriptionAction, type PushResult, sendTestPushAction } from "../actions";
+import { enablePush, isSubscribed, pushSupport } from "../device";
+import { currentSubscription } from "../register";
 
-// La section « Alertes » de Réglages (étape 4.2) : activer les notifications sur cet
-// appareil, s'envoyer un test, les couper. Chaque appareil s'abonne de son côté.
+// L'appareil, dans la section « Alertes » de Réglages : activer les notifications ici,
+// s'envoyer un test, les couper. Chaque appareil s'abonne de son côté ; les interrupteurs
+// au-dessus valent pour tous.
 
 type State = "loading" | "install-first" | "unsupported" | "denied" | "off" | "on";
 
-function isIos(): boolean {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-}
-
-function toInput(subscription: PushSubscription) {
-  const { endpoint, keys } = subscription.toJSON();
-  return { endpoint, keys, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
-}
-
 async function detect(): Promise<State> {
-  // Sur iPhone, Safari n'a les notifications que dans une appli installée (iOS 16.4 et plus).
-  if (!supportsPush()) return isIos() ? "install-first" : "unsupported";
+  const support = pushSupport();
+  if (support !== "supported") return support;
   if (Notification.permission === "denied") return "denied";
-  const subscription = await currentSubscription();
-  if (!subscription || Notification.permission !== "granted") return "off";
-  // Le navigateur peut changer d'adresse sans prévenir : on renvoie la sienne au serveur.
-  const saved = await savePushSubscriptionAction(toInput(subscription));
-  return saved.tone === "ok" ? "on" : "off";
+  return (await isSubscribed()) ? "on" : "off";
 }
 
 const TEXTS: Record<Exclude<State, "loading" | "off" | "on">, string> = {
@@ -60,35 +49,9 @@ export function PushSettings({ publicKey }: { publicKey: string }) {
 
   function enable() {
     startTransition(async () => {
-      try {
-        // En premier, sans rien attendre avant : Safari exige que la demande suive le clic.
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          setState(permission === "denied" ? "denied" : "off");
-          return;
-        }
-        await registerServiceWorker();
-        const registration = await navigator.serviceWorker.ready;
-        // Un ancien abonnement, fait avec d'autres clés, empêcherait le nouveau.
-        const previous = await registration.pushManager.getSubscription();
-        if (previous) {
-          await deletePushSubscriptionAction(previous.endpoint);
-          await previous.unsubscribe();
-        }
-        const subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: applicationServerKey(publicKey),
-        });
-        const saved = await savePushSubscriptionAction(toInput(subscription));
-        if (saved.tone === "error") await subscription.unsubscribe();
-        setResult(saved);
-        setState(saved.tone === "ok" ? "on" : "off");
-      } catch (error) {
-        setResult({
-          tone: "error",
-          message: `L\u2019abonnement n\u2019a pas abouti (${error instanceof Error ? error.message : String(error)}).`,
-        });
-      }
+      const outcome = await enablePush(publicKey);
+      setState(outcome.state);
+      setResult(outcome.result);
     });
   }
 
@@ -116,11 +79,8 @@ export function PushSettings({ publicKey }: { publicKey: string }) {
 
   return (
     <div>
-      <p className="text-sm text-subtle">
-        Une notification quand une faille ou une version majeure touche tes sujets, une seule par histoire. Rien entre 22 h et 8 h,
-        sauf une faille critique.
-      </p>
-      <div className="mt-3.5 min-h-10">
+      <h3 className="text-[13px] font-normal text-muted-foreground">Sur cet appareil</h3>
+      <div className="mt-2.5 min-h-10">
         {state === "off" && (
           <Button type="button" disabled={pending} onClick={enable} className="h-10 px-3.5">
             Activer les notifications

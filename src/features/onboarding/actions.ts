@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { getAppEnv } from "@/env";
 import { getBrief } from "@/features/brief/queries";
-import { cleanRadars, RADAR_CHOICES, SIZE_CHOICES } from "@/features/settings/view";
+import { cleanAlerts, cleanRadars, RADAR_CHOICES, SIZE_CHOICES } from "@/features/settings/view";
 import type { BriefSize } from "@/generated/prisma/enums";
 import { getDb } from "@/server/db";
 import { verifySession } from "@/server/session";
@@ -14,14 +14,15 @@ import { setTopics } from "@/server/topics/topics";
 
 import type { OnboardingResult } from "./view";
 
-// La fin du premier lancement : tes radars, tes sujets et la taille du brief, enregistrés
-// d'un coup. Les sujets du catalogue sont prêts tout de suite ; un sujet inconnu passe par
+// La fin du premier lancement : tes radars, tes sujets, la taille du brief et tes alertes,
+// enregistrés d'un coup. Les sujets du catalogue sont prêts tout de suite ; un sujet inconnu passe par
 // Groq, comme dans Réglages. Le passage suivant de la collecte lit leurs sources sur 7 jours.
 
 const inputSchema = z.object({
   radars: z.array(z.string()).max(3),
   topics: z.array(z.string().max(60)).max(40),
   briefSize: z.string(),
+  alerts: z.record(z.string(), z.boolean()),
 });
 
 const quoted = (name: string) => `«\u00a0${name}\u00a0»`;
@@ -46,7 +47,10 @@ export async function completeOnboardingAction(input: z.infer<typeof inputSchema
   });
   const current = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { onboardedAt: true } });
   const settings = { radars, briefSize: size.id as BriefSize };
-  await db.user.update({ where: { id: user.id }, data: { ...settings, onboardedAt: current.onboardedAt ?? now } });
+  await db.user.update({
+    where: { id: user.id },
+    data: { ...settings, ...cleanAlerts(parsed.data.alerts), onboardedAt: current.onboardedAt ?? now },
+  });
 
   const topics = await db.topic.findMany({
     where: { userId: user.id, preparedAt: { not: null } },

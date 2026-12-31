@@ -2,13 +2,15 @@
 
 import { CheckIcon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useSyncExternalStore, useTransition } from "react";
 
 import { SonarLogo } from "@/components/sonar-logo";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RADAR_CHOICES, SIZE_CHOICES } from "@/features/settings/view";
+import { enablePush, type EnableOutcome, pushSupport } from "@/features/push/device";
+import { AlertSwitches } from "@/features/settings/components/alert-settings";
+import { type AlertSettings, alertSummary, anyAlertOn, RADAR_CHOICES, SIZE_CHOICES } from "@/features/settings/view";
 import type { BriefSize, Radar } from "@/generated/prisma/enums";
 import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -16,22 +18,40 @@ import { cn } from "@/lib/utils";
 import { completeOnboardingAction } from "../actions";
 import { ONBOARDING_GROUPS, type OnboardingResult } from "../view";
 
-// Le premier lancement, en trois étapes comme la maquette : radars, sujets, taille du brief,
-// puis « C'est prêt ». Rien n'est enregistré avant la fin. Les alertes s'y ajouteront avec
-// les notifications (étape 4).
+// Le premier lancement, comme la maquette : radars, sujets, taille du brief, alertes, puis
+// « C'est prêt ». Rien n'est enregistré avant la fin. La dernière étape peut aussi activer
+// les notifications de cet appareil.
 
-type Initial = { radars: Radar[]; topics: string[]; briefSize: BriefSize };
+type Initial = { radars: Radar[]; topics: string[]; briefSize: BriefSize; alerts: AlertSettings };
+
+const STEPS = 4;
+const READY = STEPS + 1;
+
+/** La prise en charge des notifications ne change pas pendant la page : rien à écouter. */
+const noChange = () => () => {};
+const permissionDenied = () => typeof Notification !== "undefined" && Notification.permission === "denied";
+
+const PUSH_NOTES = {
+  "install-first": "Sur iPhone, installe d\u2019abord sonar sur l\u2019écran d\u2019accueil : tu activeras les notifications depuis Réglages.",
+  unsupported: "Ce navigateur ne reçoit pas de notifications : tes réglages serviront sur tes autres appareils.",
+  denied: "Les notifications sont bloquées pour sonar dans ce navigateur : autorise-les, puis active-les depuis Réglages.",
+  supported: "Les notifications s\u2019activent appareil par appareil : celui-ci d\u2019abord, les autres depuis Réglages.",
+} as const;
 
 const pill = "inline-flex min-h-9.5 items-center rounded-full border px-3.5 text-sm font-medium";
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-export function OnboardingWizard({ initial, catalogNames }: { initial: Initial; catalogNames: string[] }) {
+export function OnboardingWizard({ initial, catalogNames, publicKey }: { initial: Initial; catalogNames: string[]; publicKey: string }) {
   const [step, setStep] = useState(1);
   const [radars, setRadars] = useState<Radar[]>(initial.radars);
   const [topics, setTopics] = useState<string[]>(initial.topics);
   const [size, setSize] = useState<BriefSize>(initial.briefSize);
+  const [alerts, setAlerts] = useState<AlertSettings>(initial.alerts);
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<OnboardingResult | null>(null);
+  const [push, setPush] = useState<EnableOutcome | null>(null);
+  const support = useSyncExternalStore(noChange, pushSupport, () => null);
+  const denied = useSyncExternalStore(noChange, permissionDenied, () => false);
   const [pending, startTransition] = useTransition();
   const inputId = useId();
 
@@ -49,22 +69,34 @@ export function OnboardingWizard({ initial, catalogNames }: { initial: Initial; 
     setDraft("");
   };
 
-  const finish = () =>
+  // Les notifications d'abord, directement depuis le clic : Safari l'exige.
+  const finish = (withPush: boolean) =>
     startTransition(async () => {
-      const outcome = await completeOnboardingAction({ radars, topics, briefSize: size }).catch(
+      if (withPush) setPush(await enablePush(publicKey));
+      const outcome = await completeOnboardingAction({ radars, topics, briefSize: size, alerts }).catch(
         (): OnboardingResult => ({ tone: "error", message: "Ça n\u2019a pas marché : réessaie dans un instant." }),
       );
       setResult(outcome);
-      if (outcome.tone === "ok") setStep(4);
+      if (outcome.tone === "ok") setStep(READY);
     });
 
   const canContinue = step !== 1 || radars.length > 0;
+  const canAskPush = support === "supported" && !denied && anyAlertOn(alerts);
+  const pushNote = support === null ? null : PUSH_NOTES[support === "supported" && denied ? "denied" : support];
+  const pushLine =
+    push === null
+      ? anyAlertOn(alerts)
+        ? "Notifications à activer depuis Réglages, sur chaque appareil"
+        : null
+      : push.state === "on"
+        ? "Notifications activées sur cet appareil"
+        : (push.result?.message ?? "Notifications pas activées : tu pourras le faire depuis Réglages");
 
   return (
     <div className="mx-auto w-full max-w-190">
       <div className="mb-5.5 flex items-center justify-between gap-3">
         <SonarLogo />
-        <span className="text-[13px] text-muted-foreground">{step < 4 ? `Étape ${step} sur 3` : "C\u2019est prêt"}</span>
+        <span className="text-[13px] text-muted-foreground">{step < READY ? `Étape ${step} sur ${STEPS}` : "C\u2019est prêt"}</span>
       </div>
 
       <div className="glass rounded-[20px] border p-6 sm:p-8">
@@ -190,7 +222,16 @@ export function OnboardingWizard({ initial, catalogNames }: { initial: Initial; 
           </>
         )}
 
-        {step === 4 && result?.tone === "ok" && (
+        {step === 4 && (
+          <>
+            <h1 className="font-heading text-[32px] leading-[1.15] font-bold tracking-[-0.02em] text-heading">Quand te déranger ?</h1>
+            <p className="mt-2.5 mb-4.5 max-w-[60ch] text-base text-subtle">Le reste du temps, sonar attend que tu ouvres ton brief.</p>
+            <AlertSwitches values={alerts} disabled={pending} onToggle={(id) => setAlerts((current) => ({ ...current, [id]: !current[id] }))} />
+            {pushNote && anyAlertOn(alerts) && <p className="mt-4 text-sm text-subtle">{pushNote}</p>}
+          </>
+        )}
+
+        {step === READY && result?.tone === "ok" && (
           <>
             <h1 className="font-heading text-[32px] leading-[1.15] font-bold tracking-[-0.02em] text-heading">Ton brief est prêt</h1>
             <ul className="mt-5 flex flex-col gap-3">
@@ -203,6 +244,8 @@ export function OnboardingWizard({ initial, catalogNames }: { initial: Initial; 
                     ]
                   : []),
                 ...result.notes,
+                alertSummary(alerts),
+                ...(pushLine ? [pushLine] : []),
               ].map((line) => (
                 <li key={line} className="flex items-start gap-3 text-[15px]">
                   <span className="mt-0.5 inline-flex size-6 flex-none items-center justify-center rounded-full bg-primary/18 text-primary">
@@ -232,23 +275,28 @@ export function OnboardingWizard({ initial, catalogNames }: { initial: Initial; 
         )}
 
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          {step > 1 && step < 4 && (
+          {step > 1 && step < READY && (
             <Button type="button" variant="outline" className="h-11 px-4.5" disabled={pending} onClick={() => setStep(step - 1)}>
               Retour
             </Button>
           )}
           <span className="flex-auto" />
-          {step < 3 && (
+          {step < STEPS && (
             <Button type="button" className="h-11 px-4.5" disabled={!canContinue} onClick={() => setStep(step + 1)}>
               Continuer
             </Button>
           )}
-          {step === 3 && (
-            <Button type="button" className="h-11 px-4.5" disabled={pending} onClick={finish}>
-              {pending ? "Préparation…" : "Préparer mon brief"}
+          {step === STEPS && canAskPush && (
+            <Button type="button" variant="outline" className="h-11 px-4.5" disabled={pending} onClick={() => finish(false)}>
+              Plus tard
             </Button>
           )}
-          {step === 4 && (
+          {step === STEPS && (
+            <Button type="button" className="h-11 px-4.5" disabled={pending} onClick={() => finish(canAskPush)}>
+              {pending ? "Préparation…" : canAskPush ? "Activer les notifications" : "Préparer mon brief"}
+            </Button>
+          )}
+          {step === READY && (
             <Link href="/" className={cn(buttonVariants(), "h-11 px-4.5 text-primary-foreground hover:text-primary-foreground")}>
               Voir mon brief
             </Link>
