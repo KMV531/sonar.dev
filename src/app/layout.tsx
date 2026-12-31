@@ -25,6 +25,8 @@ export const metadata: Metadata = {
   description: "Ta veille techno\u00a0: web, mobile et IA, triée pour toi.",
   // Outil personnel : rien à indexer.
   robots: { index: false, follow: false },
+  // Installée sur l'écran d'accueil d'un iPhone : plein écran, barre d'état noire.
+  appleWebApp: { capable: true, title: "sonar", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

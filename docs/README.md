@@ -125,5 +125,5 @@ Et à vérifier au début de l'étape 0 :
 | **1. Collecte et brief brut** | Les sources des trois radars, le filtre de base, la maturation, le regroupement en histoires, un premier brief trié par votes |
 | **2. IA** | Notes d'importance par lots, cartes des histoires retenues, détail à l'ouverture |
 | **3. Tes sujets** | 3.1 : catalogue et repérage des sujets, bonus dans le score. 3.2 : Réglages « Tes sujets », préparation d'un sujet inconnu, sources dédiées. 3.3 : premier lancement `/bienvenue` (radars, sujets, taille du brief), radars et taille dans Réglages, vue « Depuis ta dernière visite » (après plus d'un jour d'absence, 15 histoires) |
-| **4. PWA et alertes** | Installation, service worker, push sur faille ou version majeure, heures calmes |
+| **4. PWA et alertes** | 4.1 : installation (manifeste, icônes, réglages iPhone). 4.2 : service worker et push, `send-alerts` sur faille ou version majeure. 4.3 : réglages des alertes et heures calmes, dans Réglages et `/bienvenue` |
 | **5. Carnet et ⌘K** | Garder, notes, export Markdown, palette ⌘K (recherche plein texte, suivre un sujet) |
