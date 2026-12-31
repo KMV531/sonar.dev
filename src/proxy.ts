@@ -16,6 +16,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pas sur /api (les routes répondent 401 elles-mêmes), ni sur les fichiers statiques.
-  matcher: ["/((?!api|_next/static|_next/image|icon.svg|favicon.ico).*)"],
+  // Pas sur /api (les routes répondent 401 elles-mêmes), ni sur les fichiers statiques. Le
+  // manifeste et les icônes de la PWA non plus : le navigateur les demande sans cookie.
+  matcher: ["/((?!api|_next/static|_next/image|icon.svg|apple-icon.png|icons/|manifest.webmanifest|favicon.ico).*)"],
 };
